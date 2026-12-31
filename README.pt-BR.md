@@ -15,7 +15,7 @@ Dashboards respondem às perguntas que alguém previu. Uma pergunta nova, como "
 1. **Respostas verificáveis.** Todo número aponta para a consulta que o gerou.
 2. **Segurança fora do prompt.** O acesso só de leitura e o isolamento entre clientes são garantidos pelo banco de dados, não por instruções ao modelo.
 3. **Qualidade medida.** Um conjunto de perguntas com resposta conhecida roda no CI, e uma queda de qualidade bloqueia o merge.
-4. **Custo limitado.** Há limite de uso por visitante e um teto geral de gasto.
+4. **Custo zero por projeto.** A demo pública usa o plano gratuito de um modelo, sem cobrança habilitada, limita o uso por visitante e recorre a respostas gravadas para as perguntas de exemplo.
 
 ## Arquitetura planejada
 
@@ -34,7 +34,7 @@ flowchart LR
 
 - **Front-end:** chat com streaming, gráficos dentro da conversa, visualização de cada passo do agente
 - **Back-end:** agente com ferramentas, validação de consultas, isolamento entre clientes, histórico e auditoria
-- **Infraestrutura:** contêineres, infraestrutura como código, CI/CD, monitoramento de custo e latência
+- **Infraestrutura:** contêineres, infraestrutura como código, CI/CD, monitoramento de cota e latência
 
 **Fora do escopo:** alterar dados financeiros, dar conselhos financeiros e usar dados reais de clientes. Todos os dados serão fictícios.
 
@@ -45,7 +45,8 @@ flowchart LR
 | Front-end | React, TypeScript, Tailwind CSS, shadcn/ui |
 | Back-end | Node.js, TypeScript |
 | Banco de dados | PostgreSQL |
-| Infraestrutura | Docker, Azure |
+| Modelo de linguagem | Plano gratuito do Gemini, atrás de uma interface que permite trocar de provedor |
+| Infraestrutura | Docker Compose em uma única VPS, provisionada com Ansible |
 
 ## Roadmap
 

@@ -15,7 +15,7 @@ Dashboards answer the questions someone thought of in advance. A new question, s
 1. **Verifiable answers.** Every number links to the query that produced it.
 2. **Security outside the prompt.** Read-only access and tenant isolation are enforced by the database, not by instructions to the model.
 3. **Measured quality.** A set of questions with known answers runs in CI, and a drop in quality blocks the merge.
-4. **Bounded cost.** Usage limits apply per visitor, with an overall spending cap.
+4. **Zero cost by design.** The public demo uses a free model tier with no billing enabled, limits usage per visitor and falls back to recorded answers for sample questions.
 
 ## Planned architecture
 
@@ -34,7 +34,7 @@ flowchart LR
 
 - **Front end:** streaming chat, charts inside the conversation, a view of each step the agent took
 - **Back end:** agent with tools, query validation, tenant isolation, history and audit log
-- **Infrastructure:** containers, infrastructure as code, CI/CD, cost and latency monitoring
+- **Infrastructure:** containers, infrastructure as code, CI/CD, quota and latency monitoring
 
 **Out of scope:** changing financial data, financial advice, and real customer data. All data will be fictional.
 
@@ -45,7 +45,8 @@ flowchart LR
 | Front end | React, TypeScript, Tailwind CSS, shadcn/ui |
 | Back end | Node.js, TypeScript |
 | Database | PostgreSQL |
-| Infrastructure | Docker, Azure |
+| Language model | Gemini free tier, behind a replaceable provider interface |
+| Infrastructure | Docker Compose on a single VPS, provisioned with Ansible |
 
 ## Roadmap
 
