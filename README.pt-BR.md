@@ -14,8 +14,17 @@ Dashboards respondem às perguntas que alguém previu. Uma pergunta nova, como "
 
 1. **Respostas verificáveis.** Todo número aponta para a consulta que o gerou.
 2. **Segurança fora do prompt.** O acesso só de leitura e o isolamento entre clientes são garantidos pelo banco de dados, não por instruções ao modelo.
-3. **Qualidade medida.** Um conjunto de perguntas com resposta conhecida roda no CI, e uma queda de qualidade bloqueia o merge.
+3. **Qualidade medida.** Um conjunto de perguntas com resposta conhecida protege cada mudança, e uma queda de qualidade bloqueia o merge.
 4. **Custo zero como premissa.** A demo pública usa o plano gratuito de um modelo, sem cobrança habilitada, limita o uso por visitante e recorre a respostas gravadas para as perguntas de exemplo.
+
+## Documentação
+
+Os documentos técnicos estão em inglês.
+
+- [Requisitos](docs/requirements.md)
+- [Arquitetura](docs/architecture.md)
+- [Avaliação](docs/evaluation.md)
+- [Registros de decisão](docs/adr/README.md)
 
 ## Arquitetura planejada
 
@@ -43,16 +52,18 @@ flowchart LR
 | Área | Escolha |
 |---|---|
 | Front-end | React, TypeScript, Tailwind CSS, shadcn/ui |
-| Back-end | Node.js, TypeScript |
+| Back-end | Node.js, TypeScript, Fastify |
 | Banco de dados | PostgreSQL |
 | Modelo de linguagem | Plano gratuito do Gemini, atrás de uma interface que permite trocar de provedor |
 | Infraestrutura | Docker Compose em uma única VPS, provisionada com Ansible |
 
 ## Roadmap
 
-- [ ] Requisitos, arquitetura e primeiros registros de decisão
-- [ ] Modelo de dados, base fictícia e isolamento entre clientes
-- [ ] Agente respondendo perguntas com consultas rastreáveis
-- [ ] Avaliações rodando no CI
-- [ ] Aplicação web com streaming e gráficos
-- [ ] Deploy, monitoramento e demo pública
+- [ ] **Planejamento:** requisitos, arquitetura e primeiros registros de decisão
+- [ ] **Fundação:** estrutura do repositório, CI, banco de dados, base fictícia e isolamento entre lojas
+- [ ] **Métricas:** catálogo e API de consulta
+- [ ] **Agente:** ferramentas, streaming e conferência dos números
+- [ ] **Avaliação:** conjunto de perguntas, execução gravada e ao vivo, bloqueio de merge
+- [ ] **Aplicação web:** chat, gráficos, passos e consultas visíveis
+- [ ] **Robustez:** limites de uso, monitoramento e revisão de acessibilidade
+- [ ] **Deploy:** configuração do servidor e demo pública

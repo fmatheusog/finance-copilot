@@ -1,0 +1,44 @@
+# Working in this repository
+
+Instructions for coding agents, and a quick guide for people.
+
+## Current state
+
+Planning. There is no application code yet, so there are no build or test commands. Add them to this file in the same change that introduces them.
+
+## Read first
+
+- [Requirements](docs/requirements.md): what the first version does and does not do
+- [Architecture](docs/architecture.md): components, trust boundaries and failure behavior
+- [Decision records](docs/adr/README.md): why things are this way
+
+## Rules that must not be broken
+
+1. **The model never writes SQL.** It selects from the metric catalog.
+2. **The store is never a tool parameter.** It comes from the session and is enforced by row-level security.
+3. **Model output is untrusted input.** Validate it before using it.
+4. **The model never calculates.** Tools return differences and percentages.
+5. **No service that can charge for usage.** Do not add one, even with a free trial.
+6. **Only fictional data.** No real names, documents or accounts, including in tests.
+7. **No secrets in the repository.** Use environment variables and keep an example file without values.
+
+## Boundaries
+
+- `packages/metrics` does not import from `apps` and does not know about HTTP or the model.
+- `apps/web` talks to the API only through `packages/contracts`.
+- Database access for store data goes through the single helper that sets the store.
+
+## How to work
+
+- Make one focused change per pull request, linked to an issue.
+- A change that contradicts a decision record needs a new record first.
+- Test isolation with the real API database role, never with a superuser.
+- A change to the prompt, the tools or the model needs a new live evaluation report.
+- Do not lower a threshold, skip a test or edit an expected result to make a check pass. Report the failure instead.
+- When a requirement is unclear, ask before choosing.
+
+## Writing
+
+- Code, commits and documents are in English.
+- `README.md` and `README.pt-BR.md` must be updated together.
+- Commits follow Conventional Commits, such as `feat: add refunds metric`.
