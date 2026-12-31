@@ -1,5 +1,7 @@
 # Finance Copilot
 
+**English** | [Português](README.pt-BR.md)
+
 An AI assistant that answers questions about financial data in plain language and shows where every number came from.
 
 > **Status:** planning. Nothing is implemented yet; this README describes the intended design.
