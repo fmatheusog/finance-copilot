@@ -15,7 +15,7 @@ Dashboards respondem às perguntas que alguém previu. Uma pergunta nova, como "
 1. **Respostas verificáveis.** Todo número aponta para a consulta que o gerou.
 2. **Segurança fora do prompt.** O acesso só de leitura e o isolamento entre clientes são garantidos pelo banco de dados, não por instruções ao modelo.
 3. **Qualidade medida.** Um conjunto de perguntas com resposta conhecida roda no CI, e uma queda de qualidade bloqueia o merge.
-4. **Custo zero por projeto.** A demo pública usa o plano gratuito de um modelo, sem cobrança habilitada, limita o uso por visitante e recorre a respostas gravadas para as perguntas de exemplo.
+4. **Custo zero como premissa.** A demo pública usa o plano gratuito de um modelo, sem cobrança habilitada, limita o uso por visitante e recorre a respostas gravadas para as perguntas de exemplo.
 
 ## Arquitetura planejada
 
