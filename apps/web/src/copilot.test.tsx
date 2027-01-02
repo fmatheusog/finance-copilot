@@ -241,6 +241,21 @@ describe('failures', () => {
     render(<App source={source} />)
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('radio', { name: 'Aurora Livros' })).toBeChecked()
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('reads only the samples again when they are what failed', async () => {
+    const { user, source } = await open()
+    source.samples.mockRejectedValueOnce(new AnswerSourceError({ code: 'connection_lost' }))
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+    await user.type(screen.getByLabelText('Your question'), 'How much?')
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('button', { name: /sales go last month/ })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Sample questions' })).toHaveFocus()
+    expect(screen.getByRole('radio', { name: 'Boreal Casa' })).toBeChecked()
+    expect(screen.getByLabelText('Your question')).toHaveValue('How much?')
+    expect(source.status).toHaveBeenCalledOnce()
   })
 })
 

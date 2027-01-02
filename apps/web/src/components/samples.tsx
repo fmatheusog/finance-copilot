@@ -1,5 +1,6 @@
 /** Questions with recorded answers. They work without a model and without quota. */
 import type { Sample } from '@finance-copilot/contracts'
+import { useRef } from 'react'
 import type { Loadable } from '../answer/use-copilot.ts'
 import { useTexts } from '../i18n/language.tsx'
 import { FailureNotice } from './notice.tsx'
@@ -12,9 +13,17 @@ interface SamplesProps {
 
 export function Samples({ samples, onChoose, onRetry }: SamplesProps) {
   const { texts } = useTexts()
+  const title = useRef<HTMLHeadingElement>(null)
+
+  function retry() {
+    // The button that was selected is about to disappear, and the focus with it.
+    title.current?.focus({ preventScroll: true })
+    onRetry()
+  }
+
   return (
     <section aria-labelledby="samples-title">
-      <h2 id="samples-title" className="text-lead font-bold">
+      <h2 ref={title} id="samples-title" tabIndex={-1} className="text-lead font-bold outline-none">
         {texts.samples.title}
       </h2>
       <p className="text-ink-soft">{texts.samples.note}</p>
@@ -25,7 +34,7 @@ export function Samples({ samples, onChoose, onRetry }: SamplesProps) {
           </div>
         ) : null}
         {samples.state === 'failed' ? (
-          <FailureNotice failure={samples.failure} onRetry={onRetry} />
+          <FailureNotice failure={samples.failure} onRetry={retry} />
         ) : null}
         {samples.state === 'ready' ? (
           <SampleList samples={samples.value} onChoose={onChoose} />

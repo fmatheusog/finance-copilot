@@ -5,6 +5,7 @@ import {
   PRODUCT_CATEGORIES,
   type Store,
 } from '@finance-copilot/contracts'
+import { useRef } from 'react'
 import { type Copilot, type StoreNotice, useCopilot } from './answer/use-copilot.ts'
 import type { AnswerSource } from './answer-source/answer-source.ts'
 import { Announcer } from './components/announcer.tsx'
@@ -23,25 +24,30 @@ import { useTexts } from './i18n/language.tsx'
 interface CopilotPageProps {
   source: AnswerSource
   onLanguageChange: (language: Language) => void
-  /** Starts the page again, after it could not load what it needs. */
-  onRetry: () => void
 }
 
-export function CopilotPage({ source, onLanguageChange, onRetry }: CopilotPageProps) {
+export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
   const copilot = useCopilot(source)
   const { status, answer, notice } = copilot
   const stores = status.state === 'ready' ? status.value.stores : []
+  const content = useRef<HTMLElement>(null)
   const storeOf = (id: string | undefined) => stores.find((store) => store.id === id)
+
+  function retryStatus() {
+    // The button that was selected is about to disappear, and the focus with it.
+    content.current?.focus({ preventScroll: true })
+    copilot.retryStatus()
+  }
 
   return (
     <>
       {source.kind === 'recorded' ? <DemoNotice origin={answer?.origin ?? null} /> : null}
       <div className="mx-auto max-w-[84rem] px-4 pb-16 md:px-8">
         <Header onLanguageChange={onLanguageChange} />
-        <main>
+        <main ref={content} tabIndex={-1} className="outline-none">
           <Intro />
           {status.state === 'failed' ? (
-            <FailureNotice failure={status.failure} onRetry={onRetry} />
+            <FailureNotice failure={status.failure} onRetry={retryStatus} />
           ) : (
             <>
               {status.state === 'loading' ? (
@@ -61,7 +67,7 @@ export function CopilotPage({ source, onLanguageChange, onRetry }: CopilotPagePr
                   />
                 ) : null}
                 <Products store={storeOf(copilot.store ?? undefined)} />
-                <Desk copilot={copilot} kind={source.kind} onRetry={onRetry} />
+                <Desk copilot={copilot} kind={source.kind} />
                 <div className="mx-5 border-t-2 border-dashed border-rule md:-mx-9" />
                 {answer ? (
                   <AnswerSheet
@@ -112,14 +118,15 @@ function Products({ store }: { store: Store | undefined }) {
 interface DeskProps {
   copilot: Copilot
   kind: AnswerSource['kind']
-  onRetry: () => void
 }
 
 /** Where a question starts. Without a live model, the samples take the main place. */
-function Desk({ copilot, kind, onRetry }: DeskProps) {
+function Desk({ copilot, kind }: DeskProps) {
   const { language } = useTexts()
   const { status, samples } = copilot
-  const samplesList = <Samples samples={samples} onChoose={copilot.askSample} onRetry={onRetry} />
+  const samplesList = (
+    <Samples samples={samples} onChoose={copilot.askSample} onRetry={copilot.retrySamples} />
+  )
   const live = kind === 'api' && status.state === 'ready' && status.value.live_model !== null
   return (
     <div className="grid gap-x-12 gap-y-10 px-5 pt-6 pb-9 md:grid-cols-2 md:px-8 lg:grid-cols-[1.2fr_1fr]">
