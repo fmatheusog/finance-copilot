@@ -1,0 +1,176 @@
+# Installs the whole system on a Debian 13 server (ADR 0001).
+#
+# It uses the same compose.yaml as the local system, so what runs on the server is what was
+# tested. Every task compares before it changes, and none depends on a handler: a run that
+# stopped halfway is completed by the next one. See README.md in this folder.
+- name: Install Finance Copilot
+  hosts: finance_copilot
+  become: true
+  # Facts need a connection. The secrets are checked before that.
+  gather_facts: false
+  vars:
+    home: /opt/finance-copilot
+    # There are no defaults for these: compose.yaml has some, and they are public (ADR 0011).
+    required_secrets:
+      - superuser_password
+      - owner_password
+      - query_password
+      - audit_password
+      - session_secret
+
+  tasks:
+    # The API needs 32 characters to sign the session. The passwords follow the same rule, to
+    # have only one. Docker Compose gives a meaning to some other characters, such as $ and #,
+    # and would silently use a different value.
+    - name: Check the required secrets
+      ansible.builtin.assert:
+        that:
+          - lookup('vars', item, default='') | string is match('[A-Za-z0-9+/=_-]{32,}\Z')
+          - not (lookup('vars', item, default='') | string).startswith('local-')
+        fail_msg: >-
+          {{ item }} is missing, too short or not allowed. It needs at least 32 characters, only
+          letters, digits and + / = _ -, and cannot start with "local-". Nothing was changed.
+        quiet: true
+      loop: "{{ required_secrets }}"
+
+    # With a shared password, the API could connect as the owner and ignore the isolation.
+    - name: Check that the secrets are different from each other
+      ansible.builtin.assert:
+        that: query('vars', *required_secrets) | unique | length == required_secrets | length
+        fail_msg: Two secrets have the same value. Nothing was changed.
+        quiet: true
+
+    - name: Check the optional model key
+      ansible.builtin.assert:
+        that: gemini_api_key | default('', true) | string is match('[A-Za-z0-9+/=_.-]*\Z')
+        fail_msg: gemini_api_key has characters that a key does not have. Nothing was changed.
+        quiet: true
+
+    - name: Read the version of the system
+      ansible.builtin.setup:
+        gather_subset: [distribution]
+
+    # In Debian 12, the package docker-compose is the old version 1.
+    - name: Check the version of the system
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Debian'
+          - ansible_facts.distribution_major_version == '13'
+        fail_msg: This playbook only knows Debian 13. Nothing was changed.
+        quiet: true
+
+    # From Debian, and not from Docker, so that there is no other repository to trust and the
+    # security updates arrive with the ones of the system.
+    - name: Install Docker and Docker Compose
+      ansible.builtin.apt:
+        name: [docker.io, docker-cli, docker-compose]
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start Docker now and with the server
+      ansible.builtin.systemd_service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Find the commit to install
+      ansible.builtin.command:
+        argv: [git, rev-parse, HEAD]
+        chdir: "{{ playbook_dir }}"
+      delegate_to: localhost
+      become: false
+      register: commit
+      changed_when: false
+
+    # Only committed files are in the archive, so local files with keys never leave this
+    # machine, and the server needs neither Git nor access to the repository.
+    # It is not counted as a change, because nothing changes on the server.
+    - name: Pack the code of the commit
+      ansible.builtin.command:
+        argv: [git, archive, --output, "{{ playbook_dir }}/release.tar", "{{ commit.stdout }}"]
+        chdir: "{{ playbook_dir }}/.."
+      delegate_to: localhost
+      become: false
+      changed_when: false
+
+    # One folder for each commit, because unpacking over an older one would keep the files that
+    # were deleted since then, and an old migration must not come back.
+    - name: Create the folder of the commit
+      ansible.builtin.file:
+        path: "{{ home }}/releases/{{ commit.stdout }}"
+        state: directory
+        mode: "0755"
+
+    # Compares the files with the archive, so it also repairs a copy that stopped halfway.
+    - name: Send the code
+      ansible.builtin.unarchive:
+        src: "{{ playbook_dir }}/release.tar"
+        dest: "{{ home }}/releases/{{ commit.stdout }}"
+        owner: root
+        group: root
+
+    # Outside the folders of the commits, so that there is only one copy of the secrets.
+    - name: Write the environment file
+      ansible.builtin.template:
+        src: env.j2
+        dest: "{{ home }}/.env"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    # Docker Compose looks for the file next to compose.yaml. Without it, a command typed by
+    # hand on the server would use the public passwords.
+    - name: Link the environment file to the code
+      ansible.builtin.file:
+        src: "{{ home }}/.env"
+        dest: "{{ home }}/releases/{{ commit.stdout }}/.env"
+        state: link
+
+    # A fixed address for the timer and for people.
+    - name: Make this commit the current one
+      ansible.builtin.file:
+        src: "{{ home }}/releases/{{ commit.stdout }}"
+        dest: "{{ home }}/current"
+        state: link
+
+    # Before starting, and only for one service, although two use this image: with `up --build`
+    # this version of Docker Compose builds it twice, with two identifiers, and may then replace
+    # containers when nothing changed. A new image counts as a change in the next task.
+    - name: Build the image
+      ansible.builtin.command:
+        argv: [docker, compose, --project-directory, "{{ home }}/current", build, app]
+      changed_when: false
+
+    # Runs every time: Docker Compose knows what is missing better than any check here.
+    # The setup container always runs again and changes nothing, so only the other two count.
+    - name: Start the system and wait until it is healthy
+      ansible.builtin.command:
+        argv: [docker, compose, --project-directory, "{{ home }}/current", up, --detach, --wait]
+      register: start
+      changed_when: start.stderr is search('finance-copilot-(app|db)-1 +(Created|Recreated|Started)')
+
+    - name: Write the units of the daily cleanup
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: /etc/systemd/system/{{ item }}
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - finance-copilot-purge-audit.service
+        - finance-copilot-purge-audit.timer
+
+    # Always reads the units again, and not only when they change: otherwise a run that stopped
+    # right after writing them would leave systemd with the old ones.
+    - name: Schedule the daily cleanup
+      ansible.builtin.systemd_service:
+        name: finance-copilot-purge-audit.timer
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    # From the server itself, because the port is closed to everyone else.
+    - name: Check the health address
+      ansible.builtin.uri:
+        url: http://127.0.0.1:4131/api/v1/health

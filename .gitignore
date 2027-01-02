@@ -10,3 +10,8 @@ test-results/
 .env
 .env.*
 !.env.example
+
+# Ansible: the server, its secrets and the packed code.
+ansible/inventory.ini
+ansible/secrets.yml
+ansible/release.tar
