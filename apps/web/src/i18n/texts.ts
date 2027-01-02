@@ -6,6 +6,10 @@
  * `@finance-copilot/contracts`, because the agent uses them too.
  */
 import type { Language } from '@finance-copilot/contracts'
+import type { FailureCode } from '../answer-source/answer-source.ts'
+
+/** Every failure has a text that says what happened and what to do next. */
+type FailureTexts = Record<FailureCode, { title: string; text: string }>
 
 const en = {
   header: {
@@ -20,6 +24,140 @@ const en = {
     lead: 'Finance Copilot answers questions about three fictional online stores. Each number in an answer leads to the database query that produced it.',
     today: 'Today in this data',
     todayNote: 'The data ends here. “Last month” counts from this date, not from your calendar.',
+  },
+  demo: {
+    notice: 'Recorded demo. Every answer here was recorded from a real run of the system.',
+    current: (model: string, date: string) => `This one: ${model}, ${date}.`,
+    link: 'Run the full system',
+  },
+  stores: {
+    label: 'Store',
+    loading: 'Loading the stores',
+    sells: (store: string, categories: string) => `${store} sells ${categories}.`,
+    switched: (store: string) =>
+      `This answer is about ${store}, the store chosen in another tab. The page switched to it.`,
+    canceled: 'The store changed, so the answer that was running was canceled.',
+  },
+  question: {
+    label: 'Your question',
+    hint: 'One question at a time: the previous one is not remembered.',
+    privacy:
+      'Questions go to the free tier of Google Gemini. Google may use and review them, and they stay in a local log for about 30 days. Do not write personal or confidential data.',
+    empty: 'Write a question first.',
+    left: (count: number) => `${count} characters left`,
+    submit: 'Ask',
+  },
+  closed: {
+    demoTitle: 'Want to ask your own question?',
+    demo: 'This page is only a set of files, without a model or a database. The full system runs on your computer with one command.',
+    apiTitle: 'Free questions are off',
+    api: 'No model is connected. Add a Gemini key to the configuration to ask your own questions. The sample questions work without one.',
+    link: 'How to run it',
+  },
+  samples: {
+    title: 'Sample questions',
+    note: 'With answers recorded from real runs.',
+    loading: 'Loading the questions',
+    empty: 'This store has no recorded questions yet.',
+  },
+  answer: {
+    live: (model: string) => `Answered now by ${model}`,
+    recorded: (model: string, date: string) => `Recorded on ${date} with ${model}`,
+    waiting: 'Waiting for the model',
+    stop: 'Stop',
+    stopped: 'You stopped this answer. What arrived before is still here.',
+    steps: 'Queries',
+    thinking: 'The model is choosing the queries.',
+    checking: 'The text appears here after its numbers are checked.',
+    understoodAs: 'Understood as:',
+    checked: 'Numbers checked',
+    checkedNote:
+      'The application wrote each highlighted number from the query beside it. The model wrote the words, which can still be wrong.',
+    partly: 'Part of the question is outside the catalog and was not answered.',
+    declined: 'The catalog cannot answer this',
+    suggestions: 'You can ask about',
+    noText: {
+      number_check_failed: {
+        title: 'The text was discarded',
+        text: 'Twice, the model wrote a number that did not come from a query. The results below come from the database and are still valid.',
+      },
+      step_limit: {
+        title: 'No conclusion',
+        text: 'The question needed more queries than the limit allows. These are the results collected so far.',
+      },
+    },
+  },
+  step: {
+    running: 'Running',
+    finished: 'Done',
+    unfinished: 'Not finished',
+    refused: 'Refused',
+    timeout: 'Too slow',
+    refusedNote:
+      'The request did not follow the catalog and never reached the database. The model can correct it in the next one.',
+    timeoutNote: 'The database stopped the query. Ask about a shorter period.',
+    unknownRequest: 'Invalid query',
+    by: (grouping: string) => `by ${grouping}`,
+    only: (value: string) => `only ${value}`,
+    compared: (first: string, second: string) => `${second} compared with ${first}`,
+  },
+  announce: {
+    asked: 'Question sent.',
+    step: (id: string, name: string) => `Query ${id} finished: ${name}.`,
+    ready: 'The answer is ready.',
+    noText: 'The results are ready, without a text.',
+    stopped: 'Answer stopped.',
+  },
+  failures: {
+    invalid_request: {
+      title: 'The question was not accepted',
+      text: 'It may be empty or longer than 500 characters.',
+    },
+    no_session: {
+      title: 'The store selection expired',
+      text: 'Choose the store again and repeat the question.',
+    },
+    not_found: {
+      title: 'This question has no recording',
+      text: 'Choose another sample question.',
+    },
+    rate_limited: {
+      title: 'Too many questions in a short time',
+      text: 'The sample questions still work.',
+    },
+    live_unavailable: {
+      title: 'The live model is off',
+      text: 'Free questions are paused. The sample questions still work.',
+    },
+    quota_exhausted: {
+      title: 'The free quota of the model is over for today',
+      text: 'Free questions come back when it renews. The sample questions still work.',
+    },
+    model_unavailable: {
+      title: 'The model did not answer',
+      text: 'The provider has a problem. Try again later, or use a sample question.',
+    },
+    connection_lost: {
+      title: 'The connection was lost',
+      text: 'This answer is incomplete. Nothing is repeated by itself, because it would ask the model again.',
+    },
+    recordings_missing: {
+      title: 'The recordings are not here',
+      text: 'This copy of the demo was published without them. The full system can still run on your computer.',
+    },
+    unreadable: {
+      title: 'The data could not be read',
+      text: 'It does not have the expected format, so nothing of it is shown. Reloading the page may help.',
+    },
+    internal: {
+      title: 'Something failed in the system',
+      text: 'The details are in its log. Try again.',
+    },
+  } satisfies FailureTexts as FailureTexts,
+  failure: {
+    retry: 'Try again',
+    wait: (seconds: number) => `Wait ${seconds} seconds before the next question.`,
+    id: 'Question identifier:',
   },
   guide: {
     title: 'How an answer is built',
@@ -56,6 +194,140 @@ const pt: Texts = {
     today: 'Hoje, nestes dados',
     todayNote:
       'Os dados terminam aqui. “Mês passado” conta a partir desta data, e não do seu calendário.',
+  },
+  demo: {
+    notice: 'Demo gravada. Cada resposta aqui foi gravada de uma execução real do sistema.',
+    current: (model, date) => `Esta: ${model}, ${date}.`,
+    link: 'Rodar o sistema completo',
+  },
+  stores: {
+    label: 'Loja',
+    loading: 'Carregando as lojas',
+    sells: (store, categories) => `A ${store} vende ${categories}.`,
+    switched: (store) =>
+      `Esta resposta é sobre a ${store}, a loja escolhida em outra aba. A página mudou para ela.`,
+    canceled: 'A loja mudou, e por isso a resposta em andamento foi cancelada.',
+  },
+  question: {
+    label: 'Sua pergunta',
+    hint: 'Uma pergunta por vez: a anterior não é lembrada.',
+    privacy:
+      'As perguntas vão para o nível gratuito do Google Gemini. O Google pode usá-las e revisá-las, e elas ficam em um registro local por cerca de 30 dias. Não escreva dados pessoais ou confidenciais.',
+    empty: 'Escreva uma pergunta primeiro.',
+    left: (count) => `Restam ${count} caracteres`,
+    submit: 'Perguntar',
+  },
+  closed: {
+    demoTitle: 'Quer fazer a sua própria pergunta?',
+    demo: 'Esta página é só um conjunto de arquivos, sem modelo nem banco de dados. O sistema completo roda no seu computador com um comando.',
+    apiTitle: 'Perguntas livres desligadas',
+    api: 'Nenhum modelo está conectado. Coloque uma chave do Gemini na configuração para fazer suas perguntas. As perguntas de exemplo funcionam sem ela.',
+    link: 'Como rodar',
+  },
+  samples: {
+    title: 'Perguntas de exemplo',
+    note: 'Com respostas gravadas de execuções reais.',
+    loading: 'Carregando as perguntas',
+    empty: 'Esta loja ainda não tem perguntas gravadas.',
+  },
+  answer: {
+    live: (model) => `Respondida agora por ${model}`,
+    recorded: (model, date) => `Gravada em ${date} com ${model}`,
+    waiting: 'Esperando o modelo',
+    stop: 'Parar',
+    stopped: 'Você parou esta resposta. O que chegou antes continua aqui.',
+    steps: 'Consultas',
+    thinking: 'O modelo está escolhendo as consultas.',
+    checking: 'O texto aparece aqui depois que os números são conferidos.',
+    understoodAs: 'Entendida como:',
+    checked: 'Números conferidos',
+    checkedNote:
+      'A aplicação escreveu cada número destacado a partir da consulta ao lado. As palavras são do modelo e ainda podem estar erradas.',
+    partly: 'Parte da pergunta está fora do catálogo e não foi respondida.',
+    declined: 'O catálogo não responde a isto',
+    suggestions: 'Você pode perguntar sobre',
+    noText: {
+      number_check_failed: {
+        title: 'O texto foi descartado',
+        text: 'Por duas vezes, o modelo escreveu um número que não veio de uma consulta. Os resultados abaixo vêm do banco de dados e continuam válidos.',
+      },
+      step_limit: {
+        title: 'Sem conclusão',
+        text: 'A pergunta precisou de mais consultas do que o limite permite. Estes são os resultados obtidos até aqui.',
+      },
+    },
+  },
+  step: {
+    running: 'Em andamento',
+    finished: 'Pronta',
+    unfinished: 'Não terminou',
+    refused: 'Recusada',
+    timeout: 'Lenta demais',
+    refusedNote:
+      'O pedido não seguia o catálogo e nunca chegou ao banco de dados. O modelo pode corrigi-lo no próximo.',
+    timeoutNote: 'O banco de dados interrompeu a consulta. Pergunte sobre um período menor.',
+    unknownRequest: 'Consulta inválida',
+    by: (grouping) => `por ${grouping}`,
+    only: (value) => `só ${value}`,
+    compared: (first, second) => `${second} em comparação com ${first}`,
+  },
+  announce: {
+    asked: 'Pergunta enviada.',
+    step: (id, name) => `Consulta ${id} pronta: ${name}.`,
+    ready: 'A resposta está pronta.',
+    noText: 'Os resultados estão prontos, sem um texto.',
+    stopped: 'Resposta interrompida.',
+  },
+  failures: {
+    invalid_request: {
+      title: 'A pergunta não foi aceita',
+      text: 'Ela pode estar vazia ou ter mais de 500 caracteres.',
+    },
+    no_session: {
+      title: 'A escolha da loja expirou',
+      text: 'Escolha a loja de novo e repita a pergunta.',
+    },
+    not_found: {
+      title: 'Esta pergunta não tem gravação',
+      text: 'Escolha outra pergunta de exemplo.',
+    },
+    rate_limited: {
+      title: 'Muitas perguntas em pouco tempo',
+      text: 'As perguntas de exemplo continuam funcionando.',
+    },
+    live_unavailable: {
+      title: 'O modelo ao vivo está desligado',
+      text: 'As perguntas livres estão pausadas. As perguntas de exemplo continuam funcionando.',
+    },
+    quota_exhausted: {
+      title: 'A cota gratuita do modelo acabou por hoje',
+      text: 'As perguntas livres voltam quando ela for renovada. As perguntas de exemplo continuam funcionando.',
+    },
+    model_unavailable: {
+      title: 'O modelo não respondeu',
+      text: 'O provedor está com um problema. Tente mais tarde ou use uma pergunta de exemplo.',
+    },
+    connection_lost: {
+      title: 'A conexão caiu',
+      text: 'Esta resposta está incompleta. Nada é repetido sozinho, porque isso perguntaria ao modelo de novo.',
+    },
+    recordings_missing: {
+      title: 'As gravações não estão aqui',
+      text: 'Esta cópia da demo foi publicada sem elas. O sistema completo ainda pode rodar no seu computador.',
+    },
+    unreadable: {
+      title: 'Não foi possível ler os dados',
+      text: 'Eles não têm o formato esperado, e por isso nada é mostrado. Recarregar a página pode ajudar.',
+    },
+    internal: {
+      title: 'Algo falhou no sistema',
+      text: 'Os detalhes estão no registro dele. Tente de novo.',
+    },
+  },
+  failure: {
+    retry: 'Tentar de novo',
+    wait: (seconds) => `Espere ${seconds} segundos antes da próxima pergunta.`,
+    id: 'Identificador da pergunta:',
   },
   guide: {
     title: 'Como uma resposta é montada',
