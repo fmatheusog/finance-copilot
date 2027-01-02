@@ -1,0 +1,104 @@
+{
+  "id": "aurora-march-drop",
+  "store": "aurora",
+  "language": "en",
+  "question": "What drove the drop in gross revenue in March 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "second_period": {
+              "from": "2026-03-01",
+              "to": "2026-03-31"
+            },
+            "metric": "gross_revenue",
+            "group_by": "payment_method",
+            "first_period": {
+              "to": "2026-02-28",
+              "from": "2026-02-01"
+            }
+          }
+        },
+        {
+          "id": "1-2",
+          "name": "compare_periods",
+          "arguments": {
+            "second_period": {
+              "from": "2026-03-01",
+              "to": "2026-03-31"
+            },
+            "first_period": {
+              "from": "2026-02-01",
+              "to": "2026-02-28"
+            },
+            "group_by": "sales_channel",
+            "metric": "gross_revenue"
+          }
+        },
+        {
+          "id": "1-3",
+          "name": "compare_periods",
+          "arguments": {
+            "group_by": "product_category",
+            "metric": "gross_revenue",
+            "second_period": {
+              "from": "2026-03-01",
+              "to": "2026-03-31"
+            },
+            "first_period": {
+              "to": "2026-02-28",
+              "from": "2026-02-01"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2115,
+        "outputTokens": 555
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "The question compares gross revenue between February 2026 and March 2026, grouped by payment method, sales channel, and product category.",
+            "answer": "Gross revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. Note that the periods have different lengths.\n\nBy payment method, credit card showed [[r1.credit_card.change]], while pix saw [[r1.pix.change]] and boleto saw [[r1.boleto.change]].\n\nBy sales channel, mobile app had [[r2.mobile_app.change]], marketplace had [[r2.marketplace.change]], and website had [[r2.website.change]].\n\nBy product category, books experienced [[r3.books.change]], games had [[r3.games.change]], stationery recorded [[r3.stationery.change]], and music changed by [[r3.music.change]].",
+            "suggested_metrics": [],
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 3841,
+        "outputTokens": 229
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [],
+            "interpretation": "The question compares gross revenue between [[r1.first_period]] and [[r1.second_period]], grouped by payment method, sales channel, and product category.",
+            "answer": "Gross revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. Note that the periods have different lengths.\n\nBy payment method, credit card showed [[r1.credit_card.change]], while pix saw [[r1.pix.change]] and boleto saw [[r1.boleto.change]].\n\nBy sales channel, mobile app had [[r2.mobile_app.change]], marketplace had [[r2.marketplace.change]], and website had [[r2.website.change]].\n\nBy product category, books experienced [[r3.books.change]], games had [[r3.games.change]], stationery recorded [[r3.stationery.change]], and music changed by [[r3.music.change]].",
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 4119,
+        "outputTokens": 288
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "boreal-weakest-channel",
+  "store": "boreal",
+  "language": "en",
+  "question": "Which sales channel brought the least revenue in the first half of 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "period": {
+              "from": "2026-01-01",
+              "to": "2026-06-30"
+            },
+            "group_by": "sales_channel",
+            "metric": "gross_revenue"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2118,
+        "outputTokens": 155
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "answer": "The sales channel that brought the least revenue in the first half of [[r1.period]] was mobile app with [[r1.mobile_app]], while website generated [[r1.website]] and marketplace generated [[r1.marketplace]], totaling [[r1.total]].",
+            "interpretation": "The question asks for the gross revenue by sales channel for the first half of the year twenty twenty-six.",
+            "suggested_metrics": [
+              "net_revenue",
+              "refunds"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2411,
+        "outputTokens": 118
+      }
+    }
+  ]
+}

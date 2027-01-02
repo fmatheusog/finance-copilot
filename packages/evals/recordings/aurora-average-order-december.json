@@ -1,0 +1,67 @@
+{
+  "id": "aurora-average-order-december",
+  "store": "aurora",
+  "language": "pt",
+  "question": "Qual foi o ticket médio em dezembro de 2025?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "metric": "average_order_value",
+            "period": {
+              "from": "2025-12-01",
+              "to": "2025-12-31"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2114,
+        "outputTokens": 52
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [],
+            "answer": "O ticket médio foi de [[r1.total]] em [[r1.period]], com um volume de [[r1.total.volume]] pedidos aprovados.",
+            "interpretation": "O ticket médio em dezembro de 2025 foi consultado.",
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2224,
+        "outputTokens": 80
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "O ticket médio em [[r1.period]] foi consultado.",
+            "outcome": "answered",
+            "answer": "O ticket médio foi de [[r1.total]] em [[r1.period]], com um volume de [[r1.total.volume]] pedidos aprovados.",
+            "suggested_metrics": []
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2338,
+        "outputTokens": 78
+      }
+    }
+  ]
+}

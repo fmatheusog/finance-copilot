@@ -1,0 +1,71 @@
+{
+  "id": "aurora-card-approval",
+  "store": "aurora",
+  "language": "pt",
+  "question": "A taxa de aprovação do cartão de crédito mudou de fevereiro para março de 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": false,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "first_period": {
+              "to": "2026-02-28",
+              "from": "2026-02-01"
+            },
+            "metric": "approval_rate",
+            "second_period": {
+              "from": "2026-03-01",
+              "to": "2026-03-31"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2122,
+        "outputTokens": 192
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "A pergunta compara a taxa de aprovação de cartão de crédito entre fevereiro e março de 2026.",
+            "outcome": "answered",
+            "suggested_metrics": [],
+            "answer": "A taxa de aprovação do cartão de crédito passou de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], o que representa uma [[r1.total.change]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2480,
+        "outputTokens": 111
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "answer": "A taxa de aprovação do cartão de crédito passou de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], o que representa uma [[r1.total.change]].",
+            "suggested_metrics": [],
+            "interpretation": "A pergunta compara a taxa de aprovação de cartão de crédito entre fevereiro e março.",
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2626,
+        "outputTokens": 218
+      }
+    }
+  ]
+}

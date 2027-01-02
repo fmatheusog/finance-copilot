@@ -1,0 +1,70 @@
+{
+  "id": "boreal-kitchen-average",
+  "store": "boreal",
+  "language": "en",
+  "question": "What was the average order value of kitchen products in July 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "filters": {
+              "product_category": "kitchen"
+            },
+            "period": {
+              "to": "2026-07-31",
+              "from": "2026-07-01"
+            },
+            "metric": "average_order_value"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2117,
+        "outputTokens": 62
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "answer": "The average order value of kitchen products in [[r1.period]] was [[r1.total]].",
+            "interpretation": "The average_order_value metric was queried for kitchen products in July 2026.",
+            "outcome": "answered",
+            "suggested_metrics": []
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2232,
+        "outputTokens": 71
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "The average_order_value metric was queried for kitchen products in [[r1.period]].",
+            "outcome": "answered",
+            "answer": "The average order value of kitchen products in [[r1.period]] was [[r1.total]].",
+            "suggested_metrics": []
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2338,
+        "outputTokens": 70
+      }
+    }
+  ]
+}
