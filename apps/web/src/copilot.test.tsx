@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Failure } from './answer-source/answer-source.ts'
 import { AnswerSourceError } from './answer-source/answer-source.ts'
 import { App } from './app.tsx'
@@ -267,6 +267,24 @@ describe('failures', () => {
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('radio', { name: 'Aurora Livros' })).toBeChecked()
     expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('keeps the page when a sheet cannot be drawn', async () => {
+    // React reports the error that the boundary catches, which is the point of this test.
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { user, send } = await openSample()
+    const [started, step] = eventsOf('card-drop-en')
+    if (!started || step?.type !== 'step_started') throw new Error('The answer has no step')
+    const broken = structuredClone(step)
+    Object.assign(broken.request.arguments, { metric: 'unknown' })
+    await send(started, broken)
+    expect(screen.getByRole('alert')).toHaveTextContent('The data could not be read')
+    expect(report).toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: QUESTION }))
+    await send(...eventsOf('card-drop-en'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('Numbers checked.')).toBeVisible()
   })
 
   it('reads only the samples again when they are what failed', async () => {

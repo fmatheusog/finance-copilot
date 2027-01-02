@@ -18,6 +18,7 @@ import { FailureNotice, Notice } from './components/notice.tsx'
 import { QuestionForm } from './components/question-form.tsx'
 import { ReadingGuide } from './components/reading-guide.tsx'
 import { Samples } from './components/samples.tsx'
+import { SheetBoundary } from './components/sheet-boundary.tsx'
 import { StorePicker, StorePickerPlaceholder } from './components/store-picker.tsx'
 import { useTexts } from './i18n/language.tsx'
 
@@ -77,12 +78,14 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
                 <Desk copilot={copilot} kind={source.kind} />
                 <div className="mx-5 border-t-2 border-dashed border-rule md:-mx-9" />
                 {answer ? (
-                  <AnswerSheet
-                    key={answer.run}
-                    answer={answer}
-                    store={storeOf(answer.origin?.store ?? copilot.store ?? undefined)}
-                    onStop={copilot.stop}
-                  />
+                  // The key gives each question a new sheet, also after one that broke.
+                  <SheetBoundary key={answer.run}>
+                    <AnswerSheet
+                      answer={answer}
+                      store={storeOf(answer.origin?.store ?? copilot.store ?? undefined)}
+                      onStop={copilot.stop}
+                    />
+                  </SheetBoundary>
                 ) : (
                   <ReadingGuide />
                 )}
