@@ -1,7 +1,7 @@
 /**
  * The audit log: what was asked, what the assistant did and how it ended.
  *
- * Each question creates one entry, also when it fails or when the visitor leaves.
+ * Each question that starts creates one entry, also when it fails or the visitor leaves.
  */
 import type { ModelProvider } from '@finance-copilot/agent'
 import type { AnswerEvent, Language, StoreId } from '@finance-copilot/contracts'
