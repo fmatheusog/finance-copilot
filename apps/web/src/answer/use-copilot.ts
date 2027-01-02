@@ -1,0 +1,127 @@
+/**
+ * Everything that changes on the page: the stores, the samples and the answer.
+ *
+ * It connects the answer source to React. The components only receive values and call the
+ * functions returned here.
+ */
+import type { AnswerEvent, Language, Sample, Status, StoreId } from '@finance-copilot/contracts'
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { type AnswerSource, type Failure, toFailure } from '../answer-source/answer-source.ts'
+import { type Answer, answerReducer } from './answer-state.ts'
+
+/** Something that is read from the source before it can be shown. */
+export type Loadable<Value> =
+  { state: 'loading' } | { state: 'ready'; value: Value } | { state: 'failed'; failure: Failure }
+
+/** Changes that the visitor did not ask for directly, and that the page explains. */
+export type StoreNotice =
+  /** The answer came from another store, chosen in another tab. */
+  | { type: 'switched'; store: StoreId }
+  /** The store changed while an answer was running. */
+  | { type: 'canceled' }
+
+const LOADING = { state: 'loading' } as const
+
+export interface Copilot {
+  status: Loadable<Status>
+  store: StoreId | null
+  samples: Loadable<Sample[]>
+  answer: Answer | null
+  notice: StoreNotice | null
+  ask: (question: string, language: Language) => void
+  askSample: (sample: Sample) => void
+  stop: () => void
+  chooseStore: (store: StoreId) => void
+}
+
+export function useCopilot(source: AnswerSource): Copilot {
+  const [status, setStatus] = useState<Loadable<Status>>(LOADING)
+  const [store, setStore] = useState<StoreId | null>(null)
+  const [samples, setSamples] = useState<Loadable<Sample[]>>(LOADING)
+  const [notice, setNotice] = useState<StoreNotice | null>(null)
+  const [answer, dispatch] = useReducer(answerReducer, null)
+  const running = useRef<AbortController | null>(null)
+
+  useEffect(() => load(() => source.status(), setStatus), [source])
+
+  const firstStore = status.state === 'ready' ? status.value.stores[0]?.id : undefined
+  const current = store ?? firstStore ?? null
+
+  useEffect(() => {
+    if (!current) return
+    return load(async () => {
+      await source.selectStore(current)
+      return source.samples()
+    }, setSamples)
+  }, [source, current])
+
+  // Leaving the page cancels the work in the API too.
+  useEffect(() => () => running.current?.abort(), [])
+
+  /** Plays an answer. A new question takes the place of the one that is running. */
+  async function play(
+    question: string,
+    language: Language,
+    open: (signal: AbortSignal) => AsyncIterable<AnswerEvent>,
+  ) {
+    running.current?.abort()
+    const controller = new AbortController()
+    running.current = controller
+    setNotice(null)
+    dispatch({ type: 'asked', question, language })
+    try {
+      for await (const event of open(controller.signal)) {
+        if (controller.signal.aborted) return
+        if (event.type === 'started' && event.store !== current) {
+          setStore(event.store)
+          setNotice({ type: 'switched', store: event.store })
+        }
+        dispatch({ type: 'received', event })
+      }
+    } catch (error) {
+      // After a cancellation the error is only its consequence.
+      if (!controller.signal.aborted) dispatch({ type: 'failed', failure: toFailure(error) })
+    }
+  }
+
+  return {
+    status,
+    store: current,
+    samples,
+    answer,
+    notice,
+    ask: (question, language) =>
+      void play(question, language, (signal) => source.ask({ question, language }, signal)),
+    askSample: ({ id, question, language }) =>
+      void play(question, language, (signal) => source.askSample(id, signal)),
+    stop() {
+      running.current?.abort()
+      dispatch({ type: 'stopped' })
+    },
+    chooseStore(next) {
+      running.current?.abort()
+      setNotice(answer?.phase === 'running' ? { type: 'canceled' } : null)
+      dispatch({ type: 'cleared' })
+      setStore(next)
+    },
+  }
+}
+
+/**
+ * Reads a value and stores it in a state. The returned function makes a late result be
+ * ignored, for example the samples of a store that is no longer on screen.
+ */
+function load<Value>(
+  read: () => Promise<Value>,
+  set: (value: Loadable<Value>) => void,
+): () => void {
+  let wanted = true
+  set(LOADING)
+  read().then(
+    (value) => wanted && set({ state: 'ready', value }),
+    (error: unknown) => wanted && set({ state: 'failed', failure: toFailure(error) }),
+  )
+  return () => {
+    wanted = false
+  }
+}
