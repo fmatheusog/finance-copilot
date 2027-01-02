@@ -17,14 +17,16 @@ Planning. There is no application code yet, so there are no build or test comman
 1. **The model never writes SQL.** It selects from the metric catalog.
 2. **The store is never a tool parameter.** It comes from the session and is enforced by row-level security.
 3. **Model output is untrusted input.** Validate it before using it.
-4. **The model never calculates.** Tools return differences and percentages.
+4. **The model never calculates or writes numbers.** Tools return the values, and the text refers to them.
 5. **No service that can charge for usage.** Do not add one, even with a free trial.
 6. **Only fictional data.** No real names, documents or accounts, including in tests.
 7. **No secrets in the repository.** Use environment variables and keep an example file without values.
+8. **CI never receives the model key.** Do not use `pull_request_target`, and review code before running it with a key.
 
 ## Boundaries
 
 - `packages/metrics` does not import from `apps` and does not know about HTTP or the model.
+- `packages/agent` does not import from `apps` and does not know about HTTP.
 - `apps/web` talks to the API only through `packages/contracts`.
 - Database access for store data goes through the single helper that sets the store.
 
@@ -35,10 +37,11 @@ Planning. There is no application code yet, so there are no build or test comman
 - Test isolation with the real API database role, never with a superuser.
 - A change to the prompt, the tools or the model needs a new live evaluation report.
 - Do not lower a threshold, skip a test or edit an expected result to make a check pass. Report the failure instead.
-- When a requirement is unclear, ask before choosing.
+- When a requirement is unclear, choose the simplest option that fits the documents and record the decision in an ADR.
 
 ## Writing
 
 - Code, commits and documents are in English.
 - `README.md` and `README.pt-BR.md` must be updated together.
 - Commits follow Conventional Commits, such as `feat: add refunds metric`.
+- Every relevant file, function and component has a comment that says what it does and why it exists. Explain rules and decisions, not the syntax.
