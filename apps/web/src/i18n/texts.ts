@@ -125,9 +125,13 @@ const en = {
       title: 'This question has no recording',
       text: 'Choose another sample question.',
     },
+    busy: {
+      title: 'Another answer is still in progress',
+      text: 'The system answers few questions at a time. Ask again in a moment.',
+    },
     rate_limited: {
-      title: 'Too many questions at once',
-      text: 'Another answer may still be running, or there were many questions in the last minutes.',
+      title: 'Too many questions',
+      text: 'There is a limit of questions every few minutes. The sample questions still work.',
     },
     live_unavailable: {
       title: 'The live model is off',
@@ -299,9 +303,13 @@ const pt: Texts = {
       title: 'Esta pergunta não tem gravação',
       text: 'Escolha outra pergunta de exemplo.',
     },
+    busy: {
+      title: 'Outra resposta ainda está em andamento',
+      text: 'O sistema responde a poucas perguntas por vez. Pergunte de novo daqui a pouco.',
+    },
     rate_limited: {
-      title: 'Perguntas demais ao mesmo tempo',
-      text: 'Outra resposta ainda pode estar em andamento, ou houve muitas perguntas nos últimos minutos.',
+      title: 'Perguntas demais',
+      text: 'Há um limite de perguntas a cada poucos minutos. As perguntas de exemplo continuam funcionando.',
     },
     live_unavailable: {
       title: 'O modelo ao vivo está desligado',

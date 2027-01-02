@@ -359,7 +359,9 @@ describe('a visitor who leaves', () => {
     const signal = await called
     expect(signal?.aborted).toBe(false)
     // While the answer is open, the same session cannot start another one.
-    expect((await ask(app, cookie)).statusCode).toBe(429)
+    const second = await ask(app, cookie)
+    expect(second.statusCode).toBe(409)
+    expect(second.json()).toMatchObject({ error: { code: 'busy' } })
 
     leave()
     await expect.poll(entry).toMatchObject({ outcome: 'canceled' })
