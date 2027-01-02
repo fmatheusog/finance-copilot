@@ -7,4 +7,5 @@
 
 export * from './dataset.ts'
 export * from './dimensions.ts'
+export * from './metrics.ts'
 export * from './stores.ts'
