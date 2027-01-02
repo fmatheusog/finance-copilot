@@ -3,6 +3,7 @@ packages:
   - apps/*
   - packages/*
   - db
+  - e2e
 
 # Packages are installed without running their scripts. An install script is a
 # common way for a compromised dependency to run code, so each one that needs
