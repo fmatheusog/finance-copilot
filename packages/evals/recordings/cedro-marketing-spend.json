@@ -5,7 +5,7 @@
   "question": "Quanto gastamos com marketing em novembro de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,19 +14,40 @@
           "id": "1-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "A pergunta sobre gastos com marketing em novembro de [[dataset.range]] não pode ser respondida com as métricas financeiras da loja.",
-            "answer": "Não é possível responder a esta pergunta, pois os dados disponíveis cobrem apenas as métricas de receita bruta, reembolsos, receita líquida, taxa de aprovação e ticket médio, sem informações sobre gastos com marketing.",
+            "answer": "Não é possível responder a esta pergunta, pois as métricas disponíveis não cobrem despesas ou custos de marketing, limitando-se a dados de receita, reembolso, taxa de aprovação e ticket médio.",
             "suggested_metrics": [
               "gross_revenue",
               "net_revenue"
             ],
+            "interpretation": "Consulta sobre gastos com marketing em novembro de 2026.",
             "outcome": "declined"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2116,
-        "outputTokens": 245
+        "inputTokens": 2312,
+        "outputTokens": 272
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [
+              "gross_revenue",
+              "net_revenue"
+            ],
+            "interpretation": "Consulta sobre gastos com marketing em novembro do segundo ano do período.",
+            "outcome": "declined",
+            "answer": "Não é possível responder a esta pergunta, pois as métricas disponíveis não cobrem despesas ou custos de marketing, limitando-se a dados de receita, reembolso, taxa de aprovação e ticket médio."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2621,
+        "outputTokens": 124
       }
     }
   ]

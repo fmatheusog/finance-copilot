@@ -5,7 +5,7 @@
   "question": "What was our profit margin in 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,19 +14,19 @@
           "id": "1-1",
           "name": "finish",
           "arguments": {
-            "outcome": "declined",
+            "interpretation": "The question was about the profit margin of the store.",
+            "answer": "We cannot provide the profit margin because profit and costs are not tracked by our metrics. You can ask about net revenue or gross revenue instead.",
             "suggested_metrics": [
-              "gross_revenue",
-              "net_revenue"
+              "net_revenue",
+              "gross_revenue"
             ],
-            "interpretation": "The question was understood as asking for the profit margin for the year [[dataset.range]].",
-            "answer": "I cannot provide information about profit or profit margins, as our financial data only includes metrics such as gross revenue, refunds, net revenue, approval rates, and average order values. You can instead ask about gross revenue or net revenue."
+            "outcome": "declined"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2112,
-        "outputTokens": 725
+        "inputTokens": 2308,
+        "outputTokens": 721
       }
     }
   ]

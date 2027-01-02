@@ -5,7 +5,7 @@
   "question": "What sells best?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -15,7 +15,7 @@
           "name": "query_metric",
           "arguments": {
             "period": {
-              "from": "2025-01-01",
+              "from": "2026-01-01",
               "to": "2026-12-31"
             },
             "group_by": "product_category",
@@ -24,8 +24,8 @@
         }
       ],
       "usage": {
-        "inputTokens": 2106,
-        "outputTokens": 171
+        "inputTokens": 2302,
+        "outputTokens": 150
       }
     },
     {
@@ -34,34 +34,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "The product category with the highest gross revenue is cycling with [[r1.cycling]], followed by camping with [[r1.camping]], running with [[r1.running]], and climbing with [[r1.climbing]], totaling [[r1.total]] across [[r1.period]].",
-            "suggested_metrics": [],
-            "interpretation": "Gross revenue grouped by product category for the entire period from January 1, 2025 to December 31, 2026.",
-            "outcome": "answered"
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2446,
-        "outputTokens": 122
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "answer": "The product category with the highest gross revenue is cycling with [[r1.cycling]], followed by camping with [[r1.camping]], running with [[r1.running]], and climbing with [[r1.climbing]], totaling [[r1.total]] during [[r1.period]].",
             "outcome": "answered",
-            "interpretation": "Gross revenue grouped by product category for [[r1.period]].",
-            "suggested_metrics": []
+            "suggested_metrics": [],
+            "interpretation": "Gross revenue by product category for [[r1.period]].",
+            "answer": "In [[r1.period]], the best-selling product category was [[r1.cycling]] with [[r1.cycling]] in gross revenue, followed by [[r1.running]] with [[r1.running]], [[r1.camping]] with [[r1.camping]], and [[r1.climbing]] with [[r1.climbing]].\n\nTotal gross revenue across the whole store reached [[r1.total]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2642,
-        "outputTokens": 375
+        "inputTokens": 2641,
+        "outputTokens": 132
       }
     }
   ]

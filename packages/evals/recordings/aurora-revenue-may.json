@@ -5,7 +5,7 @@
   "question": "What was our gross revenue in May 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,17 +14,17 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
+            "metric": "gross_revenue",
             "period": {
               "to": "2026-05-31",
               "from": "2026-05-01"
-            },
-            "metric": "gross_revenue"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2113,
-        "outputTokens": 50
+        "inputTokens": 2309,
+        "outputTokens": 118
       }
     },
     {
@@ -33,40 +33,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
+            "answer": "Gross revenue was [[r1.total]] in [[r1.period]].",
+            "interpretation": "Gross revenue for the store in [[r1.period]].",
             "outcome": "answered",
-            "interpretation": "The gross revenue for May 2026 was queried.",
-            "suggested_metrics": [
-              "net_revenue",
-              "refunds"
-            ],
-            "answer": "Gross revenue in May 2026 was [[r1.total]]."
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2207,
-        "outputTokens": 69
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "outcome": "answered",
-            "interpretation": "The gross revenue for [[r1.period]] was queried.",
-            "suggested_metrics": [
-              "net_revenue",
-              "refunds"
-            ],
-            "answer": "Gross revenue in [[r1.period]] was [[r1.total]]."
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2326,
-        "outputTokens": 69
+        "inputTokens": 2485,
+        "outputTokens": 58
       }
     }
   ]

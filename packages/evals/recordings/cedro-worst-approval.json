@@ -5,7 +5,7 @@
   "question": "Qual forma de pagamento teve a menor taxa de aprovação em 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -15,17 +15,17 @@
           "name": "query_metric",
           "arguments": {
             "group_by": "payment_method",
-            "metric": "approval_rate",
             "period": {
               "from": "2026-01-01",
               "to": "2026-12-31"
-            }
+            },
+            "metric": "approval_rate"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2120,
-        "outputTokens": 166
+        "inputTokens": 2316,
+        "outputTokens": 132
       }
     },
     {
@@ -34,16 +34,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "A consulta buscou a taxa de aprovação agrupada por forma de pagamento para o ano de [[r1.period]].",
-            "answer": "A forma de pagamento que apresentou a menor taxa de aprovação no período de [[r1.period]] foi o boleto, registrando [[r1.boleto]]. Em seguida, destacaram-se o cartão de crédito com [[r1.credit_card]] e o pix com [[r1.pix]].",
+            "interpretation": "A consulta buscou a taxa de aprovação agrupada por forma de pagamento no período de [[r1.period]].",
+            "answer": "Em [[r1.period]], a forma de pagamento que apresentou a menor taxa de aprovação foi Boleto, com [[r1.boleto]] de aprovação em um volume de [[r1.boleto.volume]]. Em segundo lugar ficou Cartão de crédito com [[r1.credit_card]], e a maior taxa foi registrada por Pix com [[r1.pix]].",
             "outcome": "answered",
             "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2442,
-        "outputTokens": 120
+        "inputTokens": 2658,
+        "outputTokens": 133
       }
     }
   ]

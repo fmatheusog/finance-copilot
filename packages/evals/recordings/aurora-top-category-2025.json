@@ -5,8 +5,8 @@
   "question": "Which product category sold the most in 2025?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
-  "passed": false,
+  "report": "ec1d11b66a93/run-1",
+  "passed": true,
   "turns": [
     {
       "toolCalls": [
@@ -15,17 +15,17 @@
           "name": "query_metric",
           "arguments": {
             "period": {
-              "to": "2025-12-31",
-              "from": "2025-01-01"
+              "from": "2025-01-01",
+              "to": "2025-12-31"
             },
-            "group_by": "product_category",
-            "metric": "gross_revenue"
+            "metric": "gross_revenue",
+            "group_by": "product_category"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2113,
-        "outputTokens": 216
+        "inputTokens": 2309,
+        "outputTokens": 209
       }
     },
     {
@@ -34,16 +34,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "outcome": "answered",
+            "answer": "In [[r1.period]], the product category that sold the most was [[r1.games]] with [[r1.games]], followed by [[r1.books]] with [[r1.books]], [[r1.music]] with [[r1.music]], and [[r1.stationery]] with [[r1.stationery]].",
+            "interpretation": "Product category gross revenue in 2025.",
             "suggested_metrics": [],
-            "answer": "In [[r1.period]], the product category that sold the most was [[r1.highest]], with a gross revenue of [[r1.games]]. Books followed with [[r1.books]], music reached [[r1.music]], and stationery had [[r1.stationery]], contributing to a total of [[r1.total]].",
-            "interpretation": "The question asks for the product category with the highest gross revenue in the year 2025."
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2467,
-        "outputTokens": 122
+        "inputTokens": 2698,
+        "outputTokens": 113
       }
     },
     {
@@ -52,16 +52,16 @@
           "id": "3-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "The question asks for the product category with the highest gross revenue in the year 2025.",
+            "answer": "In [[r1.period]], the product category that sold the most was [[r1.games]] with [[r1.games]], followed by [[r1.books]] with [[r1.books]], [[r1.music]] with [[r1.music]], and [[r1.stationery]] with [[r1.stationery]].",
+            "suggested_metrics": [],
             "outcome": "answered",
-            "answer": "In [[r1.period]], the product category that sold the most was games, with a gross revenue of [[r1.games]]. Books followed with [[r1.books]], music reached [[r1.music]], and stationery had [[r1.stationery]], contributing to a total gross revenue of [[r1.total]].",
-            "suggested_metrics": []
+            "interpretation": "Product category gross revenue in [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2635,
-        "outputTokens": 565
+        "inputTokens": 2848,
+        "outputTokens": 141
       }
     }
   ]

@@ -5,7 +5,7 @@
   "question": "Em que mês de 2026 tivemos a maior receita líquida?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,18 +14,18 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
+            "group_by": "month",
             "period": {
-              "from": "2026-01-01",
-              "to": "2026-12-31"
+              "to": "2026-12-31",
+              "from": "2026-01-01"
             },
-            "metric": "net_revenue",
-            "group_by": "month"
+            "metric": "net_revenue"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2118,
-        "outputTokens": 207
+        "inputTokens": 2314,
+        "outputTokens": 152
       }
     },
     {
@@ -35,15 +35,15 @@
           "name": "finish",
           "arguments": {
             "suggested_metrics": [],
-            "answer": "O mês com a maior receita líquida em [[r1.period]] foi [[r1.2026-11-01.label]], registrando um valor de [[r1.2026-11-01]].",
+            "answer": "O mês de [[r1.2026-11-01.label]] registrou a maior receita líquida do ano, atingindo [[r1.2026-11-01]].",
             "outcome": "answered",
-            "interpretation": "A pergunta buscou identificar o mês com a maior receita líquida ao longo do ano de [[r1.period]]."
+            "interpretation": "A consulta da receita líquida agrupada por mês no período de [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 3106,
-        "outputTokens": 309
+        "inputTokens": 3261,
+        "outputTokens": 241
       }
     }
   ]

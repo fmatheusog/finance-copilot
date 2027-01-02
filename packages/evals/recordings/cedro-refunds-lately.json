@@ -5,7 +5,7 @@
   "question": "Como estão os reembolsos ultimamente?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -15,20 +15,20 @@
           "name": "compare_periods",
           "arguments": {
             "first_period": {
-              "to": "2026-11-30",
-              "from": "2026-11-01"
+              "from": "2026-11-01",
+              "to": "2026-11-30"
             },
+            "metric": "refunds",
             "second_period": {
               "from": "2026-12-01",
               "to": "2026-12-31"
-            },
-            "metric": "refunds"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2110,
-        "outputTokens": 233
+        "inputTokens": 2306,
+        "outputTokens": 282
       }
     },
     {
@@ -37,16 +37,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
+            "interpretation": "Comparação dos reembolsos entre [[r1.first_period]] e [[r1.second_period]].",
             "outcome": "answered",
-            "interpretation": "Os reembolsos foram comparados entre o mês de [[r1.second_period]] e o mês anterior, [[r1.first_period]].",
-            "answer": "Em [[r1.second_period]], os reembolsos somaram [[r1.total.second]], o que representa [[r1.total.change]] em relação a [[r1.first_period]]. Note que os períodos possuem durações diferentes.",
-            "suggested_metrics": []
+            "suggested_metrics": [],
+            "answer": "Os reembolsos foram de [[r1.total.first]] em [[r1.first_period]] e chegaram a [[r1.total.second]] em [[r1.second_period]], o que representou [[r1.total.change]].\n\nVale ressaltar que os períodos comparados possuem durações diferentes."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2501,
-        "outputTokens": 115
+        "inputTokens": 2759,
+        "outputTokens": 537
       }
     }
   ]

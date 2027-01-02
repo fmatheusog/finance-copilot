@@ -5,7 +5,7 @@
   "question": "How much did we refund in February 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,17 +14,17 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
+            "metric": "refunds",
             "period": {
               "to": "2026-02-28",
               "from": "2026-02-01"
-            },
-            "metric": "refunds"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2115,
-        "outputTokens": 149
+        "inputTokens": 2311,
+        "outputTokens": 110
       }
     },
     {
@@ -33,16 +33,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "outcome": "answered",
+            "interpretation": "Refunds in February 2026.",
             "suggested_metrics": [],
-            "answer": "Total refunds in [[r1.period]] were [[r1.total]].",
-            "interpretation": "Refunds for February 2026."
+            "outcome": "answered",
+            "answer": "We refunded [[r1.total]] in [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2307,
-        "outputTokens": 119
+        "inputTokens": 2478,
+        "outputTokens": 71
       }
     },
     {
@@ -51,16 +51,16 @@
           "id": "3-1",
           "name": "finish",
           "arguments": {
+            "interpretation": "Refunds in [[r1.period]].",
             "outcome": "answered",
-            "answer": "Total refunds in [[r1.period]] were [[r1.total]].",
-            "interpretation": "Refunds for [[r1.period]].",
+            "answer": "We refunded [[r1.total]] in [[r1.period]].",
             "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2461,
-        "outputTokens": 252
+        "inputTokens": 2585,
+        "outputTokens": 79
       }
     }
   ]

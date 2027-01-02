@@ -5,7 +5,7 @@
   "question": "Which sales channel explains the growth in gross revenue from May to June 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,22 +14,22 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
+            "second_period": {
+              "to": "2026-06-30",
+              "from": "2026-06-01"
+            },
             "metric": "gross_revenue",
             "first_period": {
               "from": "2026-05-01",
               "to": "2026-05-31"
             },
-            "group_by": "sales_channel",
-            "second_period": {
-              "to": "2026-06-30",
-              "from": "2026-06-01"
-            }
+            "group_by": "sales_channel"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2121,
-        "outputTokens": 289
+        "inputTokens": 2317,
+        "outputTokens": 330
       }
     },
     {
@@ -38,34 +38,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "outcome": "answered",
-            "answer": "Gross revenue experienced [[r1.total.change]] from [[r1.first_period]] to [[r1.second_period]]. Note that the periods have different lengths.\n\nThe growth was driven by the mobile app channel, which saw [[r1.mobile_app.change]] from [[r1.mobile_app.first]] to [[r1.mobile_app.second]]. In contrast, website revenue showed [[r1.website.change]] and marketplace revenue showed [[r1.marketplace.change]].",
-            "interpretation": "Gross revenue by sales channel comparing May 2026 and June 2026.",
-            "suggested_metrics": []
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2790,
-        "outputTokens": 659
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "interpretation": "Gross revenue by sales channel comparing [[r1.first_period]] and [[r1.second_period]].",
             "suggested_metrics": [],
-            "outcome": "answered",
-            "answer": "Gross revenue experienced [[r1.total.change]] from [[r1.first_period]] to [[r1.second_period]]. Note that the periods have different lengths.\n\nThe growth was driven by the mobile app channel, which saw [[r1.mobile_app.change]] from [[r1.mobile_app.first]] to [[r1.mobile_app.second]]. In contrast, website revenue showed [[r1.website.change]] and marketplace revenue showed [[r1.marketplace.change]]."
+            "interpretation": "Gross revenue by sales channel compared between [[r1.first_period]] and [[r1.second_period]].",
+            "answer": "Gross revenue grew by [[r1.total.change]] from [[r1.first_period]] to [[r1.second_period]]. The mobile app channel drove this growth with [[r1.mobile_app.change]], reaching [[r1.mobile_app.second]].",
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 3499,
-        "outputTokens": 239
+        "inputTokens": 3065,
+        "outputTokens": 113
       }
     }
   ]

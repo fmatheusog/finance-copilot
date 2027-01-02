@@ -5,7 +5,7 @@
   "question": "Quanto vendemos no marketplace em novembro de 2025?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,19 +14,19 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
-            "metric": "gross_revenue",
             "filters": {
               "sales_channel": "marketplace"
             },
+            "metric": "gross_revenue",
             "period": {
-              "to": "2025-11-30",
-              "from": "2025-11-01"
+              "from": "2025-11-01",
+              "to": "2025-11-30"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2114,
+        "inputTokens": 2310,
         "outputTokens": 60
       }
     },
@@ -36,40 +36,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "suggested_metrics": [
-              "net_revenue",
-              "average_order_value"
-            ],
-            "outcome": "answered",
-            "interpretation": "A consulta calculou a receita bruta no marketplace para o período de novembro de 2025.",
-            "answer": "As vendas no canal marketplace em [[r1.period]] totalizaram [[r1.total]]."
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2223,
-        "outputTokens": 85
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "answer": "As vendas no canal marketplace em [[r1.period]] totalizaram [[r1.total]].",
-            "suggested_metrics": [
-              "net_revenue",
-              "average_order_value"
-            ],
             "interpretation": "A consulta calculou a receita bruta no marketplace para o período de [[r1.period]].",
+            "suggested_metrics": [],
+            "answer": "A receita bruta de vendas no canal marketplace foi de [[r1.total]] em [[r1.period]].",
             "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2343,
-        "outputTokens": 83
+        "inputTokens": 2428,
+        "outputTokens": 72
       }
     }
   ]

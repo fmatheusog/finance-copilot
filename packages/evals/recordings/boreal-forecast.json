@@ -5,7 +5,7 @@
   "question": "Quanto vamos vender em janeiro de 2027?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "ec1d11b66a93/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,19 +14,40 @@
           "id": "1-1",
           "name": "finish",
           "arguments": {
+            "answer": "Não é possível prever ou estimar vendas futuras. Os dados disponíveis cobrem apenas o período até 2026-12-31.",
+            "outcome": "declined",
             "suggested_metrics": [
               "gross_revenue",
               "net_revenue"
             ],
-            "interpretation": "A pergunta foi compreendida como uma consulta sobre a previsão de vendas para o primeiro mês do próximo ano.",
-            "answer": "Não é possível prever vendas ou valores futuros com os dados disponíveis, pois o sistema contém apenas informações históricas. É possível consultar os resultados de períodos anteriores.",
-            "outcome": "declined"
+            "interpretation": "A pergunta foi compreendida como uma solicitação de previsão de vendas para janeiro de 2027."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2112,
-        "outputTokens": 688
+        "inputTokens": 2308,
+        "outputTokens": 243
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [
+              "gross_revenue",
+              "net_revenue"
+            ],
+            "outcome": "declined",
+            "interpretation": "A pergunta foi compreendida como uma solicitação de previsão de vendas para um período futuro.",
+            "answer": "Não é possível prever ou estimar vendas futuras. Os dados disponíveis cobrem apenas o período anterior."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2611,
+        "outputTokens": 237
       }
     }
   ]
