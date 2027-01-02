@@ -27,8 +27,8 @@ const ModelTurnSchema = Type.Object(
 )
 
 /**
- * The complete format of a recording. Nothing else can be written to these files, because
- * they are public: no headers, no keys and no identifiers of the provider.
+ * The complete format of a recording. These files are public, so any other field is refused.
+ * Headers, keys and the internal content of the provider have no place to be written.
  */
 export const RecordingSchema = Type.Object(
   {
