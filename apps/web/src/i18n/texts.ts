@@ -69,7 +69,7 @@ const pt: Texts = {
   example: {
     before: 'A receita bruta foi de',
     after: (period) => `em ${period}.`,
-    caption: 'Uma resposta sobre a loja Aurora Livros, e parte da consulta dela.',
+    caption: 'Resposta sobre a loja Aurora Livros, e parte da consulta.',
   },
   footer: {
     author: 'Projeto de portfólio de Felipe Mori.',
