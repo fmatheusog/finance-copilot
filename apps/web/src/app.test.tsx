@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from './app.tsx'
@@ -35,6 +35,16 @@ describe('preferences', () => {
     expect(document.documentElement).not.toHaveAttribute('data-theme')
     expect(localStorage.getItem('finance-copilot.theme')).toBeNull()
   })
+})
+
+it('says who made the project and where its code is', () => {
+  render(<App />)
+  const footer = within(screen.getByRole('contentinfo'))
+  expect(footer.getByText(/Portfolio project by Felipe Mori/)).toBeVisible()
+  expect(footer.getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/fmatheusog/finance-copilot',
+  )
 })
 
 it('shows the fixed date that the data treats as today', () => {

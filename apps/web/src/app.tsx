@@ -1,4 +1,5 @@
 /** The page. */
+import { Footer } from './components/footer.tsx'
 import { Header } from './components/header.tsx'
 import { Intro } from './components/intro.tsx'
 import { ReadingGuide } from './components/reading-guide.tsx'
@@ -16,6 +17,7 @@ export function App() {
             <ReadingGuide />
           </div>
         </main>
+        <Footer />
       </div>
     </LanguageProvider>
   )
