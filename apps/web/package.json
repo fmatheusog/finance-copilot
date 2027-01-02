@@ -13,6 +13,7 @@
     "@finance-copilot/contracts": "workspace:*",
     "@fontsource-variable/archivo": "^6.0.2",
     "@fontsource-variable/commit-mono": "^6.0.2",
+    "@radix-ui/react-tabs": "^1.2.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typebox": "^1.4.13"
