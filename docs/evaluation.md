@@ -93,4 +93,4 @@ A run that fails only the 27-question limit can be repeated once without changes
 
 Recordings come from the run that met these criteria. Answers that failed are kept for replay, but never offered as samples or published in the demo.
 
-Before a release, three runs per question measure how much the answers vary. Together they must pass at least 81 of 90 answerable questions and all 30 of the others. The README publishes the total and the worst run.
+Before a release, three runs per question measure how much the answers vary. Together they must pass at least 81 of 90 answerable questions and all 30 of the others. Run `pnpm eval:gate --release` to check this evidence. The README publishes the total and the worst run.

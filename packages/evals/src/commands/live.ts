@@ -5,8 +5,10 @@
  * calls per minute, so a run takes about 15 minutes. Progress is saved after each question:
  * if the quota of the day ends, the same command continues the run on another day.
  */
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import {
   createGeminiProvider,
   type ModelProvider,
@@ -14,12 +16,13 @@ import {
   RecordingSchema,
 } from '@finance-copilot/agent'
 import { connect, databaseUrl } from '@finance-copilot/db'
+import { generateDataset } from '@finance-copilot/db/dataset'
 import { type Static, Type } from 'typebox'
 import { Value } from 'typebox/value'
 import { CASES, type Case } from '../cases.ts'
 import { calculateFingerprint } from '../fingerprint.ts'
 import { FREE_TIER, patientProvider } from '../patient-provider.ts'
-import { judge, RECORDINGS, ReportSchema, readReports, writeReport } from '../report.ts'
+import { judge, judgeMerge, RECORDINGS, ReportSchema, readReports, writeReport } from '../report.ts'
 import { runCase } from '../run-case.ts'
 import { findProblems } from '../score.ts'
 
@@ -43,6 +46,7 @@ const gemini = patientProvider(createGeminiProvider(apiKey), FREE_TIER)
 
 console.log(`Version ${fingerprint}, run ${progress.run}, model ${gemini.model}`)
 try {
+  if (progress.results.length < CASES.length) await verifyDataset()
   for (const item of CASES) {
     if (progress.results.some(({ id }) => id === item.id)) continue
     const finished = await measure(item)
@@ -53,12 +57,36 @@ try {
       break
     }
     await mkdir(PROGRESS, { recursive: true })
-    await writeFile(progressFile, JSON.stringify(progress))
+    await saveJson(progressFile, progress)
   }
 } finally {
   await db.destroy()
 }
 if (progress.results.length === CASES.length) await finishRun()
+
+/** Confirms the fingerprint describes the loaded data without changing the query role. */
+async function verifyDataset(): Promise<void> {
+  const owner = connect(databaseUrl('owner'))
+  try {
+    const current = await owner.selectFrom('shop.dataset').select('version').executeTakeFirst()
+    if (current?.version !== generateDataset().version) {
+      throw new Error('The evaluation needs the current fictional dataset. Run pnpm db:seed.')
+    }
+  } finally {
+    await owner.destroy()
+  }
+}
+
+/** A stopped write leaves the previous checkpoint or recording intact. */
+async function saveJson(path: string, value: unknown): Promise<void> {
+  const temporary = `${path}.${randomUUID()}.tmp`
+  try {
+    await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`)
+    await rename(temporary, path)
+  } finally {
+    await rm(temporary, { force: true })
+  }
+}
 
 /** Asks one question and keeps its score and recording. Returns false if there was no model. */
 async function measure(item: Case): Promise<boolean> {
@@ -113,10 +141,23 @@ async function measure(item: Case): Promise<boolean> {
 /** Writes the report and, when this version is approved for the first time, its recordings. */
 async function finishRun(): Promise<void> {
   const { run, results, recordings } = progress
-  const report = { fingerprint, run, model: gemini.model, recorded_on: today(), results }
-  console.log(`Report: ${await writeReport(report)}`)
+  const existing = previous.find((report) => report.run === run)
+  if (
+    existing &&
+    (existing.model !== gemini.model || !isDeepStrictEqual(existing.results, results))
+  ) {
+    throw new Error(`Run ${run} already has a different report`)
+  }
 
-  const verdict = judge([...previous, report])
+  const before = previous.filter((report) => report.run < run)
+  const report = existing ?? {
+    fingerprint,
+    run,
+    model: gemini.model,
+    recorded_on: today(),
+    results,
+  }
+  const verdict = judge([...before, report])
   const { answerable, others } = verdict
   console.log(
     `Answerable: ${answerable.passed}/${answerable.total}. Others: ${others.passed}/${others.total}.`,
@@ -124,13 +165,16 @@ async function finishRun(): Promise<void> {
   for (const reason of verdict.reasons) console.log(reason)
   // Later runs only measure how much the answers vary. Changing the recordings each time
   // would change the demo without a reason.
-  if (verdict.approved && !judge(previous).approved) {
+  if (run <= 2 && judgeMerge([...before, report]).approved && !judgeMerge(before).approved) {
     for (const recording of recordings) {
       const path = join(RECORDINGS, `${recording.id}.json`)
-      await writeFile(path, `${JSON.stringify(recording, null, 2)}\n`)
+      await saveJson(path, recording)
     }
     console.log('Approved. The recordings were updated.')
   }
+  // Publish only when the associated recordings are in place. If we stop after this write,
+  // the next invocation can use the published report and remove the completed checkpoint.
+  if (!existing) console.log(`Report: ${await writeReport(report)}`)
   await rm(progressFile)
 }
 
