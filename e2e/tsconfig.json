@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  // The functions sent to `page.evaluate` run in the browser.
+  "compilerOptions": { "lib": ["ESNext", "DOM", "DOM.Iterable"] },
+  "include": ["src", "*.ts"]
+}

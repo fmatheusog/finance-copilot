@@ -13,6 +13,7 @@
     "check:test": "vitest run --project unit --project web",
     "test:db": "vitest run --project db",
     "test:eval": "vitest run --project eval",
+    "test:e2e": "pnpm --filter @finance-copilot/e2e run test",
     "db:up": "docker compose up --detach --wait db",
     "db:migrate": "pnpm --filter @finance-copilot/db run migrate",
     "db:seed": "pnpm --filter @finance-copilot/db run seed",
