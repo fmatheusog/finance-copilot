@@ -14,8 +14,9 @@ export async function loadDataset(owner: Kysely<Database>, dataset: Dataset): Pr
   const current = await owner.selectFrom('shop.dataset').select('version').executeTakeFirst()
   if (current?.version === dataset.version) return false
 
-  // One transaction for everything: a reader sees the old dataset or the new one, never a
-  // mixture, and a failure leaves the database as it was.
+  // One transaction for everything, so that a failure leaves the database as it was. It is
+  // meant to run before the API starts: TRUNCATE makes queries wait, and one that had
+  // already started could find the tables empty.
   await owner.transaction().execute(async (transaction) => {
     // TRUNCATE ignores isolation policies, which DELETE would apply one store at a time.
     await sql`
