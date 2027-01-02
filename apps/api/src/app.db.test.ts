@@ -433,6 +433,29 @@ describe('stopping the server', () => {
 })
 
 describe('logs and measurements', () => {
+  it('audits the answer even if the model sends unusable token counts', async () => {
+    const app = await start({
+      liveProvider: {
+        model: goodModel.model,
+        async next(...parameters) {
+          const turn = await goodModel.next(...parameters)
+          return { ...turn, usage: { inputTokens: -5, outputTokens: 3_000_000_000 } }
+        },
+      },
+    })
+    const events = readEvents((await ask(app, await signIn(app))).body)
+    await expect
+      .poll(() => findEntry(startedId(events)))
+      .toMatchObject({
+        outcome: 'answered',
+        input_tokens: 0,
+        output_tokens: 0,
+      })
+    await expect
+      .poll(async () => (await app.inject('/metrics')).body)
+      .toContain('copilot_question_duration_seconds_count{source="live",outcome="answered"} 1')
+  })
+
   it('describe a question by its identifier, without its text', async () => {
     const lines: string[] = []
     const app = await start({ logger: { stream: { write: (line: string) => lines.push(line) } } })

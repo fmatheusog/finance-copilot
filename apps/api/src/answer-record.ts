@@ -11,7 +11,7 @@ import type { AnswerEvent, StepRequest } from '@finance-copilot/contracts'
 interface StepRecord {
   step: string
   request?: StepRequest
-  outcome: 'finished' | 'refused' | 'timeout' | 'canceled'
+  outcome: 'finished' | 'refused' | 'timeout' | 'canceled' | 'internal'
   message?: string
   duration_ms: number
 }
@@ -23,7 +23,7 @@ interface ModelCallRecord {
 
 export class AnswerRecord {
   readonly #startedAt = performance.now()
-  #stepStartedAt = 0
+  #stepStartedAt: number | null = null
   readonly steps: StepRecord[] = []
   /** Calls to a live model. Empty for a sample, which uses no quota. */
   readonly modelCalls: ModelCallRecord[] = []
@@ -31,7 +31,7 @@ export class AnswerRecord {
   outcome = 'canceled'
   inputTokens = 0
   outputTokens = 0
-  /** Texts of the model that had a number without a query behind it. */
+  /** Texts that failed validation against the queried evidence. */
   refusedTexts = 0
 
   get durationMs(): number {
@@ -71,11 +71,20 @@ export class AnswerRecord {
 
   #endStep(step: string, result: Pick<StepRecord, 'outcome' | 'message'>): void {
     const started = this.steps.at(-1)
-    if (started?.step === step) {
+    if (started?.step === step && this.#stepStartedAt !== null) {
       Object.assign(started, result, { duration_ms: since(this.#stepStartedAt) })
+      this.#stepStartedAt = null
     } else {
       // A request that was not valid is refused before it starts.
       this.steps.push({ step, ...result, duration_ms: 0 })
+    }
+  }
+
+  /** A canceled or internally failed query may end without emitting another step event. */
+  finishStep(): void {
+    const active = this.steps.at(-1)
+    if (active && this.#stepStartedAt !== null) {
+      this.#endStep(active.step, { outcome: this.outcome === 'internal' ? 'internal' : 'canceled' })
     }
   }
 
@@ -90,8 +99,8 @@ export class AnswerRecord {
         try {
           const turn = await provider.next(request, signal)
           call.outcome = 'answered'
-          this.inputTokens += turn.usage.inputTokens
-          this.outputTokens += turn.usage.outputTokens
+          this.inputTokens = addTokens(this.inputTokens, turn.usage.inputTokens)
+          this.outputTokens = addTokens(this.outputTokens, turn.usage.outputTokens)
           return turn
         } catch (error) {
           if (error instanceof ProviderError) call.outcome = error.code
@@ -105,3 +114,9 @@ export class AnswerRecord {
 }
 
 const since = (time: number) => Math.round(performance.now() - time)
+
+/** Ignore malformed usage metadata, keeping the total valid for the audit's PostgreSQL integer. */
+function addTokens(total: number, amount: number): number {
+  const next = total + amount
+  return Number.isInteger(amount) && amount >= 0 && next <= 2_147_483_647 ? next : total
+}

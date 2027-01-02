@@ -137,6 +137,17 @@ async function streamAnswer(
   async function finish(): Promise<void> {
     // Already done, unless the visitor left before the first event.
     release()
+    record.finishStep()
+    const audited = {
+      id: questionId,
+      store: session.store,
+      model: provider.model,
+      ...question,
+    }
+    // The visitor already has the answer. Report a write failure to the application log.
+    await saveEntry(audit, audited, record).catch((error: unknown) =>
+      log.error({ err: error }, 'The audit entry could not be saved'),
+    )
     const source = recordedOn === null ? 'live' : 'sample'
     measurements.add(source, record)
     // Without the question, which can have something personal.
@@ -160,24 +171,19 @@ async function streamAnswer(
       },
       'Question finished',
     )
-    // The visitor already has the answer. Losing the entry is a problem for whoever
-    // maintains the system, so it goes to the log.
-    const audited = {
-      id: questionId,
-      store: session.store,
-      model: provider.model,
-      ...question,
-    }
-    await saveEntry(audit, audited, record).catch((error: unknown) =>
-      log.error({ err: error }, 'The audit entry could not be saved'),
-    )
   }
 
   const stream = Readable.from(produce())
   // `close` always comes, after the last event or after a cancellation. A `finally` in the
   // generator would not run if the visitor left before the first event.
   const finished = new Promise<void>((resolve) => {
-    stream.once('close', () => resolve(finish()))
+    stream.once('close', () => {
+      resolve(
+        finish().catch((error: unknown) => {
+          log.error({ err: error }, 'Question finalization failed')
+        }),
+      )
+    })
   })
   inProgress.add(finished)
   finished.then(() => inProgress.delete(finished))

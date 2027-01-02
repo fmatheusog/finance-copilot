@@ -2,7 +2,7 @@
  * Numbers about all the questions together, in the format of Prometheus.
  *
  * The log explains one question. These answer another kind of doubt: whether answers are
- * getting slower, or how often the model writes a number that no query returned.
+ * getting slower, or how often the agent rejects text that its queries do not support.
  */
 import { Counter, collectDefaultMetrics, Histogram, Registry } from '@prometheus-io/client'
 import type { AnswerRecord } from './answer-record.ts'
@@ -46,7 +46,7 @@ export function createMeasurements() {
   })
   const refusedTexts = new Counter({
     name: 'copilot_refused_texts_total',
-    help: 'Texts refused because of a number without a query behind it',
+    help: 'Texts refused by validation against the queried evidence',
     registers,
   })
 
