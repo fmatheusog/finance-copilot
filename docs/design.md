@@ -44,7 +44,7 @@ Both have the SIL Open Font License and come from npm, so the page makes no requ
 |---|---|
 | 360 px | One column: question, steps, text, results. The sheet has no holes |
 | 768 px | The question and the samples are side by side |
-| 1440 px | The text stays in place on the left while the results scroll on the right, so a number and its evidence are on screen together |
+| 1440 px | The text stays in place on the left while the results scroll on the right, so a number and its evidence are on screen together. A text taller than the window scrolls inside its own column |
 
 The stores are tabs on top of the desk, like dividers in a folder: everything below belongs to one store, and there is never a doubt about which.
 

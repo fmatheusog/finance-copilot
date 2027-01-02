@@ -10,8 +10,15 @@ beforeEach(() => {
     addEventListener: () => {},
     removeEventListener: () => {},
   }))
-  // jsdom has no layout, so there is nothing to scroll.
+  // jsdom has no layout, so there is nothing to scroll and no size that changes.
   Element.prototype.scrollIntoView = () => {}
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
   // axe measures icons with a canvas, which jsdom only reports as missing.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
 })

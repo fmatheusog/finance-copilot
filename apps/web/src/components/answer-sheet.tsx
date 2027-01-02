@@ -11,6 +11,7 @@ import { FailureNotice, Notice } from './notice.tsx'
 import { isFinished, Result, type ResultView, resultId } from './result.tsx'
 import { StepList } from './step-list.tsx'
 import { Suggestions } from './suggestions.tsx'
+import { TextColumn } from './text-column.tsx'
 
 interface AnswerSheetProps {
   answer: Answer
@@ -40,10 +41,7 @@ export function AnswerSheet({ answer, store, onStop }: AnswerSheetProps) {
   )
 }
 
-/**
- * The text on one side and the results on the other. On large screens the text stays in place
- * while the results scroll, so that a number and its evidence are visible together.
- */
+/** The text on one side and the results on the other, or below it on small screens. */
 function AnswerBody({ answer }: { answer: Answer }) {
   const [views, setViews] = useState<Record<string, ResultView>>({})
   const [opened, setOpened] = useState<LinkedValue | null>(null)
@@ -73,12 +71,12 @@ function AnswerBody({ answer }: { answer: Answer }) {
 
   return (
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="grid content-start gap-6 self-start lg:sticky lg:top-8">
+      <TextColumn>
         {answer.steps.length > 0 || answer.phase === 'running' ? (
           <StepList answer={answer} />
         ) : null}
         <Outcome answer={answer} onOpen={openValue} />
-      </div>
+      </TextColumn>
       <div className="grid content-start gap-12">
         {answer.steps.filter(isFinished).map((step) => (
           <Result
