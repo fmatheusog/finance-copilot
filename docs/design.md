@@ -19,6 +19,7 @@ They are in [`apps/web/src/styles/index.css`](../apps/web/src/styles/index.css).
 | `desk` | `#dfe9e2` | `#0b1210` | Page, behind the sheet |
 | `sheet` | `#fcfdfb` | `#141e1a` | Paper |
 | `bar` | `#e7f1e9` | `#1c2a25` | Alternate rows |
+| `tab` | `#e7f1e9` | `#101916` | Stores behind the selected one |
 | `ink` | `#12211b` | `#e7efea` | Text |
 | `ink-soft` | `#475950` | `#a6b7ae` | Secondary text |
 | `control` | `#6b7d74` | `#74877e` | Borders of fields and buttons |
@@ -47,7 +48,7 @@ Both have the SIL Open Font License and come from npm, so the page makes no requ
 
 The first screen says what the product is and shows it: a real number beside a part of its query. On large screens this example is next to the title, and on the others it is in the reading guide, so that on a phone the questions come first. The date that the data treats as today takes one line for the same reason.
 
-The stores are tabs on top of the desk, like dividers in a folder: everything below belongs to one store, and there is never a doubt about which.
+The stores are tabs on top of the desk, like dividers in a folder: everything below belongs to one store, and there is never a doubt about which. The selected one has the color of the paper and a green edge, which also stays in high contrast.
 
 Selecting a number opens the query inside its own result, and not in a window over the page. The reader sees the number in the text, the chart and the SQL as parts of one document, and a link leads back to the same place in the text.
 
