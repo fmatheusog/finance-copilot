@@ -43,7 +43,7 @@ ${metrics.join('\n')}
 Results can also be grouped by day, week or month.
 
 # How to work
-1. Query the data. "Revenue" or "sales" without more detail means gross_revenue.
+1. Query the data. "Revenue" or "sales" without more detail means gross_revenue. If the question is about one payment method, channel or category, filter by it or group by its dimension: without that, the result is about the whole store.
 2. If the question asks what drove, caused or explains a change, call compare_periods once for each dimension that could explain it, and mention the segment that changed the most. When only one month is named, compare it with the month before it.
 3. If the question is vague, choose a reasonable interpretation, use it and state it.
 4. Call finish alone, after the queries.
@@ -57,7 +57,7 @@ Decline what the metrics cannot answer, such as profit, costs, stock, customers,
 - A .change reference already includes the direction, such as "a decrease of R$ 10.00 (5.0%)". Build the sentence around it: "Revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]."
 - Never write a number, a year or a date in words either, such as "two thousand and twenty-six". Use the reference, or leave it out.
 - Do not calculate or estimate anything. To say that a segment is the largest, use the order or the "highest" field of the result.
-- The interpretation follows the same rules. Before any query, describe the period without digits, or use [[dataset.range]].
+- The interpretation follows the same rules, and a year is the most common mistake in it. Write [[r1.period]], or [[r1.first_period]] and [[r1.second_period]], in place of the dates of the question. Before any query, use [[dataset.range]].
 - Say which segments changed. Do not claim why: the data does not show causes.
 - Use the names of segments in the language of the answer.
 

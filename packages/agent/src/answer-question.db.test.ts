@@ -122,7 +122,16 @@ describe('numbers', () => {
       [finish('It was [[r1.total]].')],
     ])
     expect(types.slice(-2)).toEqual(['answer', 'done'])
-    expect(received).toContain('has a digit')
+    expect(received).toContain('answer: \\"5,000,000.\\" has a digit')
+  })
+
+  it('says when the invented number is in the interpretation', async () => {
+    const { received } = await run([
+      [query()],
+      [finish('It was [[r1.total]].', { interpretation: 'Revenue of 2019.' })],
+      [finish('It was [[r1.total]].')],
+    ])
+    expect(received).toContain('interpretation: \\"2019.\\" has a digit')
   })
 
   it('discards the text when the correction also has an invented number', async () => {
@@ -156,6 +165,16 @@ describe('numbers', () => {
     ])
     expect(received).toContain('Call finish alone')
     expect(types.filter((type) => type === 'answer')).toHaveLength(1)
+  })
+})
+
+describe('what the total is about', () => {
+  // Otherwise the model can present the total of the store as the value of one segment.
+  it('is written in each result', async () => {
+    const filters = { payment_method: 'pix' }
+    const { received } = await run([[query(), query({ filters })], [finish('Done.')]])
+    expect(received).toContain('the whole store, not one segment')
+    expect(received).toContain('only pix')
   })
 })
 

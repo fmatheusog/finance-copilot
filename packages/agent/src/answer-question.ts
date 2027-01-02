@@ -8,6 +8,7 @@ import {
   type AnswerEvent,
   ComparisonRequestSchema,
   type ComparisonResult,
+  type Filters,
   type Language,
   MetricRequestSchema,
   type MetricResult,
@@ -233,8 +234,10 @@ export function describeForModel(
   added: References,
 ): object {
   const references = Object.fromEntries(added)
+  const total_covers = describeTotal(result.request.filters)
   if (result.kind === 'comparison') {
     return {
+      total_covers,
       references,
       // Already in this order for sums. For rates it means nothing, so it is not said.
       segments_order: 'Sums are ordered from the largest change to the smallest.',
@@ -243,7 +246,16 @@ export function describeForModel(
       }),
     }
   }
-  return { references, ...extremes(result.segments) }
+  return { total_covers, references, ...extremes(result.segments) }
+}
+
+/**
+ * Says what the total is about. The first live evaluation had an answer that gave the total
+ * of the store as if it were the credit card, which nothing in the result contradicted.
+ */
+function describeTotal(filters: Filters = {}): string {
+  const values = Object.values(filters)
+  return values.length ? `only ${values.join(' and ')}` : 'the whole store, not one segment'
 }
 
 /**
@@ -281,7 +293,10 @@ function parseFinish(call: ToolCall, references: References, hasData: boolean): 
     }
   }
   const texts = splitTexts(parsed.value).map((text) => checkText(text, references))
-  const problems = texts.flatMap((text) => (text.ok ? [] : text.problems))
+  // The model corrects the answer and forgets the interpretation if nobody says where it is.
+  const problems = texts.flatMap((text, index) =>
+    text.ok ? [] : text.problems.map((it) => `${index ? 'answer' : 'interpretation'}: ${it}`),
+  )
   if (problems.length) {
     return {
       ok: false,
