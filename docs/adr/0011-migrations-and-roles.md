@@ -1,6 +1,6 @@
 # 0011: Kysely migrations with SQL for roles and policies
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

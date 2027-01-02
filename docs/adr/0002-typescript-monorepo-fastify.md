@@ -1,6 +1,6 @@
 # 0002: TypeScript monorepo with Fastify
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

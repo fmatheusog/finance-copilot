@@ -1,6 +1,6 @@
 # 0006: Two-layer evaluation gate
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

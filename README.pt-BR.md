@@ -60,7 +60,7 @@ flowchart LR
 
 ## Roadmap
 
-- [ ] **Planejamento:** requisitos, arquitetura e primeiros registros de decisão
+- [x] **Planejamento:** requisitos, arquitetura e primeiros registros de decisão
 - [ ] **Fundação:** estrutura do repositório, CI, banco de dados, base fictícia e isolamento entre lojas
 - [ ] **Métricas:** catálogo e API de consulta
 - [ ] **Agente:** ferramentas, streaming e conferência dos números

@@ -1,6 +1,6 @@
 # 0010: The model refers to numbers instead of writing them
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

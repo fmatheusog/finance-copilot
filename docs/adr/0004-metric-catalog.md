@@ -1,6 +1,6 @@
 # 0004: Metric catalog instead of generated SQL
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

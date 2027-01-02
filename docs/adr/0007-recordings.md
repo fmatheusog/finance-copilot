@@ -1,6 +1,6 @@
 # 0007: One recording format for replay and for the demo
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

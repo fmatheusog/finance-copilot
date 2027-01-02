@@ -1,6 +1,6 @@
 # 0009: The store lives in a signed session cookie
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

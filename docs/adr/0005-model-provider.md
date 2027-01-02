@@ -1,6 +1,6 @@
 # 0005: Free model tier behind a replaceable provider
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

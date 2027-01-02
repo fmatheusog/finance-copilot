@@ -58,7 +58,7 @@ flowchart LR
 
 ## Roadmap
 
-- [ ] **Planning:** requirements, architecture and first decision records
+- [x] **Planning:** requirements, architecture and first decision records
 - [ ] **Foundation:** repository structure, CI, database, fictional dataset and isolation between stores
 - [ ] **Metrics:** catalog and query API
 - [ ] **Agent:** tools, streaming and number check

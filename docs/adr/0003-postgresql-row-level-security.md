@@ -1,6 +1,6 @@
 # 0003: PostgreSQL with row-level security
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

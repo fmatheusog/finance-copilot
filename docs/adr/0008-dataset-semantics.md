@@ -1,6 +1,6 @@
 # 0008: Simple and explicit dataset rules
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
