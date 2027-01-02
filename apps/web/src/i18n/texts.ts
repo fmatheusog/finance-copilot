@@ -141,19 +141,19 @@ const en = {
     },
     rate_limited: {
       title: 'Too many questions',
-      text: 'There is a limit of questions every few minutes. The sample questions still work.',
+      text: 'There is a limit of questions every few minutes.',
     },
     live_unavailable: {
       title: 'The live model is off',
-      text: 'Free questions are paused. The sample questions still work.',
+      text: 'Free questions are paused.',
     },
     quota_exhausted: {
       title: 'The free quota of the model is over for today',
-      text: 'Free questions come back when it renews. The sample questions still work.',
+      text: 'Free questions come back when it renews.',
     },
     model_unavailable: {
       title: 'The model did not answer',
-      text: 'The provider has a problem. Try again later, or use a sample question.',
+      text: 'Its provider has a problem, which usually ends in a few minutes.',
     },
     connection_lost: {
       title: 'The connection was lost',
@@ -174,6 +174,7 @@ const en = {
   } satisfies FailureTexts as FailureTexts,
   failure: {
     retry: 'Try again',
+    samples: 'The sample questions still work.',
     wait: (seconds: number) => `Wait ${seconds} seconds before the next question.`,
     id: 'Question identifier:',
   },
@@ -328,19 +329,19 @@ const pt: Texts = {
     },
     rate_limited: {
       title: 'Perguntas demais',
-      text: 'Há um limite de perguntas a cada poucos minutos. As perguntas de exemplo continuam funcionando.',
+      text: 'Há um limite de perguntas a cada poucos minutos.',
     },
     live_unavailable: {
       title: 'O modelo ao vivo está desligado',
-      text: 'As perguntas livres estão pausadas. As perguntas de exemplo continuam funcionando.',
+      text: 'As perguntas livres estão pausadas.',
     },
     quota_exhausted: {
       title: 'A cota gratuita do modelo acabou por hoje',
-      text: 'As perguntas livres voltam quando ela for renovada. As perguntas de exemplo continuam funcionando.',
+      text: 'As perguntas livres voltam quando ela for renovada.',
     },
     model_unavailable: {
       title: 'O modelo não respondeu',
-      text: 'O provedor está com um problema. Tente mais tarde ou use uma pergunta de exemplo.',
+      text: 'O provedor dele está com um problema, que costuma passar em poucos minutos.',
     },
     connection_lost: {
       title: 'A conexão caiu',
@@ -361,6 +362,7 @@ const pt: Texts = {
   },
   failure: {
     retry: 'Tentar de novo',
+    samples: 'As perguntas de exemplo continuam funcionando.',
     wait: (seconds) => `Espere ${seconds} segundos antes da próxima pergunta.`,
     id: 'Identificador da pergunta:',
   },

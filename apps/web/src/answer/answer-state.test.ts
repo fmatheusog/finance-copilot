@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { eventsOf } from '../testing/synthetic-answers.ts'
 import { type Answer, type AnswerAction, answerReducer } from './answer-state.ts'
 
-const asked: AnswerAction = { type: 'asked', question: 'How much?', language: 'en' }
+const asked: AnswerAction = { type: 'asked', question: 'How much?', language: 'en', sample: null }
 
 const play = (events: AnswerEvent[], start: Answer | null = answerReducer(null, asked)) =>
   events.reduce((answer, event) => answerReducer(answer, { type: 'received', event }), start)

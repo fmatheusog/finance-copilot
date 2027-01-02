@@ -2,6 +2,7 @@
 import { formatDay, type Store } from '@finance-copilot/contracts'
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import type { Answer } from '../answer/answer-state.ts'
+import type { FailureCode } from '../answer-source/answer-source.ts'
 import { LanguageProvider, useTexts } from '../i18n/language.tsx'
 import { AnswerText } from './answer-text.tsx'
 import { Button } from './button.tsx'
@@ -111,10 +112,18 @@ function Origin({ answer: { origin, phase } }: { answer: Answer }) {
   return texts.answer.recorded(origin.model, formatDay(origin.recorded_on, language))
 }
 
+/** Failures of free questions only. To suggest a sample after a sample failed would not help. */
+const NEEDS_LIVE_MODEL: ReadonlySet<FailureCode> = new Set([
+  'live_unavailable',
+  'model_unavailable',
+  'quota_exhausted',
+  'rate_limited',
+])
+
 /** The text, or the reason why there is none. */
 function Outcome({ answer }: { answer: Answer }) {
   const { texts } = useTexts()
-  const { phase, text, noText, failure, origin } = answer
+  const { phase, sample, text, noText, failure, origin } = answer
   return (
     // The space is reserved, so that the text does not push the rest when it arrives.
     <div className="grid min-h-28 content-start gap-4">
@@ -130,7 +139,10 @@ function Outcome({ answer }: { answer: Answer }) {
       {phase === 'stopped' ? <Notice tone="info">{texts.answer.stopped}</Notice> : null}
       {failure ? (
         <div>
-          <FailureNotice failure={failure} />
+          <FailureNotice
+            failure={failure}
+            offerSamples={!sample && NEEDS_LIVE_MODEL.has(failure.code)}
+          />
           {origin ? (
             <p className="mt-2 text-note text-ink-soft">
               {texts.failure.id} <span className="font-mono">{origin.question_id}</span>

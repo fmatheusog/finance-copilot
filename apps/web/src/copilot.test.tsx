@@ -307,6 +307,17 @@ describe('failures', () => {
     await expectNoAccessibilityProblems()
   })
 
+  it('suggests the samples only after a question that needed the live model', async () => {
+    const { user, send } = await openSample()
+    const suggestion = /sample questions still work/
+    await send({ type: 'error', code: 'model_unavailable' })
+    expect(screen.queryByText(suggestion)).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await send({ type: 'error', code: 'model_unavailable' })
+    expect(screen.getByText(suggestion)).toBeVisible()
+  })
+
   it('tries again when the page cannot load', async () => {
     const { source } = createFakeSource()
     source.status.mockRejectedValueOnce(new AnswerSourceError({ code: 'connection_lost' }))

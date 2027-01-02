@@ -4,7 +4,14 @@
  * It connects the answer source to React. The components only receive values and call the
  * functions returned here.
  */
-import type { AnswerEvent, Language, Sample, Status, StoreId } from '@finance-copilot/contracts'
+import type {
+  AnswerEvent,
+  Language,
+  Question,
+  Sample,
+  Status,
+  StoreId,
+} from '@finance-copilot/contracts'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { type AnswerSource, type Failure, toFailure } from '../answer-source/answer-source.ts'
 import { type Answer, answerReducer } from './answer-state.ts'
@@ -67,15 +74,15 @@ export function useCopilot(source: AnswerSource): Copilot {
 
   /** Plays an answer. A new question takes the place of the one that is running. */
   async function play(
-    question: string,
-    language: Language,
+    { question, language }: Question,
+    sample: Sample | null,
     open: (signal: AbortSignal) => AsyncIterable<AnswerEvent>,
   ) {
     running.current?.abort()
     const controller = new AbortController()
     running.current = controller
     setNotice(null)
-    dispatch({ type: 'asked', question, language })
+    dispatch({ type: 'asked', question, language, sample })
     const renewSession = async () => {
       if (current) await source.selectStore(current)
     }
@@ -101,9 +108,11 @@ export function useCopilot(source: AnswerSource): Copilot {
     answer,
     notice,
     ask: (question, language) =>
-      void play(question, language, (signal) => source.ask({ question, language }, signal)),
+      void play({ question, language }, null, (signal) =>
+        source.ask({ question, language }, signal),
+      ),
     askSample: (sample) =>
-      void play(sample.question, sample.language, async function* (signal) {
+      void play(sample, sample, async function* (signal) {
         // Another tab may have changed the store of the session, which would not have this
         // sample. A free question follows the session, but a sample belongs to one store.
         await source.selectStore(sample.store)
