@@ -5,6 +5,7 @@
  * for people. It does not depend on a database, on HTTP or on the model, so any other
  * package can import it, including the one that runs in the browser.
  */
+export * from './api.ts'
 export * from './dataset.ts'
 export * from './dimensions.ts'
 export * from './events.ts'
