@@ -124,6 +124,20 @@ const en = {
     point: 'Point in time',
     seeQuery: 'see the query',
   },
+  evidence: {
+    opened: 'In the text, written by the application from',
+    back: 'Back to the text',
+    definition: 'Definition',
+    period: 'Period',
+    grouping: 'Grouped by',
+    filters: 'Filters',
+    none: 'None',
+    sql: 'SQL',
+    sqlOf: (position: number, count: number) => `SQL, query ${position} of ${count}`,
+    parameters: 'Parameters',
+    isolation:
+      'The SQL does not name the store. The database itself shows only the rows of the selected one.',
+  },
   announce: {
     asked: 'Question sent.',
     step: (id: string, name: string) => `Query ${id} finished: ${name}.`,
@@ -314,6 +328,20 @@ const pt: Texts = {
     differentLengths: 'Um dos períodos tem mais dias do que o outro, o que também muda os valores.',
     point: 'Ponto no tempo',
     seeQuery: 'ver a consulta',
+  },
+  evidence: {
+    opened: 'No texto, escrito pela aplicação a partir de',
+    back: 'Voltar ao texto',
+    definition: 'Definição',
+    period: 'Período',
+    grouping: 'Agrupado por',
+    filters: 'Filtros',
+    none: 'Nenhum',
+    sql: 'SQL',
+    sqlOf: (position, count) => `SQL, consulta ${position} de ${count}`,
+    parameters: 'Parâmetros',
+    isolation:
+      'O SQL não cita a loja. O próprio banco de dados mostra só as linhas da loja escolhida.',
   },
   announce: {
     asked: 'Pergunta enviada.',
