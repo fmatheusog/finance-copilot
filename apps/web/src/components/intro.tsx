@@ -5,7 +5,7 @@ import { useTexts } from '../i18n/language.tsx'
 export function Intro() {
   const { texts } = useTexts()
   return (
-    <div className="grid gap-x-12 gap-y-8 pt-6 pb-10 md:grid-cols-[1fr_15rem] md:items-end md:pt-10 lg:pb-12">
+    <div className="grid gap-x-12 gap-y-8 pt-6 pb-10 md:grid-cols-[1fr_15rem] lg:grid-cols-[1fr_17rem] md:items-end md:pt-10 lg:pb-12">
       <div>
         <h1 className="isolate max-w-[27ch] text-display font-extrabold tracking-[-0.02em] font-stretch-110% text-balance">
           {texts.intro.title}
