@@ -19,8 +19,8 @@ interface AnswerSheetProps {
 }
 
 /**
- * The sheet is at least as tall as the window: it does not jump while the answer grows, and
- * there is room to bring its title to the top.
+ * The sheet is at least as tall as the window while the answer is running, so that its end does
+ * not move with each step. Then it is as tall as what it says.
  *
  * Everything inside uses the language of the answer, including the labels. If the visitor
  * changes the language of the page later, the sheet stays a document in one language.
@@ -31,8 +31,11 @@ export function AnswerSheet({ answer, store, onStop, onRepeat, onAskAnother }: A
       <article
         lang={answer.language}
         aria-labelledby="answer-title"
-        className="grid min-h-svh content-start gap-6 px-5 py-8 md:px-8 md:py-10"
+        className={`relative grid content-start gap-6 px-5 py-8 md:px-8 md:py-10 ${answer.phase === 'running' ? 'min-h-svh' : ''}`}
       >
+        {/* It takes no space, and only makes the page long enough to keep the title at the top
+            of the window. Without it, a short answer would move down when the sheet shrinks. */}
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 h-svh w-px" />
         <SheetHeader answer={answer} store={store} onStop={onStop} />
         <div className="grid max-w-3xl gap-6">
           {answer.steps.length > 0 || answer.phase === 'running' ? (

@@ -52,6 +52,10 @@ The stores are tabs on top of the desk, like dividers in a folder: everything be
 
 Selecting a number opens the query inside its own result, and not in a window over the page. The reader sees the number in the text, the chart and the SQL as parts of one document, and a link leads back to the same place in the text.
 
+While an answer is running, the sheet is as tall as the window. When it ends, the sheet shrinks to what it says, and the page keeps its length, so that nothing moves under the eyes of the reader. It ends with a way to the next question, because the field is far above.
+
+A failure that can end by itself has a button to repeat the question. The others, such as the end of the quota, say what still works.
+
 The steps come before the text because they happen first. The space for the text is reserved, with a line that says why it is not there yet.
 
 ## Motion
