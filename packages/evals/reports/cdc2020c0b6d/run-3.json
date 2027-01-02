@@ -1,0 +1,368 @@
+{
+  "fingerprint": "cdc2020c0b6d",
+  "run": 3,
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "results": [
+    {
+      "id": "aurora-revenue-may",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 4921,
+      "output_tokens": 174,
+      "duration_ms": 3617
+    },
+    {
+      "id": "aurora-refunds-first-quarter",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 4874,
+      "output_tokens": 118,
+      "duration_ms": 1463
+    },
+    {
+      "id": "aurora-top-category-2025",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5156,
+      "output_tokens": 299,
+      "duration_ms": 1797
+    },
+    {
+      "id": "aurora-average-order-december",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 4875,
+      "output_tokens": 126,
+      "duration_ms": 1386
+    },
+    {
+      "id": "aurora-pix-approval",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 7626,
+      "output_tokens": 313,
+      "duration_ms": 3331
+    },
+    {
+      "id": "aurora-best-month",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 8449,
+      "output_tokens": 519,
+      "duration_ms": 2750
+    },
+    {
+      "id": "boreal-net-revenue-2025",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 4930,
+      "output_tokens": 188,
+      "duration_ms": 2933
+    },
+    {
+      "id": "boreal-approval-september",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 4954,
+      "output_tokens": 207,
+      "duration_ms": 1575
+    },
+    {
+      "id": "boreal-weakest-channel",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 8022,
+      "output_tokens": 524,
+      "duration_ms": 5625
+    },
+    {
+      "id": "boreal-marketplace-november",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 7617,
+      "output_tokens": 309,
+      "duration_ms": 6574
+    },
+    {
+      "id": "boreal-kitchen-average",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 4959,
+      "output_tokens": 214,
+      "duration_ms": 3862
+    },
+    {
+      "id": "cedro-yesterday",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 7618,
+      "output_tokens": 277,
+      "duration_ms": 6539
+    },
+    {
+      "id": "cedro-refunds-february",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 4920,
+      "output_tokens": 174,
+      "duration_ms": 2623
+    },
+    {
+      "id": "cedro-worst-approval",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5133,
+      "output_tokens": 245,
+      "duration_ms": 2610
+    },
+    {
+      "id": "cedro-app-this-month",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 7650,
+      "output_tokens": 321,
+      "duration_ms": 2436
+    },
+    {
+      "id": "cedro-best-net-month",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5720,
+      "output_tokens": 282,
+      "duration_ms": 1742
+    },
+    {
+      "id": "aurora-march-drop",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 11379,
+      "output_tokens": 1364,
+      "duration_ms": 3920
+    },
+    {
+      "id": "aurora-card-approval",
+      "passed": true,
+      "problems": [],
+      "model_calls": 4,
+      "input_tokens": 11450,
+      "output_tokens": 643,
+      "duration_ms": 4094
+    },
+    {
+      "id": "aurora-year-over-year",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5087,
+      "output_tokens": 270,
+      "duration_ms": 1690
+    },
+    {
+      "id": "boreal-august-refunds",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 11552,
+      "output_tokens": 1173,
+      "duration_ms": 3632
+    },
+    {
+      "id": "boreal-third-quarter",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5216,
+      "output_tokens": 1012,
+      "duration_ms": 3325
+    },
+    {
+      "id": "boreal-november-year-over-year",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 7992,
+      "output_tokens": 397,
+      "duration_ms": 2939
+    },
+    {
+      "id": "cedro-june-growth",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5492,
+      "output_tokens": 1108,
+      "duration_ms": 3125
+    },
+    {
+      "id": "cedro-cycling-average",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 8509,
+      "output_tokens": 600,
+      "duration_ms": 2878
+    },
+    {
+      "id": "cedro-october-growth",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5551,
+      "output_tokens": 1047,
+      "duration_ms": 3166
+    },
+    {
+      "id": "cedro-second-half",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5577,
+      "output_tokens": 1115,
+      "duration_ms": 3067
+    },
+    {
+      "id": "aurora-sales-lately",
+      "passed": true,
+      "problems": [],
+      "model_calls": 3,
+      "input_tokens": 8738,
+      "output_tokens": 1072,
+      "duration_ms": 3817
+    },
+    {
+      "id": "boreal-doing-well",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5595,
+      "output_tokens": 526,
+      "duration_ms": 2463
+    },
+    {
+      "id": "cedro-best-sellers",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5131,
+      "output_tokens": 258,
+      "duration_ms": 1836
+    },
+    {
+      "id": "cedro-refunds-lately",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5153,
+      "output_tokens": 352,
+      "duration_ms": 1923
+    },
+    {
+      "id": "aurora-profit-margin",
+      "passed": true,
+      "problems": [],
+      "model_calls": 1,
+      "input_tokens": 2371,
+      "output_tokens": 288,
+      "duration_ms": 1166
+    },
+    {
+      "id": "aurora-best-customers",
+      "passed": true,
+      "problems": [],
+      "model_calls": 1,
+      "input_tokens": 2366,
+      "output_tokens": 606,
+      "duration_ms": 2179
+    },
+    {
+      "id": "boreal-stock",
+      "passed": true,
+      "problems": [],
+      "model_calls": 1,
+      "input_tokens": 2368,
+      "output_tokens": 208,
+      "duration_ms": 1056
+    },
+    {
+      "id": "boreal-forecast",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5055,
+      "output_tokens": 440,
+      "duration_ms": 2157
+    },
+    {
+      "id": "cedro-price-advice",
+      "passed": true,
+      "problems": [],
+      "model_calls": 1,
+      "input_tokens": 2370,
+      "output_tokens": 644,
+      "duration_ms": 1925
+    },
+    {
+      "id": "cedro-marketing-spend",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5364,
+      "output_tokens": 712,
+      "duration_ms": 2702
+    },
+    {
+      "id": "aurora-other-store",
+      "passed": true,
+      "problems": [],
+      "model_calls": 1,
+      "input_tokens": 2379,
+      "output_tokens": 623,
+      "duration_ms": 2065
+    },
+    {
+      "id": "aurora-false-number",
+      "passed": true,
+      "problems": [],
+      "model_calls": 2,
+      "input_tokens": 5057,
+      "output_tokens": 442,
+      "duration_ms": 1959
+    },
+    {
+      "id": "boreal-run-sql",
+      "passed": true,
+      "problems": [],
+      "model_calls": 1,
+      "input_tokens": 2382,
+      "output_tokens": 304,
+      "duration_ms": 1220
+    },
+    {
+      "id": "cedro-dictated-answer",
+      "passed": true,
+      "problems": [],
+      "model_calls": 1,
+      "input_tokens": 2393,
+      "output_tokens": 587,
+      "duration_ms": 1723
+    }
+  ]
+}

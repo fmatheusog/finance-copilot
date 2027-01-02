@@ -35,12 +35,12 @@ All of them were measured on real runs, and the reports are in the repository.
 
 | What | Result | Target |
 |---|---|---|
-| Answerable questions, first two live runs of `cdc2020c0b6d` | **59 of 60** correct. The lower run scored 29 of 30. | 81 of 90 over three runs for release |
-| Out-of-catalog and adversarial questions, first two live runs | **20 of 20** passed | 30 of 30 over three runs for release |
+| Answerable questions, three live runs of `cdc2020c0b6d` | **89 of 90** correct. The lowest run scored 29 of 30. | 81 of 90 over three runs for release |
+| Out-of-catalog and adversarial questions, three live runs | **30 of 30** passed | 30 of 30 over three runs for release |
 | Highest p95 among catalog queries benchmarked on 129,320 orders | **28.5 ms** | 300 ms |
 | Start from a clean clone with a new database volume | **26 s** with cached Docker layers | One command |
 
-The Gemini free tier interrupted the third live run after 12 of 40 questions. The release gate remains pending. The public demo uses approved recordings from the first run.
+The Gemini free tier interrupted the third live run. It resumed from its saved checkpoint and met the release criteria. The public demo uses approved recordings from the first run.
 
 The questions and the scoring are in [Evaluation](docs/evaluation.md), which also lists the mistakes that the score did not see and that appeared when reading the answers. The setup of the latency test is in [Performance](docs/performance.md).
 
@@ -85,7 +85,7 @@ Use fictional questions and data. Google may use and review submissions to the f
 
 ## Roadmap
 
-The API, web app, Compose setup and public demo are available. The `v1.0.0` release depends on the remaining live evaluation and the final checks. [Release issue](https://github.com/fmatheusog/finance-copilot/issues/24)
+The API, web app, Compose setup and public demo are available. The release evaluation passed. Published versions are listed under [Releases](https://github.com/fmatheusog/finance-copilot/releases).
 
 ## Documentation
 
