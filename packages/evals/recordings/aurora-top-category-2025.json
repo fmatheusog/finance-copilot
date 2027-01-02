@@ -1,0 +1,50 @@
+{
+  "id": "aurora-top-category-2025",
+  "store": "aurora",
+  "language": "en",
+  "question": "Which product category sold the most in 2025?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "period": {
+              "from": "2025-01-01",
+              "to": "2025-12-31"
+            },
+            "group_by": "product_category",
+            "metric": "gross_revenue"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2372,
+        "outputTokens": 160
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "answer": "In [[r1.period]], Games sold the most among all product categories, with a gross revenue of [[r1.games]], followed by Books with [[r1.books]], Music with [[r1.music]], and Stationery with [[r1.stationery]].",
+            "suggested_metrics": [],
+            "interpretation": "Gross revenue by product category in [[r1.period]].",
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2737,
+        "outputTokens": 97
+      }
+    }
+  ]
+}

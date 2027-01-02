@@ -37,10 +37,10 @@ describe('resultReferences', () => {
     expect(Object.fromEntries(resultReferences('r1', monthly, 'en'))).toEqual({
       'r1.period': 'March 2026',
       'r1.total': 'R$50.00',
-      'r1.total.volume': '1,200',
+      'r1.total.volume': '1,200 orders with an approved payment',
       'r1.2026-03-01.label': 'March 2026',
       'r1.2026-03-01': 'R$50.00',
-      'r1.2026-03-01.volume': '1,200',
+      'r1.2026-03-01.volume': '1,200 orders with an approved payment',
     })
   })
 
@@ -85,12 +85,23 @@ describe('checkText', () => {
     ['an emoji that is a number', 'Sales were 💯.', 'emoji or an invisible'],
     // It would show the digits of the value in the opposite order.
     ['a change of direction', 'It was \u202e[[r1.total]].', 'emoji or an invisible'],
+    ['a year in words', 'In two thousand and twenty-six.', 'date in words'],
+    ['a year in Portuguese words', 'Em dois mil e vinte e seis.', 'date in words'],
     ['a reference that does not exist', 'It was [[r9.total]].', '[[r9.total]] does not exist'],
     ['a reference of the prototype', 'It was [[constructor]].', 'does not exist'],
+    [
+      'a value in the place of a name',
+      'First was [[r1.total]] with [[r1.total]].',
+      'twice in a row',
+    ],
     ['a reference that is not closed', 'It was [[r.total.', 'incomplete reference'],
   ])('refuses %s', (_, text, problem) => {
     const checked = checkText(text, references)
     expect(checked.ok ? [] : checked.problems.join()).toContain(problem)
+  })
+
+  it('accepts the same value in two sentences', () => {
+    expect(checkText('It was [[r1.total]]. Yes, [[r1.total]].', references).ok).toBe(true)
   })
 
   it('accepts a text without numbers', () => {

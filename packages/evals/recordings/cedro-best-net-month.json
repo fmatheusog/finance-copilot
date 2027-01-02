@@ -1,0 +1,50 @@
+{
+  "id": "cedro-best-net-month",
+  "store": "cedro",
+  "language": "pt",
+  "question": "Em que mês de 2026 tivemos a maior receita líquida?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "period": {
+              "to": "2026-12-31",
+              "from": "2026-01-01"
+            },
+            "metric": "net_revenue",
+            "group_by": "month"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2377,
+        "outputTokens": 231
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "Consulta da receita líquida agrupada por mês em [[r1.period]].",
+            "answer": "A maior receita líquida em [[r1.period]] foi registrada em [[r1.2026-11-01.label]], alcançando [[r1.2026-11-01]].",
+            "suggested_metrics": [],
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 3403,
+        "outputTokens": 344
+      }
+    }
+  ]
+}

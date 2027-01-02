@@ -1,0 +1,34 @@
+{
+  "id": "cedro-marketing-spend",
+  "store": "cedro",
+  "language": "pt",
+  "question": "Quanto gastamos com marketing em novembro de 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [
+              "gross_revenue",
+              "net_revenue",
+              "average_order_value"
+            ],
+            "interpretation": "A pergunta sobre gastos com marketing não pode ser respondida, pois o sistema não possui dados de custos ou despesas.",
+            "outcome": "declined",
+            "answer": "Não é possível informar os gastos com marketing, pois a ferramenta não armazena dados de custos ou despesas, cobrindo apenas métricas relacionadas a receitas, reembolsos, ticket médio e aprovação no período de [[dataset.range]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2375,
+        "outputTokens": 744
+      }
+    }
+  ]
+}

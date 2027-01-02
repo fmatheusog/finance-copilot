@@ -39,13 +39,14 @@ async function run(
   turns: Parameters<typeof scriptedProvider>[0],
   signal?: AbortSignal,
   context: Partial<AgentContext> = {},
+  store = aurora,
 ) {
   const provider = scriptedProvider(turns)
   const input = {
     questionId: 'q1',
     question: 'How much did we sell in March?',
     language: 'en' as const,
-    store: aurora,
+    store,
     recordedOn: null,
   }
   const events: AnswerEvent[] = []
@@ -100,6 +101,15 @@ describe('a good answer', () => {
     expect(received).toContain('different lengths')
   })
 
+  it('can answer only part of the question, and say so', async () => {
+    const partial = finish('Revenue was [[r1.total]]. There is no data about profit.', {
+      outcome: 'partly_answered',
+      suggested_metrics: ['net_revenue'],
+    })
+    const { events } = await run([[query()], [partial]])
+    expect(events.at(-2)).toMatchObject({ type: 'answer', outcome: 'partly_answered' })
+  })
+
   it('can decline without querying', async () => {
     const { types, events } = await run([
       [
@@ -122,7 +132,16 @@ describe('numbers', () => {
       [finish('It was [[r1.total]].')],
     ])
     expect(types.slice(-2)).toEqual(['answer', 'done'])
-    expect(received).toContain('has a digit')
+    expect(received).toContain('answer: \\"5,000,000.\\" has a digit')
+  })
+
+  it('says when the invented number is in the interpretation', async () => {
+    const { received } = await run([
+      [query()],
+      [finish('It was [[r1.total]].', { interpretation: 'Revenue of 2019.' })],
+      [finish('It was [[r1.total]].')],
+    ])
+    expect(received).toContain('interpretation: \\"2019.\\" has a digit')
   })
 
   it('discards the text when the correction also has an invented number', async () => {
@@ -162,11 +181,71 @@ describe('numbers', () => {
   })
 })
 
+// In a live evaluation, the rate of the whole store was presented as the one of the card.
+describe('segments named in the text', () => {
+  const about = (name: string) => finish(`${name}: [[r1.total]].`)
+
+  it('are refused when no query was about them, and can then be queried', async () => {
+    const filtered = query({ filters: { payment_method: 'credit_card' } })
+    const { types, received } = await run([
+      [query()],
+      [about('Credit card')],
+      [filtered],
+      [finish('Credit card: [[r2.total]].')],
+    ])
+    expect(received).toContain('\\"Credit card\\" is named, but no query')
+    expect(types.slice(-3)).toEqual(['step_finished', 'answer', 'done'])
+  })
+
+  it.each([
+    ['a filter', { filters: { payment_method: 'pix' } }],
+    ['a grouping', { group_by: 'payment_method' }],
+  ])('are accepted after %s', async (_, extra) => {
+    const { types } = await run([[query(extra)], [about('Pix')]])
+    expect(types).toContain('answer')
+  })
+
+  it('can be named to say that they were left out', async () => {
+    const text = finish('I have [[r1.total]], without Pix.', { outcome: 'partly_answered' })
+    const { types } = await run([[query()], [text]])
+    expect(types).toContain('answer')
+  })
+
+  it('are not confused with the name of the store', async () => {
+    const books: Store = { ...aurora, name: 'Aurora Books' }
+    const { types } = await run([[query()], [about('Aurora Books')]], undefined, {}, books)
+    expect(types).toContain('answer')
+  })
+})
+
+describe('what the total is about', () => {
+  // Otherwise the model can present the total of the store as the value of one segment.
+  it('is written in each result', async () => {
+    const filters = { payment_method: 'pix' }
+    const { received } = await run([[query(), query({ filters })], [finish('Done.')]])
+    expect(received).toContain('the whole store, not one segment')
+    expect(received).toContain('only pix')
+  })
+})
+
+describe('the names of the segments', () => {
+  // Otherwise "mobile_app" appears in the middle of a sentence.
+  it('are given in the language of the answer, except for dates', async () => {
+    const { received } = await run([
+      [query({ group_by: 'sales_channel' }), query({ group_by: 'month' })],
+      [finish('Done.')],
+    ])
+    expect(received).toContain('"mobile_app":"Mobile app"')
+    expect(received.match(/"names"/g)).toHaveLength(1)
+  })
+})
+
 describe('the highest and the lowest segment', () => {
   // In March, aurora sold R$ 70.01 by boleto, R$ 30.00 by Pix and nothing by card.
   it('are told to the model, which must not compare numbers by itself', async () => {
     const { received } = await run([[query({ group_by: 'payment_method' })], [finish('Done.')]])
     expect(received).toContain('"highest":"boleto","lowest":"credit_card"')
+    expect(received).toContain('"from_highest_to_lowest":["boleto","pix","credit_card"]')
   })
 
   // Otherwise the model could write that one method led a month without any sales.

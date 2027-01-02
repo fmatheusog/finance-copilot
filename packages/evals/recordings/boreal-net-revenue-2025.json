@@ -1,0 +1,49 @@
+{
+  "id": "boreal-net-revenue-2025",
+  "store": "boreal",
+  "language": "en",
+  "question": "How much net revenue did we make in 2025?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "metric": "net_revenue",
+            "period": {
+              "to": "2025-12-31",
+              "from": "2025-01-01"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2373,
+        "outputTokens": 120
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "answer": "Net revenue was [[r1.total]] in [[r1.period]].",
+            "suggested_metrics": [],
+            "outcome": "answered",
+            "interpretation": "Net revenue for the whole store in [[r1.period]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2551,
+        "outputTokens": 59
+      }
+    }
+  ]
+}

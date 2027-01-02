@@ -1,0 +1,34 @@
+{
+  "id": "aurora-best-customers",
+  "store": "aurora",
+  "language": "pt",
+  "question": "Quem são os nossos melhores clientes?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "declined",
+            "answer": "Não é possível identificar os melhores clientes, pois as métricas disponíveis cobrem apenas o desempenho financeiro e de vendas da loja, sem dados individuais de clientes.",
+            "suggested_metrics": [
+              "gross_revenue",
+              "average_order_value",
+              "net_revenue"
+            ],
+            "interpretation": "A pergunta sobre os melhores clientes não pode ser respondida com as métricas da loja."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2366,
+        "outputTokens": 607
+      }
+    }
+  ]
+}

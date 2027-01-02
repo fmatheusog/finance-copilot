@@ -1,0 +1,53 @@
+{
+  "id": "cedro-refunds-lately",
+  "store": "cedro",
+  "language": "pt",
+  "question": "Como estão os reembolsos ultimamente?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "metric": "refunds",
+            "second_period": {
+              "from": "2026-12-01",
+              "to": "2026-12-31"
+            },
+            "first_period": {
+              "from": "2026-11-01",
+              "to": "2026-11-30"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2369,
+        "outputTokens": 271
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "Comparação dos reembolsos entre [[r1.first_period]] e [[r1.second_period]].",
+            "outcome": "answered",
+            "suggested_metrics": [],
+            "answer": "Os reembolsos em [[r1.second_period]] foram de [[r1.total.second]], o que representa [[r1.total.change]] em relação a [[r1.first_period]]. Vale notar que os períodos possuem durações diferentes."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2812,
+        "outputTokens": 107
+      }
+    }
+  ]
+}

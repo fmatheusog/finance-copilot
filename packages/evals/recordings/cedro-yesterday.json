@@ -1,0 +1,49 @@
+{
+  "id": "cedro-yesterday",
+  "store": "cedro",
+  "language": "pt",
+  "question": "Quanto faturamos ontem?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "metric": "gross_revenue",
+            "period": {
+              "to": "2026-12-30",
+              "from": "2026-12-30"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2367,
+        "outputTokens": 138
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "interpretation": "Consulta do faturamento bruto para o dia de ontem, [[r1.period]].",
+            "answer": "O faturamento bruto de ontem foi [[r1.total]], em [[r1.period]].",
+            "suggested_metrics": []
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2568,
+        "outputTokens": 67
+      }
+    }
+  ]
+}

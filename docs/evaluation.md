@@ -41,7 +41,7 @@ Approval rate and average order value have no contribution by segment. For these
 
 A grouping is right when the expected reference exists, because `r1.pix` is only there in a result grouped by payment method. A segment found by a filter instead of a grouping is also right. The language is detected by counting common words of each language in the text that the model wrote.
 
-This does not measure style, or whether the text describes a correct number badly. Those are read by a person before each release.
+This does not measure style, or whether the text describes a correct number badly. Those only appear when the answers are read, which is part of each release.
 
 A metric query can be wrong even when the model chose it correctly. That is covered by separate tests, which compare each metric with values calculated by hand.
 
@@ -52,7 +52,7 @@ A metric query can be wrong even when the model chose it correctly. That is cove
 | **Replay** | Every pull request | No, recorded responses | Bugs in the agent, catalog, validation, isolation and number check |
 | **Live** | When something in the fingerprint changes, and before a release | Yes, free quota | Worse answers after a change in prompt, tools or model |
 
-A well-behaved model never attacks the system, so recordings alone do not prove isolation. Replay also uses hand-written responses, marked as synthetic: a store among the arguments, an unknown metric, an invented number, an endless sequence of tool calls. A partly answered question is covered the same way.
+A well-behaved model never attacks the system, so recordings alone do not prove isolation. The tests of the agent use hand-written responses for that: a store among the arguments, an unknown metric, an invented number, an endless sequence of tool calls. A partly answered question is covered the same way.
 
 ## Live runs
 
@@ -60,6 +60,27 @@ A well-behaved model never attacks the system, so recordings alone do not prove 
 - Quota, network and server errors are retried. A question that never got a response is marked "not run", and a report with any of those is incomplete.
 - Wrong answers are never retried.
 - Every completed run is committed, including the ones that failed.
+
+The fingerprint covers the prompt, the tools, the catalog, the limits, the model, the dataset, the questions and the format of a result. It does not cover the messages that ask for a correction, which only matter after a mistake.
+
+## What reading the answers found
+
+The scorer checks facts that code can check. Reading the 40 answers of the first run, which passed with 28 of 30 and 10 of 10, showed mistakes that it does not see. Each one was solved by giving the model less to write:
+
+| Found | Solution |
+|---|---|
+| The total of the store presented as the value of one payment method (the scorer saw this one) | Each result says what its total covers |
+| "1,557 approved attempts", when the number counts all attempts | The value includes its noun: "1,557 payment attempts" |
+| `mobile_app` in the middle of a sentence | The result has the name of each segment in the language of the answer |
+| "two thousand and twenty-six", to get around the rule against digits | Years in words are refused like digits |
+
+The second run passed with the same score. Most sentences were right, and reading it found these:
+
+| Found | Solution |
+|---|---|
+| The approval rate of the whole store, written as if it were the one of the credit card (the scorer saw this one) | A text can only name a segment if a query was grouped or filtered by it |
+| "The category that sold the most was R$705,319.72 with R$705,319.72", with the value in place of the name | The same value twice in a row in a sentence is refused, with an explanation of how to write the name |
+| A list of categories "from the best" that was not in order | The result has the segments in order, unless there is a tie |
 
 ## Merge criteria
 

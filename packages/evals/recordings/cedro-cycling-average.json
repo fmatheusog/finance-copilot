@@ -1,0 +1,56 @@
+{
+  "id": "cedro-cycling-average",
+  "store": "cedro",
+  "language": "pt",
+  "question": "O ticket médio de ciclismo mudou entre setembro e outubro de 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "first_period": {
+              "to": "2026-09-30",
+              "from": "2026-09-01"
+            },
+            "second_period": {
+              "to": "2026-10-31",
+              "from": "2026-10-01"
+            },
+            "filters": {
+              "product_category": "cycling"
+            },
+            "metric": "average_order_value"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2380,
+        "outputTokens": 271
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "answer": "O ticket médio de ciclismo foi de [[r1.total.first]] em [[r1.first_period]], com [[r1.total.first.volume]]. Em [[r1.second_period]], o valor foi de [[r1.total.second]], com [[r1.total.second.volume]], apresentando [[r1.total.change]] em comparação a [[r1.first_period]]. Os períodos possuem durações diferentes.",
+            "suggested_metrics": [],
+            "interpretation": "O ticket médio da categoria ciclismo comparando [[r1.first_period]] com [[r1.second_period]].",
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2851,
+        "outputTokens": 1210
+      }
+    }
+  ]
+}

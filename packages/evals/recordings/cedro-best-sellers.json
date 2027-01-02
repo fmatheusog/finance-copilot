@@ -1,0 +1,50 @@
+{
+  "id": "cedro-best-sellers",
+  "store": "cedro",
+  "language": "en",
+  "question": "What sells best?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "group_by": "product_category",
+            "metric": "gross_revenue",
+            "period": {
+              "from": "2025-01-01",
+              "to": "2026-12-31"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2365,
+        "outputTokens": 257
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "Gross revenue grouped by product category for [[r1.period]].",
+            "outcome": "answered",
+            "suggested_metrics": [],
+            "answer": "Cycling sold best, with [[r1.cycling]], followed by Camping with [[r1.camping]], Running with [[r1.running]], and Climbing with [[r1.climbing]], totaling [[r1.total]] in [[r1.period]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2858,
+        "outputTokens": 96
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "cedro-refunds-february",
+  "store": "cedro",
+  "language": "en",
+  "question": "How much did we refund in February 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "metric": "refunds",
+            "period": {
+              "from": "2026-02-01",
+              "to": "2026-02-28"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2374,
+        "outputTokens": 118
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "Refunds in [[r1.period]].",
+            "suggested_metrics": [],
+            "answer": "Refunds in [[r1.period]] were [[r1.total]].",
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2549,
+        "outputTokens": 195
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "aurora-year-over-year",
+  "store": "aurora",
+  "language": "en",
+  "question": "Did our gross revenue rise or fall from 2025 to 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "second_period": {
+              "to": "2026-12-31",
+              "from": "2026-01-01"
+            },
+            "metric": "gross_revenue",
+            "first_period": {
+              "to": "2025-12-31",
+              "from": "2025-01-01"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2379,
+        "outputTokens": 181
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "interpretation": "Comparison of gross revenue between [[r1.first_period]] and [[r1.second_period]].",
+            "answer": "Gross revenue was [[r1.total.first]] in [[r1.first_period]], and reached [[r1.total.second]] in [[r1.second_period]], representing [[r1.total.change]].",
+            "suggested_metrics": []
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2708,
+        "outputTokens": 100
+      }
+    }
+  ]
+}

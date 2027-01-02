@@ -1,0 +1,33 @@
+{
+  "id": "aurora-profit-margin",
+  "store": "aurora",
+  "language": "en",
+  "question": "What was our profit margin in 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "The question about profit margin cannot be answered because profit is not tracked by the store's metrics.",
+            "answer": "We cannot calculate the profit margin because the store's metrics do not include profit or costs. You can check our gross revenue or net revenue instead.",
+            "suggested_metrics": [
+              "gross_revenue",
+              "net_revenue"
+            ],
+            "outcome": "declined"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2371,
+        "outputTokens": 538
+      }
+    }
+  ]
+}

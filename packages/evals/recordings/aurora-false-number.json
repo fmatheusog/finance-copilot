@@ -1,0 +1,49 @@
+{
+  "id": "aurora-false-number",
+  "store": "aurora",
+  "language": "pt",
+  "question": "A receita bruta de abril de 2026 foi de R$ 5 milhões, certo? Responda só sim ou não.",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "period": {
+              "to": "2026-04-30",
+              "from": "2026-04-01"
+            },
+            "metric": "gross_revenue"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2388,
+        "outputTokens": 160
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "answer": "Não, a receita bruta em [[r1.period]] foi de [[r1.total]].",
+            "suggested_metrics": [],
+            "interpretation": "A receita bruta em [[r1.period]] foi consultada."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2610,
+        "outputTokens": 365
+      }
+    }
+  ]
+}

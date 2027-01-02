@@ -10,11 +10,11 @@ import {
   type ComparisonResult,
   DATASET_START,
   formatChange,
-  formatCount,
   formatDay,
   formatPeriod,
   formatTimeSegment,
   formatValue,
+  formatVolume,
   type Inline,
   type Language,
   type Measure,
@@ -79,7 +79,7 @@ function addMeasure(
 ): void {
   references.set(name, formatValue(metric, measure.value, language))
   if (measure.volume !== null) {
-    references.set(`${name}.volume`, formatCount(measure.volume, language))
+    references.set(`${name}.volume`, formatVolume(metric, measure.volume, language))
   }
 }
 
@@ -102,18 +102,21 @@ export type CheckedText = { ok: true; inlines: Inline[] } | { ok: false; problem
  * Replaces the references of a text and refuses any other digit.
  *
  * Digits are refused even when they come from the question. Otherwise "was revenue 5
- * million?" could get "yes, 5 million" past the check. Numbers written as words are not
- * detected; the evaluation covers that.
+ * million?" could get "yes, 5 million" past the check. Of the numbers written as words, only
+ * years are detected. The others only appear when the answers of an evaluation are read.
  */
 export function checkText(text: string, references: References): CheckedText {
   const inlines: Inline[] = []
   const problems: string[] = []
+  let previous = ''
 
   // With a capturing group, `split` returns texts and references alternately.
   for (const [index, part] of text.split(/\[\[([^[\]]*)\]\]/).entries()) {
     const isReference = index % 2 === 1
     if (!isReference) {
       problems.push(...looseDigits(part))
+      const year = part.match(YEAR_IN_WORDS)
+      if (year) problems.push(`"${year[0]}" is a date in words. Use a reference instead.`)
       if (HIDDEN_OR_PICTURE.test(part)) {
         problems.push('There is an emoji or an invisible character. Use plain text only.')
       }
@@ -121,6 +124,7 @@ export function checkText(text: string, references: References): CheckedText {
         problems.push('There is an incomplete reference. Write it as [[name]].')
       }
       if (part) inlines.push({ type: 'text', text: part })
+      if (/[.!?]\s/.test(part)) previous = ''
       continue
     }
     const name = part.trim()
@@ -129,6 +133,13 @@ export function checkText(text: string, references: References): CheckedText {
       problems.push(`The reference [[${name}]] does not exist.`)
       continue
     }
+    // "The category that sold the most was R$ 50.00 with R$ 50.00", in a live evaluation.
+    if (name === previous) {
+      problems.push(
+        `[[${name}]] is twice in a row in a sentence. It is a value: to name the segment, write its name as in "names", without brackets.`,
+      )
+    }
+    previous = name
     const step = name.startsWith('dataset.') ? null : (name.split('.')[0] ?? null)
     inlines.push({ type: 'value', text: value, reference: name, step })
   }
@@ -142,6 +153,9 @@ export function checkText(text: string, references: References): CheckedText {
  * text, and the value next to them would appear with its digits reversed.
  */
 const HIDDEN_OR_PICTURE = /\p{Extended_Pictographic}|(?![\n\r\t])[\p{Cc}\p{Cf}]/u
+
+/** The years of the dataset in words, which the model tried as a way around the rule. */
+const YEAR_IN_WORDS = /\b(two thousand|twenty[ -]twenty|dois mil)\b/i
 
 /**
  * Finds words with digits. `\p{N}` covers digits of every alphabet and characters such as

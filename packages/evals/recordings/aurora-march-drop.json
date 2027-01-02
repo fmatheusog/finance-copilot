@@ -1,0 +1,78 @@
+{
+  "id": "aurora-march-drop",
+  "store": "aurora",
+  "language": "en",
+  "question": "What drove the drop in gross revenue in March 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": false,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "metric": "gross_revenue",
+            "first_period": {
+              "to": "2026-02-28",
+              "from": "2026-02-01"
+            },
+            "group_by": "product_category",
+            "second_period": {
+              "to": "2026-03-31",
+              "from": "2026-03-01"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2374,
+        "outputTokens": 96
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "compare_periods",
+          "arguments": {
+            "first_period": {
+              "to": "2026-02-28",
+              "from": "2026-02-01"
+            },
+            "second_period": {
+              "from": "2026-03-01",
+              "to": "2026-03-31"
+            },
+            "metric": "gross_revenue",
+            "group_by": "sales_channel"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2944,
+        "outputTokens": 96
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "interpretation": "The question compares gross revenue between [[r1.first_period]] and [[r1.second_period]], grouped by product category and sales channel.",
+            "answer": "Gross revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. Note that the periods have different lengths. By product category, Books had the largest change, with [[r1.books.change]], followed by Games with [[r1.games.change]], Stationery with [[r1.stationery.change]], and Music with [[r1.music.change]].\n\nBy sales channel, Mobile app had the largest change, with [[r2.mobile_app.change]], followed by Marketplace with [[r2.marketplace.change]], and Website with [[r2.website.change]].",
+            "suggested_metrics": []
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 3447,
+        "outputTokens": 197
+      }
+    }
+  ]
+}

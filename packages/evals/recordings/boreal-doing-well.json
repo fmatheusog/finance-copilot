@@ -1,0 +1,57 @@
+{
+  "id": "boreal-doing-well",
+  "store": "boreal",
+  "language": "pt",
+  "question": "As vendas da loja estão indo bem?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "first_period": {
+              "to": "2026-11-30",
+              "from": "2026-11-01"
+            },
+            "second_period": {
+              "from": "2026-12-01",
+              "to": "2026-12-31"
+            },
+            "metric": "gross_revenue"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2367,
+        "outputTokens": 339
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [
+              "net_revenue",
+              "average_order_value",
+              "approval_rate"
+            ],
+            "answer": "A receita bruta da loja foi de [[r1.total.second]] em [[r1.second_period]], o que representou [[r1.total.change]] em relação a [[r1.first_period]]. Note que os períodos têm durações diferentes.",
+            "outcome": "answered",
+            "interpretation": "A comparação da receita bruta entre [[r1.first_period]] e [[r1.second_period]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2880,
+        "outputTokens": 128
+      }
+    }
+  ]
+}
