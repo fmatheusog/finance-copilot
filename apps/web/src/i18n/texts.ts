@@ -19,7 +19,7 @@ const en = {
     titleMark: 'every number.',
     lead: 'An AI model answers questions about three fictional online stores. Each number in an answer leads to the database query that produced it.',
     today: 'Today in this data',
-    todayNote: 'The data ends here. “Last month” counts from this date, not from your calendar.',
+    todayNote: '“Last month” counts from this date, not from your calendar.',
   },
   footer: {
     author: 'Portfolio project by Felipe Mori.',
@@ -59,8 +59,7 @@ const pt: Texts = {
     titleMark: 'cada número.',
     lead: 'Um modelo de IA responde a perguntas sobre três lojas online fictícias. Cada número da resposta leva à consulta no banco de dados que o gerou.',
     today: 'Hoje, nestes dados',
-    todayNote:
-      'Os dados terminam aqui. “Mês passado” conta a partir desta data, e não do seu calendário.',
+    todayNote: '“Mês passado” conta a partir desta data, e não do seu calendário.',
   },
   footer: {
     author: 'Projeto de portfólio de Felipe Mori.',
