@@ -1,0 +1,206 @@
+{
+ "events": [
+  {
+   "type": "started",
+   "question_id": "cedro-best-net-month",
+   "store": "cedro",
+   "question": "Em que mês de 2026 tivemos a maior receita líquida?",
+   "language": "pt",
+   "model": "gemini-3.5-flash-lite",
+   "recorded_on": "2027-01-02"
+  },
+  {
+   "type": "step_started",
+   "step": "r1",
+   "request": {
+    "tool": "query_metric",
+    "arguments": {
+     "period": {
+      "to": "2026-12-31",
+      "from": "2026-01-01"
+     },
+     "metric": "net_revenue",
+     "group_by": "month"
+    }
+   }
+  },
+  {
+   "type": "step_finished",
+   "step": "r1",
+   "result": {
+    "kind": "metric",
+    "request": {
+     "period": {
+      "to": "2026-12-31",
+      "from": "2026-01-01"
+     },
+     "metric": "net_revenue",
+     "group_by": "month"
+    },
+    "total": {
+     "value": 1096052216,
+     "volume": null
+    },
+    "segments": [
+     {
+      "key": "2026-01-01",
+      "measure": {
+       "value": 56092983,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-02-01",
+      "measure": {
+       "value": 51516556,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-03-01",
+      "measure": {
+       "value": 54632863,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-04-01",
+      "measure": {
+       "value": 59762933,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-05-01",
+      "measure": {
+       "value": 70055849,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-06-01",
+      "measure": {
+       "value": 87146192,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-07-01",
+      "measure": {
+       "value": 87780540,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-08-01",
+      "measure": {
+       "value": 90070117,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-09-01",
+      "measure": {
+       "value": 86994383,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-10-01",
+      "measure": {
+       "value": 125620559,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-11-01",
+      "measure": {
+       "value": 172324682,
+       "volume": null
+      }
+     },
+     {
+      "key": "2026-12-01",
+      "measure": {
+       "value": 154054559,
+       "volume": null
+      }
+     }
+    ],
+    "queries": [
+     {
+      "sql": "SELECT key, sum(cents) AS numerator, NULL::bigint AS denominator\nFROM (\n  SELECT date_trunc('month', p.paid_on::timestamp)::date::text AS key, p.amount_cents AS cents\n  FROM shop.payments p\n  JOIN shop.orders o ON o.store_id = p.store_id AND o.id = p.order_id\n  WHERE p.paid_on BETWEEN $1 AND $2\n  AND p.status = 'approved'\n  UNION ALL\n  SELECT date_trunc('month', r.refunded_on::timestamp)::date::text AS key, -r.amount_cents AS cents\n  FROM shop.refunds r\n  JOIN shop.payments p ON p.store_id = r.store_id AND p.id = r.payment_id\n  JOIN shop.orders o ON o.store_id = p.store_id AND o.id = p.order_id\n  WHERE r.refunded_on BETWEEN $3 AND $4\n) AS movements\nGROUP BY key\nORDER BY key",
+      "parameters": [
+       "2026-01-01",
+       "2026-12-31",
+       "2026-01-01",
+       "2026-12-31"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "answer",
+   "outcome": "answered",
+   "interpretation": [
+    {
+     "type": "text",
+     "text": "Consulta da receita líquida agrupada por mês em "
+    },
+    {
+     "type": "value",
+     "text": "2026",
+     "reference": "r1.period",
+     "step": "r1"
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ],
+   "paragraphs": [
+    [
+     {
+      "type": "text",
+      "text": "A maior receita líquida em "
+     },
+     {
+      "type": "value",
+      "text": "2026",
+      "reference": "r1.period",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": " foi registrada em "
+     },
+     {
+      "type": "value",
+      "text": "novembro de 2026",
+      "reference": "r1.2026-11-01.label",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ", alcançando "
+     },
+     {
+      "type": "value",
+      "text": "R$ 1.723.246,82",
+      "reference": "r1.2026-11-01",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": "."
+     }
+    ]
+   ],
+   "suggested_metrics": []
+  },
+  {
+   "type": "done"
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "events": [
+  {
+   "type": "started",
+   "question_id": "boreal-kitchen-average",
+   "store": "boreal",
+   "question": "What was the average order value of kitchen products in July 2026?",
+   "language": "en",
+   "model": "gemini-3.5-flash-lite",
+   "recorded_on": "2027-01-02"
+  },
+  {
+   "type": "step_started",
+   "step": "r1",
+   "request": {
+    "tool": "query_metric",
+    "arguments": {
+     "metric": "average_order_value",
+     "period": {
+      "from": "2026-07-01",
+      "to": "2026-07-31"
+     },
+     "filters": {
+      "product_category": "kitchen"
+     }
+    }
+   }
+  },
+  {
+   "type": "step_finished",
+   "step": "r1",
+   "result": {
+    "kind": "metric",
+    "request": {
+     "metric": "average_order_value",
+     "period": {
+      "from": "2026-07-01",
+      "to": "2026-07-31"
+     },
+     "filters": {
+      "product_category": "kitchen"
+     }
+    },
+    "total": {
+     "value": 25896.12530712531,
+     "volume": 407
+    },
+    "segments": [],
+    "queries": [
+     {
+      "sql": "SELECT NULL::text AS key,\n  sum(p.amount_cents) AS numerator,\n  count(*) AS denominator\nFROM shop.payments p\nJOIN shop.orders o ON o.store_id = p.store_id AND o.id = p.order_id\nWHERE p.paid_on BETWEEN $1 AND $2\n  AND p.status = 'approved'\n  AND o.category = $3\nGROUP BY key\nORDER BY key",
+      "parameters": [
+       "2026-07-01",
+       "2026-07-31",
+       "kitchen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "answer",
+   "outcome": "answered",
+   "interpretation": [
+    {
+     "type": "text",
+     "text": "Average order value of kitchen products in "
+    },
+    {
+     "type": "value",
+     "text": "July 2026",
+     "reference": "r1.period",
+     "step": "r1"
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ],
+   "paragraphs": [
+    [
+     {
+      "type": "text",
+      "text": "The average order value of kitchen products was "
+     },
+     {
+      "type": "value",
+      "text": "R$258.96",
+      "reference": "r1.total",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": " in "
+     },
+     {
+      "type": "value",
+      "text": "July 2026",
+      "reference": "r1.period",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ", based on "
+     },
+     {
+      "type": "value",
+      "text": "407 orders with an approved payment",
+      "reference": "r1.total.volume",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": "."
+     }
+    ]
+   ],
+   "suggested_metrics": []
+  },
+  {
+   "type": "done"
+  }
+ ]
+}

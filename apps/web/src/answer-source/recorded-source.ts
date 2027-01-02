@@ -1,19 +1,12 @@
 /**
- * Answers from recorded files, for the public demo (ADR 0007).
- *
- * - `demo/index.json` has the status and the list of samples.
- * - `demo/answers/<sample-id>.json` has the events of one answer.
+ * Answers from recorded files, for the public demo (ADR 0007). Their names and their format
+ * are in `packages/contracts/src/demo.ts`.
  */
-import { SampleSchema, StatusSchema, type StoreId } from '@finance-copilot/contracts'
+import { type DemoIndex, DemoIndexSchema, type StoreId } from '@finance-copilot/contracts'
 import { type Static, type TSchema, Type } from 'typebox'
 import { wait } from '../wait.ts'
 import { type AnswerSource, AnswerSourceError } from './answer-source.ts'
 import { completeAnswer, validate } from './validate.ts'
-
-const IndexSchema = Type.Object({
-  ...StatusSchema.properties,
-  samples: Type.Array(SampleSchema),
-})
 
 /** The events are checked one by one while they are played, like the ones of the API. */
 const RecordingSchema = Type.Object({ events: Type.Array(Type.Unknown()) })
@@ -31,9 +24,9 @@ interface RecordedSourceOptions {
 export function createRecordedSource({ folder, delay }: RecordedSourceOptions): AnswerSource {
   let store: StoreId | null = null
   // The file is read once, by the first call that needs it.
-  let index: Promise<Static<typeof IndexSchema>> | null = null
+  let index: Promise<DemoIndex> | null = null
   const readIndex = () => {
-    index ??= readFile(`${folder}index.json`, IndexSchema).catch((error: unknown) => {
+    index ??= readFile(`${folder}index.json`, DemoIndexSchema).catch((error: unknown) => {
       // A failure is not kept, so that "try again" really tries again.
       index = null
       throw error

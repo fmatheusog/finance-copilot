@@ -4,26 +4,20 @@
  * The model said the same thing as on the day of the live run, so any difference in the
  * score comes from our code.
  */
-import { readdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { createRecordedProvider, parseRecording } from '@finance-copilot/agent'
+import { createRecordedProvider } from '@finance-copilot/agent'
 import { connect, databaseUrl } from '@finance-copilot/db'
 import { afterAll, describe, expect, it } from 'vitest'
 import { CASES } from './cases.ts'
 import { calculateFingerprint } from './fingerprint.ts'
-import { judgeMerge, RECORDINGS, readReports } from './report.ts'
+import { readRecordings } from './recordings.ts'
+import { judgeMerge, readReports } from './report.ts'
 import { runCase } from './run-case.ts'
 import { findProblems } from './score.ts'
 
 const db = connect(databaseUrl('query'))
 afterAll(() => db.destroy())
 
-const files = (await readdir(RECORDINGS)).filter((name) => name.endsWith('.json'))
-const recordings = await Promise.all(
-  files.map(async (name) =>
-    parseRecording(JSON.parse(await readFile(join(RECORDINGS, name), 'utf8'))),
-  ),
-)
+const recordings = await readRecordings()
 const fingerprint = calculateFingerprint()
 const reports = await readReports(fingerprint)
 // Start with the first report that met the merge criteria, including any allowed repeat.

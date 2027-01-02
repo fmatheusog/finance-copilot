@@ -1,0 +1,249 @@
+{
+ "events": [
+  {
+   "type": "started",
+   "question_id": "cedro-second-half",
+   "store": "cedro",
+   "question": "Que canal mais contribuiu para a mudança na receita bruta do primeiro para o segundo semestre de 2026?",
+   "language": "pt",
+   "model": "gemini-3.5-flash-lite",
+   "recorded_on": "2027-01-02"
+  },
+  {
+   "type": "step_started",
+   "step": "r1",
+   "request": {
+    "tool": "compare_periods",
+    "arguments": {
+     "group_by": "sales_channel",
+     "metric": "gross_revenue",
+     "second_period": {
+      "to": "2026-12-31",
+      "from": "2026-07-01"
+     },
+     "first_period": {
+      "from": "2026-01-01",
+      "to": "2026-06-30"
+     }
+    }
+   }
+  },
+  {
+   "type": "step_finished",
+   "step": "r1",
+   "result": {
+    "kind": "comparison",
+    "request": {
+     "group_by": "sales_channel",
+     "metric": "gross_revenue",
+     "second_period": {
+      "to": "2026-12-31",
+      "from": "2026-07-01"
+     },
+     "first_period": {
+      "from": "2026-01-01",
+      "to": "2026-06-30"
+     }
+    },
+    "same_length": false,
+    "total": {
+     "first": {
+      "value": 392319624,
+      "volume": null
+     },
+     "second": {
+      "value": 739765441,
+      "volume": null
+     },
+     "difference": 347445817,
+     "relative_change": 0.8856192648675663
+    },
+    "segments": [
+     {
+      "key": "mobile_app",
+      "change": {
+       "first": {
+        "value": 79853387,
+        "volume": null
+       },
+       "second": {
+        "value": 283066461,
+        "volume": null
+       },
+       "difference": 203213074,
+       "relative_change": 2.5448272344415397
+      }
+     },
+     {
+      "key": "website",
+      "change": {
+       "first": {
+        "value": 185333182,
+        "volume": null
+       },
+       "second": {
+        "value": 265949190,
+        "volume": null
+       },
+       "difference": 80616008,
+       "relative_change": 0.43497881561219837
+      }
+     },
+     {
+      "key": "marketplace",
+      "change": {
+       "first": {
+        "value": 127133055,
+        "volume": null
+       },
+       "second": {
+        "value": 190749790,
+        "volume": null
+       },
+       "difference": 63616735,
+       "relative_change": 0.5003949208960644
+      }
+     }
+    ],
+    "queries": [
+     {
+      "sql": "SELECT o.channel AS key,\n  sum(p.amount_cents) AS numerator,\n  NULL::bigint AS denominator\nFROM shop.payments p\nJOIN shop.orders o ON o.store_id = p.store_id AND o.id = p.order_id\nWHERE p.paid_on BETWEEN $1 AND $2\n  AND p.status = 'approved'\nGROUP BY key\nORDER BY key",
+      "parameters": [
+       "2026-01-01",
+       "2026-06-30"
+      ]
+     },
+     {
+      "sql": "SELECT o.channel AS key,\n  sum(p.amount_cents) AS numerator,\n  NULL::bigint AS denominator\nFROM shop.payments p\nJOIN shop.orders o ON o.store_id = p.store_id AND o.id = p.order_id\nWHERE p.paid_on BETWEEN $1 AND $2\n  AND p.status = 'approved'\nGROUP BY key\nORDER BY key",
+      "parameters": [
+       "2026-07-01",
+       "2026-12-31"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "answer",
+   "outcome": "answered",
+   "interpretation": [
+    {
+     "type": "text",
+     "text": "A mudança na receita bruta entre "
+    },
+    {
+     "type": "value",
+     "text": "1 de janeiro – 30 de junho de 2026",
+     "reference": "r1.first_period",
+     "step": "r1"
+    },
+    {
+     "type": "text",
+     "text": " e "
+    },
+    {
+     "type": "value",
+     "text": "1 de julho – 31 de dezembro de 2026",
+     "reference": "r1.second_period",
+     "step": "r1"
+    },
+    {
+     "type": "text",
+     "text": ", agrupada por canal de venda."
+    }
+   ],
+   "paragraphs": [
+    [
+     {
+      "type": "text",
+      "text": "A receita bruta passou de "
+     },
+     {
+      "type": "value",
+      "text": "R$ 3.923.196,24",
+      "reference": "r1.total.first",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": " em "
+     },
+     {
+      "type": "value",
+      "text": "1 de janeiro – 30 de junho de 2026",
+      "reference": "r1.first_period",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": " para "
+     },
+     {
+      "type": "value",
+      "text": "R$ 7.397.654,41",
+      "reference": "r1.total.second",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": " em "
+     },
+     {
+      "type": "value",
+      "text": "1 de julho – 31 de dezembro de 2026",
+      "reference": "r1.second_period",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ", apresentando "
+     },
+     {
+      "type": "value",
+      "text": "alta de R$ 3.474.458,17 (88,6%)",
+      "reference": "r1.total.change",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ". Entre os canais de venda, Aplicativo foi o que mais contribuiu para essa mudança, com "
+     },
+     {
+      "type": "value",
+      "text": "alta de R$ 2.032.130,74 (254,5%)",
+      "reference": "r1.mobile_app.change",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ", seguido por Site com "
+     },
+     {
+      "type": "value",
+      "text": "alta de R$ 806.160,08 (43,5%)",
+      "reference": "r1.website.change",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": " e Marketplace com "
+     },
+     {
+      "type": "value",
+      "text": "alta de R$ 636.167,35 (50,0%)",
+      "reference": "r1.marketplace.change",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ". Note que os períodos têm durações diferentes."
+     }
+    ]
+   ],
+   "suggested_metrics": []
+  },
+  {
+   "type": "done"
+  }
+ ]
+}

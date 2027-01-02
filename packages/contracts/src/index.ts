@@ -7,6 +7,7 @@
  */
 export * from './api.ts'
 export * from './dataset.ts'
+export * from './demo.ts'
 export * from './dimensions.ts'
 export * from './events.ts'
 export * from './format.ts'

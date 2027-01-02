@@ -6,7 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.md", "!packages/evals/recordings", "!packages/evals/reports"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!packages/evals/demo",
+      "!packages/evals/recordings",
+      "!packages/evals/reports"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
