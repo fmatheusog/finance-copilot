@@ -20,6 +20,7 @@ import { type LinkedValue, openedPart } from '../answer/opened-value.ts'
 import { describeRequest } from '../i18n/describe-request.ts'
 import { useTexts } from '../i18n/language.tsx'
 import { nameSegment } from '../i18n/name-segment.ts'
+import { startSentence } from '../i18n/sentence.ts'
 import { useVolume } from '../i18n/volume.ts'
 import { BarChart } from './bar-chart.tsx'
 import { Evidence } from './evidence.tsx'
@@ -193,8 +194,8 @@ function ComparisonChart({ result, opened }: ResultChartProps & { result: Compar
   const volume = useVolume()
   const { metric, first_period, second_period } = result.request
   const names = {
-    prior: formatPeriod(first_period, language),
-    current: formatPeriod(second_period, language),
+    prior: startSentence(formatPeriod(first_period, language)),
+    current: startSentence(formatPeriod(second_period, language)),
   }
   const toRow = (key: string, title: string, change: Change) => ({
     key,

@@ -13,6 +13,7 @@ import {
 } from '@finance-copilot/contracts'
 import type { LinkedValue } from '../answer/opened-value.ts'
 import { useTexts } from '../i18n/language.tsx'
+import { startSentence } from '../i18n/sentence.ts'
 import { Button } from './button.tsx'
 
 interface EvidenceProps {
@@ -52,7 +53,7 @@ export function Evidence({ result, opened, onBack }: EvidenceProps) {
           name={texts.evidence.definition}
           value={METRICS[request.metric].definition[language]}
         />
-        <Fact name={texts.evidence.period} value={period} />
+        <Fact name={texts.evidence.period} value={startSentence(period)} />
         <Fact
           name={texts.evidence.grouping}
           value={

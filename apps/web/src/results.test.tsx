@@ -129,6 +129,7 @@ describe('charts and tables', () => {
     await openAnswer('card-drop-pt')
     const [first] = result(/r1 Receita bruta/).getAllByRole('listitem')
     expect(first && textOf(first)).toContain('queda de R$ 57.967,30 (59,1%)')
+    expect(first && textOf(first)).toContain('Março de 2026: R$ 40.157,20')
   })
 
   it('reads the line with the arrow keys, including a day without data', async () => {

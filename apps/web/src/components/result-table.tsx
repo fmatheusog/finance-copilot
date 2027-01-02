@@ -14,6 +14,7 @@ import {
 import type { ReactNode } from 'react'
 import { useTexts } from '../i18n/language.tsx'
 import { nameSegment } from '../i18n/name-segment.ts'
+import { startSentence } from '../i18n/sentence.ts'
 import { useVolume } from '../i18n/volume.ts'
 
 interface ResultTableProps<Result = MetricResult | ComparisonResult> {
@@ -121,8 +122,12 @@ function ComparisonRows({ result, opened }: ResultTableProps<ComparisonResult>) 
           ) : (
             <td className={ONLY_WIDE} />
           )}
-          <HeadCell className="@md:text-right">{formatPeriod(first_period, language)}</HeadCell>
-          <HeadCell className="@md:text-right">{formatPeriod(second_period, language)}</HeadCell>
+          <HeadCell className="@md:text-right">
+            {startSentence(formatPeriod(first_period, language))}
+          </HeadCell>
+          <HeadCell className="@md:text-right">
+            {startSentence(formatPeriod(second_period, language))}
+          </HeadCell>
           <HeadCell className={`text-right ${ONLY_WIDE}`}>{texts.result.change}</HeadCell>
         </tr>
       </thead>

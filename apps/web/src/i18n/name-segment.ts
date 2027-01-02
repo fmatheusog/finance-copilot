@@ -5,6 +5,7 @@ import {
   type MetricResult,
   TIME_GROUPS,
 } from '@finance-copilot/contracts'
+import { startSentence } from './sentence.ts'
 
 /**
  * Writes the name of a segment of a result: a category, or the days that a week or a month
@@ -17,6 +18,6 @@ export function nameSegment(
 ): string {
   const timeGroup = TIME_GROUPS.find((group) => group === request.group_by)
   return timeGroup
-    ? formatTimeSegment(key, timeGroup, request.period, language)
+    ? startSentence(formatTimeSegment(key, timeGroup, request.period, language))
     : formatSegment(key, language)
 }
