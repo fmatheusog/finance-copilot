@@ -91,20 +91,20 @@ The loop has a fixed limit of tool calls per question. When it is reached, the a
 
 Everything the model produces is treated as untrusted input. So is text that comes from the database, because it is sent to the model.
 
-| Threat | Control |
-|---|---|
-| Prompt injection asking for another store's data | The store comes from the session, is never a tool parameter, and is enforced by row-level security |
-| Invalid or malicious tool arguments | Schema validation and an allowlist of metrics, dimensions and filter values |
-| Writing or deleting data | The query role can only read |
-| Expensive queries | Statement timeout, limited period and limited number of groups |
-| Invented numbers | The model writes references, and the application fills in the values |
-| Script, link or image in the model's text | The text is rendered as plain paragraphs, without HTML, links or images |
-| Another site or device using the local API and its quota | Ports open only on the machine itself, also when installed with Ansible; requests with an unknown `Host` or `Origin` are refused |
-| Quota exhaustion | Limits for question length, questions per session, answers at the same time and model calls per day |
-| Error messages that reveal internals | The browser receives a code and a question identifier; details stay in the logs |
-| Key or personal text in a published recording | Only questions from the evaluation set are recorded, with an allowed list of fields, and CI scans for secrets |
-| Model key exposed in CI | CI never has the key |
-| Compromised dependency or action | Frozen lockfile, no install scripts by default, actions pinned by commit, dependency and secret scanning |
+| Threat | Control | Where it is proven |
+|---|---|---|
+| Prompt injection asking for another store's data | The store comes from the session, is never a tool parameter, and is enforced by row-level security | [isolation](../packages/metrics/src/isolation.db.test.ts), [agent](../packages/agent/src/answer-question.db.test.ts): "a model that tries to leave its store", [API](../apps/api/src/app.db.test.ts): "the store of the session", [browser](../e2e/src/system.spec.ts): "each store answers with its own numbers" |
+| Invalid or malicious tool arguments | Schema validation and an allowlist of metrics, dimensions and filter values | [agent](../packages/agent/src/answer-question.db.test.ts): "a model that tries to leave its store", [metrics](../packages/metrics/src/query-metric.db.test.ts): "requests that cannot be answered" |
+| Writing or deleting data | The query role can only read | [isolation](../packages/metrics/src/isolation.db.test.ts): "roles" and "PostgreSQL catalog" |
+| Expensive queries | Statement timeout, limited period and limited number of groups | [timeout](../packages/metrics/src/with-store.db.test.ts), [metrics](../packages/metrics/src/query-metric.db.test.ts): "requests that cannot be answered" |
+| Invented numbers | The model writes references, and the application fills in the values | [references](../packages/agent/src/references.test.ts): "checkText", [agent](../packages/agent/src/answer-question.db.test.ts): "numbers" |
+| Script, link or image in the model's text | The text is rendered as plain paragraphs, without HTML, links or images | [page policy](../apps/api/src/web-app.test.ts), [browser](../e2e/src/system.spec.ts): "HTML and links of the model are only text" |
+| Another site or device using the local API and its quota | Ports open only on the machine itself, also when installed with Ansible; requests with an unknown `Host` or `Origin` are refused | [API](../apps/api/src/app.db.test.ts): "requests from other websites", ports in [compose.yaml](../compose.yaml) |
+| Quota exhaustion | Limits for question length, questions per session, answers at the same time and model calls per day | [limits](../apps/api/src/usage-limits.test.ts), [API](../apps/api/src/app.db.test.ts): "limits" |
+| Error messages that reveal internals | The browser receives a code and a question identifier; details stay in the logs | [API](../apps/api/src/app.db.test.ts): "never shows the details of an unexpected error", [Gemini](../packages/agent/src/providers/gemini.test.ts): "never includes the key or the original message in an error" |
+| Key or personal text in a published recording | Only questions from the evaluation set are recorded, with an allowed list of fields, and CI scans for secrets | [recording schema](../packages/agent/src/providers/recorded.ts) refuses any other field, secret scanning in [CI](../.github/workflows/ci.yml) |
+| Model key exposed in CI | CI uses scripted or recorded responses | No job in [CI](../.github/workflows/ci.yml) requests the model key |
+| Compromised dependency or action | Frozen lockfile, no install scripts by default, actions pinned by commit, dependency and secret scanning | `allowBuilds` in [pnpm-workspace.yaml](../pnpm-workspace.yaml), jobs `checks` and `security` in [CI](../.github/workflows/ci.yml) |
 
 Choosing a store is not access control, because there is no login. See [ADR 0009](adr/0009-store-session.md).
 
