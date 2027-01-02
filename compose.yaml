@@ -91,6 +91,8 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+    # As the application, which cannot work without it after the machine restarts.
+    restart: unless-stopped
 
 volumes:
   db-data:
