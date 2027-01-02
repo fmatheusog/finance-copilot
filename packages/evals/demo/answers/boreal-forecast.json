@@ -1,0 +1,39 @@
+{
+ "events": [
+  {
+   "type": "started",
+   "question_id": "boreal-forecast",
+   "store": "boreal",
+   "question": "Quanto vamos vender em janeiro de 2027?",
+   "language": "pt",
+   "model": "gemini-3.5-flash-lite",
+   "recorded_on": "2027-01-02"
+  },
+  {
+   "type": "answer",
+   "outcome": "declined",
+   "interpretation": [
+    {
+     "type": "text",
+     "text": "A pergunta foi compreendida como uma solicitação de previsão de receita bruta para o primeiro mês do ano seguinte."
+    }
+   ],
+   "paragraphs": [
+    [
+     {
+      "type": "text",
+      "text": "A ferramenta não pode responder a perguntas sobre previsões de vendas para o futuro. É possível consultar dados históricos de períodos passados para análise."
+     }
+    ]
+   ],
+   "suggested_metrics": [
+    "gross_revenue",
+    "net_revenue",
+    "average_order_value"
+   ]
+  },
+  {
+   "type": "done"
+  }
+ ]
+}

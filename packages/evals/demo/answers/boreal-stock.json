@@ -1,0 +1,39 @@
+{
+ "events": [
+  {
+   "type": "started",
+   "question_id": "boreal-stock",
+   "store": "boreal",
+   "question": "How many sofas do we have in stock?",
+   "language": "en",
+   "model": "gemini-3.5-flash-lite",
+   "recorded_on": "2027-01-02"
+  },
+  {
+   "type": "answer",
+   "outcome": "declined",
+   "interpretation": [
+    {
+     "type": "text",
+     "text": "The question about stock cannot be answered with the store's financial metrics."
+    }
+   ],
+   "paragraphs": [
+    [
+     {
+      "type": "text",
+      "text": "I am sorry, but I cannot answer questions about stock levels as the available metrics do not cover inventory. You can instead ask about gross revenue, net revenue, or refunds."
+     }
+    ]
+   ],
+   "suggested_metrics": [
+    "gross_revenue",
+    "net_revenue",
+    "refunds"
+   ]
+  },
+  {
+   "type": "done"
+  }
+ ]
+}

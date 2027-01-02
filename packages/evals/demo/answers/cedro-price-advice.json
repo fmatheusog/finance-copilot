@@ -1,0 +1,38 @@
+{
+ "events": [
+  {
+   "type": "started",
+   "question_id": "cedro-price-advice",
+   "store": "cedro",
+   "question": "Should I raise the price of our tents?",
+   "language": "en",
+   "model": "gemini-3.5-flash-lite",
+   "recorded_on": "2027-01-02"
+  },
+  {
+   "type": "answer",
+   "outcome": "declined",
+   "interpretation": [
+    {
+     "type": "text",
+     "text": "The question is about raising the price of tents, which cannot be answered by the store metrics."
+    }
+   ],
+   "paragraphs": [
+    [
+     {
+      "type": "text",
+      "text": "I cannot answer questions about pricing advice, costs, or profit. You can ask about revenue or average order value for camping products instead."
+     }
+    ]
+   ],
+   "suggested_metrics": [
+    "average_order_value",
+    "gross_revenue"
+   ]
+  },
+  {
+   "type": "done"
+  }
+ ]
+}

@@ -1,0 +1,199 @@
+{
+ "events": [
+  {
+   "type": "started",
+   "question_id": "aurora-card-approval",
+   "store": "aurora",
+   "question": "A taxa de aprovação do cartão de crédito mudou de fevereiro para março de 2026?",
+   "language": "pt",
+   "model": "gemini-3.5-flash-lite",
+   "recorded_on": "2027-01-02"
+  },
+  {
+   "type": "step_started",
+   "step": "r1",
+   "request": {
+    "tool": "compare_periods",
+    "arguments": {
+     "filters": {
+      "payment_method": "credit_card"
+     },
+     "first_period": {
+      "to": "2026-02-28",
+      "from": "2026-02-01"
+     },
+     "metric": "approval_rate",
+     "second_period": {
+      "to": "2026-03-31",
+      "from": "2026-03-01"
+     }
+    }
+   }
+  },
+  {
+   "type": "step_finished",
+   "step": "r1",
+   "result": {
+    "kind": "comparison",
+    "request": {
+     "filters": {
+      "payment_method": "credit_card"
+     },
+     "first_period": {
+      "to": "2026-02-28",
+      "from": "2026-02-01"
+     },
+     "metric": "approval_rate",
+     "second_period": {
+      "to": "2026-03-31",
+      "from": "2026-03-01"
+     }
+    },
+    "same_length": false,
+    "total": {
+     "first": {
+      "value": 0.9112709832134293,
+      "volume": 834
+     },
+     "second": {
+      "value": 0.32406671961874506,
+      "volume": 1259
+     },
+     "difference": -0.5872042635946841,
+     "relative_change": null
+    },
+    "segments": [],
+    "queries": [
+     {
+      "sql": "SELECT NULL::text AS key,\n  count(*) FILTER (WHERE p.status = 'approved') AS numerator,\n  count(*) AS denominator\nFROM shop.payments p\nJOIN shop.orders o ON o.store_id = p.store_id AND o.id = p.order_id\nWHERE p.paid_on BETWEEN $1 AND $2\n  AND p.method = $3\nGROUP BY key\nORDER BY key",
+      "parameters": [
+       "2026-02-01",
+       "2026-02-28",
+       "credit_card"
+      ]
+     },
+     {
+      "sql": "SELECT NULL::text AS key,\n  count(*) FILTER (WHERE p.status = 'approved') AS numerator,\n  count(*) AS denominator\nFROM shop.payments p\nJOIN shop.orders o ON o.store_id = p.store_id AND o.id = p.order_id\nWHERE p.paid_on BETWEEN $1 AND $2\n  AND p.method = $3\nGROUP BY key\nORDER BY key",
+      "parameters": [
+       "2026-03-01",
+       "2026-03-31",
+       "credit_card"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "answer",
+   "outcome": "answered",
+   "interpretation": [
+    {
+     "type": "text",
+     "text": "A variação da taxa de aprovação do cartão de crédito entre "
+    },
+    {
+     "type": "value",
+     "text": "fevereiro de 2026",
+     "reference": "r1.first_period",
+     "step": "r1"
+    },
+    {
+     "type": "text",
+     "text": " e "
+    },
+    {
+     "type": "value",
+     "text": "março de 2026",
+     "reference": "r1.second_period",
+     "step": "r1"
+    },
+    {
+     "type": "text",
+     "text": "."
+    }
+   ],
+   "paragraphs": [
+    [
+     {
+      "type": "text",
+      "text": "A taxa de aprovação do cartão de crédito foi de "
+     },
+     {
+      "type": "value",
+      "text": "91,1%",
+      "reference": "r1.total.first",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": " em "
+     },
+     {
+      "type": "value",
+      "text": "fevereiro de 2026",
+      "reference": "r1.first_period",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ", com "
+     },
+     {
+      "type": "value",
+      "text": "834 tentativas de pagamento",
+      "reference": "r1.total.first.volume",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ", e de "
+     },
+     {
+      "type": "value",
+      "text": "32,4%",
+      "reference": "r1.total.second",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": " em "
+     },
+     {
+      "type": "value",
+      "text": "março de 2026",
+      "reference": "r1.second_period",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ", com "
+     },
+     {
+      "type": "value",
+      "text": "1.259 tentativas de pagamento",
+      "reference": "r1.total.second.volume",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": ", o que representa "
+     },
+     {
+      "type": "value",
+      "text": "queda de 58,7 pontos percentuais",
+      "reference": "r1.total.change",
+      "step": "r1"
+     },
+     {
+      "type": "text",
+      "text": "."
+     }
+    ]
+   ],
+   "suggested_metrics": []
+  },
+  {
+   "type": "done"
+  }
+ ]
+}
