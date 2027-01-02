@@ -7,6 +7,7 @@ import { connect } from '@finance-copilot/db'
 import { testDatabaseUrl } from '@finance-copilot/db/testing'
 import { afterAll, describe, expect, it } from 'vitest'
 import { comparePeriods } from './compare-periods.ts'
+import { InvalidRequestError } from './validate.ts'
 
 const db = connect(testDatabaseUrl('query'))
 afterAll(() => db.destroy())
@@ -47,16 +48,17 @@ describe('sums', () => {
     }
   })
 
-  // From -2050 to 15050 would be "-834%", which reads as a fall.
+  // From -2050 to zero would be "-100%", which reads as a fall.
   it('gives no percentage when the first value is negative', async () => {
     const { total } = await comparePeriods(db, 'aurora', {
       metric: 'net_revenue',
-      first_period: MARCH,
-      second_period: FEBRUARY,
+      // On March 1 the website only had a refund. It had nothing else in the month.
+      first_period: { from: '2026-03-01', to: '2026-03-01' },
+      second_period: { from: '2026-03-02', to: '2026-03-31' },
       filters: { sales_channel: 'website' },
     })
     expect(total.first.value).toBe(-2_050)
-    expect(total.difference).toBe(17_100)
+    expect(total.difference).toBe(2_050)
     expect(total.relative_change).toBeNull()
   })
 })
@@ -113,6 +115,14 @@ describe('periods', () => {
         comparePeriods(db, 'aurora', { metric: 'refunds', ...periods, ...change }),
       ).rejects.toThrow('There is only data from')
     }
+  })
+
+  // The result would say that a rise was a fall.
+  it('are refused in the wrong order', async () => {
+    const swapped = { first_period: periods.second_period, second_period: periods.first_period }
+    await expect(comparePeriods(db, 'aurora', { metric: 'refunds', ...swapped })).rejects.toThrow(
+      InvalidRequestError,
+    )
   })
 
   it('returns one query for each period', async () => {

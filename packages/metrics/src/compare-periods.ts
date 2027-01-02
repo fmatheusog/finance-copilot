@@ -9,7 +9,7 @@ import {
 import type { Database } from '@finance-copilot/db'
 import type { Kysely } from 'kysely'
 import { measure, type QueryOptions } from './query-metric.ts'
-import { checkFilters, checkPeriod, daysIn } from './validate.ts'
+import { checkFilters, checkPeriod, daysIn, InvalidRequestError } from './validate.ts'
 import { withStore } from './with-store.ts'
 
 /**
@@ -27,6 +27,10 @@ export async function comparePeriods(
   const { metric, first_period, second_period, group_by, filters } = request
   checkPeriod(first_period)
   checkPeriod(second_period)
+  // In the wrong order, a rise would be described as a fall.
+  if (second_period.from < first_period.from) {
+    throw new InvalidRequestError('first_period must be the earlier one. Swap the two periods.')
+  }
   checkFilters(storeId, filters)
 
   // The same transaction for both. They share a connection, so they run one after the other.
