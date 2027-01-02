@@ -2,7 +2,7 @@
 
 **English** | [Português](README.pt-BR.md)
 
-An AI assistant that answers questions about the finances of an online store, and shows the database query behind every number.
+An AI assistant that answers questions about the finances of an online store and shows the database query behind every number. A personal portfolio project by Felipe Mori.
 
 [**Open the demo**](https://fmatheusog.github.io/finance-copilot/) to replay 39 recorded answers across three fictional stores in English and Portuguese.
 
@@ -37,7 +37,7 @@ All of them were measured on real runs, and the reports are in the repository.
 |---|---|---|
 | Answerable questions, first two live runs of `cdc2020c0b6d` | **59 of 60** correct. The lower run scored 29 of 30. | 81 of 90 over three runs for release |
 | Out-of-catalog and adversarial questions, first two live runs | **20 of 20** passed | 30 of 30 over three runs for release |
-| Slowest catalog query, at the 95th percentile, with 129,320 orders | **28.5 ms** | 300 ms |
+| Highest p95 among catalog queries benchmarked on 129,320 orders | **28.5 ms** | 300 ms |
 | Start from a clean clone with a new database volume | **26 s** with cached Docker layers | One command |
 
 The Gemini free tier interrupted the third live run after 12 of 40 questions. The release gate remains pending. The public demo uses approved recordings from the first run.

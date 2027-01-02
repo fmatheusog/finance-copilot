@@ -2,7 +2,7 @@
 
 [English](README.md) | **Português**
 
-Um assistente de IA que responde a perguntas sobre as finanças de uma loja on-line e mostra a consulta ao banco de dados por trás de cada número.
+Um assistente de IA que responde a perguntas sobre as finanças de uma loja on-line e mostra a consulta ao banco de dados por trás de cada número. Projeto pessoal de portfólio de Felipe Mori.
 
 [**Abra a demo**](https://fmatheusog.github.io/finance-copilot/) para reproduzir 39 respostas gravadas em inglês e português, de três lojas fictícias.
 
@@ -37,7 +37,7 @@ Todos foram medidos em execuções reais, e os relatórios estão no repositóri
 |---|---|---|
 | Perguntas respondíveis, nas duas primeiras rodadas de `cdc2020c0b6d` | **59 de 60** corretas. A rodada com menor pontuação teve 29 de 30. | 81 de 90 em três rodadas para a release |
 | Perguntas fora do catálogo e adversariais, nas duas primeiras rodadas | **20 de 20** passaram | 30 de 30 em três rodadas para a release |
-| Consulta mais lenta do catálogo, no percentil 95, com 129.320 pedidos | **28,5 ms** | 300 ms |
+| Maior p95 entre as consultas do catálogo medidas com 129.320 pedidos | **28,5 ms** | 300 ms |
 | Partida em clone limpo com um volume novo | **26 s** com as camadas do Docker em cache | Um comando |
 
 O limite gratuito do Gemini interrompeu a terceira rodada depois de 12 de 40 perguntas. A verificação da release segue pendente. A demo pública usa gravações aprovadas da primeira rodada.
