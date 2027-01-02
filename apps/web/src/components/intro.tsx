@@ -10,9 +10,7 @@ export function Intro() {
         <h1 className="isolate max-w-[27ch] text-display font-extrabold tracking-[-0.02em] font-stretch-110% text-balance">
           {texts.intro.title}
           {/* Painted behind the line above, whose letters reach into this one. */}
-          <span className="highlight relative -z-10 whitespace-nowrap">
-            {texts.intro.titleMark}
-          </span>
+          <span className="highlight relative -z-10 inline-block">{texts.intro.titleMark}</span>
         </h1>
         <p className="mt-4 max-w-[58ch] text-body text-pretty md:mt-5">{texts.intro.lead}</p>
         <Today />
