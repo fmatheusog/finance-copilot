@@ -12,6 +12,7 @@
     "check:types": "pnpm -r --parallel run types",
     "check:test": "vitest run --project unit",
     "test:db": "vitest run --project db",
+    "test:eval": "vitest run --project eval",
     "db:up": "docker compose up --detach --wait db",
     "db:migrate": "pnpm --filter @finance-copilot/db run migrate",
     "db:seed": "pnpm --filter @finance-copilot/db run seed",
