@@ -64,7 +64,9 @@ export function Result({ step, view, onViewChange, opened, onBack }: ResultProps
       <h3
         id={resultId(id)}
         tabIndex={-1}
-        className="grid scroll-mt-6 grid-cols-[auto_1fr] gap-x-3 outline-none"
+        // The margin below leaves room for the query when a number of the text brings the title
+        // into view. On a phone, the title alone would appear at the bottom of the screen.
+        className="grid scroll-mt-6 scroll-mb-[75svh] grid-cols-[auto_1fr] gap-x-3 outline-none"
       >
         <span className="font-mono text-lead font-bold">{id}</span>{' '}
         <span className="text-lead font-bold">{metric}</span>{' '}

@@ -1,12 +1,16 @@
 /** One question and everything about its answer. */
 import { formatDay, type Store } from '@finance-copilot/contracts'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { Answer } from '../answer/answer-state.ts'
+import type { LinkedValue } from '../answer/opened-value.ts'
 import { LanguageProvider, useTexts } from '../i18n/language.tsx'
 import { AnswerText } from './answer-text.tsx'
 import { Button } from './button.tsx'
 import { FailureNotice, Notice } from './notice.tsx'
+import { isFinished, Result, type ResultView, resultId } from './result.tsx'
 import { StepList } from './step-list.tsx'
+import { Suggestions } from './suggestions.tsx'
 
 interface AnswerSheetProps {
   answer: Answer
@@ -30,14 +34,65 @@ export function AnswerSheet({ answer, store, onStop }: AnswerSheetProps) {
         className="grid min-h-svh content-start gap-6 px-5 py-8 md:px-8 md:py-10"
       >
         <SheetHeader answer={answer} store={store} onStop={onStop} />
-        <div className="grid max-w-3xl gap-6">
-          {answer.steps.length > 0 || answer.phase === 'running' ? (
-            <StepList answer={answer} />
-          ) : null}
-          <Outcome answer={answer} />
-        </div>
+        <AnswerBody answer={answer} />
       </article>
     </LanguageProvider>
+  )
+}
+
+/**
+ * The text on one side and the results on the other. On large screens the text stays in place
+ * while the results scroll, so that a number and its evidence are visible together.
+ */
+function AnswerBody({ answer }: { answer: Answer }) {
+  const [views, setViews] = useState<Record<string, ResultView>>({})
+  const [opened, setOpened] = useState<LinkedValue | null>(null)
+  const openedLink = useRef<HTMLElement>(null)
+  const suggestions = answer.text?.suggested_metrics ?? []
+  const setView = (step: string, view: ResultView) =>
+    setViews((current) => ({ ...current, [step]: view }))
+
+  /** Shows the query of a number and takes the visitor to it. */
+  function openValue(value: LinkedValue, link: HTMLElement) {
+    openedLink.current = link
+    // The query is on the page before the scroll, which otherwise could stop too early.
+    flushSync(() => {
+      setOpened(value)
+      setView(value.step, 'query')
+    })
+    const title = document.getElementById(resultId(value.step))
+    title?.focus({ preventScroll: true })
+    title?.scrollIntoView({ block: 'nearest' })
+  }
+
+  /** Goes back to the same number, so that the reading continues where it was. */
+  function backToText() {
+    openedLink.current?.focus({ preventScroll: true })
+    openedLink.current?.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid content-start gap-6 self-start lg:sticky lg:top-8">
+        {answer.steps.length > 0 || answer.phase === 'running' ? (
+          <StepList answer={answer} />
+        ) : null}
+        <Outcome answer={answer} onOpen={openValue} />
+      </div>
+      <div className="grid content-start gap-12">
+        {answer.steps.filter(isFinished).map((step) => (
+          <Result
+            key={step.id}
+            step={step}
+            view={views[step.id] ?? null}
+            onViewChange={(view) => setView(step.id, view)}
+            opened={opened}
+            onBack={backToText}
+          />
+        ))}
+        {suggestions.length > 0 ? <Suggestions metrics={suggestions} /> : null}
+      </div>
+    </div>
   )
 }
 
@@ -87,14 +142,19 @@ function Origin({ answer: { origin, phase } }: { answer: Answer }) {
   return texts.answer.recorded(origin.model, formatDay(origin.recorded_on, language))
 }
 
+interface OutcomeProps {
+  answer: Answer
+  onOpen: (value: LinkedValue, link: HTMLElement) => void
+}
+
 /** The text, or the reason why there is none. */
-function Outcome({ answer }: { answer: Answer }) {
+function Outcome({ answer, onOpen }: OutcomeProps) {
   const { texts } = useTexts()
   const { phase, text, noText, failure, origin } = answer
   return (
     // The space is reserved, so that the text does not push the rest when it arrives.
     <div className="grid min-h-28 content-start gap-4">
-      {text ? <AnswerText text={text} /> : null}
+      {text ? <AnswerText text={text} onOpen={onOpen} /> : null}
       {phase === 'running' && !text && !noText ? (
         <p className="text-ink-soft">{texts.answer.checking}</p>
       ) : null}
