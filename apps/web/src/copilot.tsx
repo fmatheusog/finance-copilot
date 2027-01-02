@@ -11,6 +11,7 @@ import type { AnswerSource } from './answer-source/answer-source.ts'
 import { Announcer } from './components/announcer.tsx'
 import { AnswerSheet } from './components/answer-sheet.tsx'
 import { DemoNotice } from './components/demo-notice.tsx'
+import { Footer } from './components/footer.tsx'
 import { FreeQuestionsOff } from './components/free-questions-off.tsx'
 import { Header } from './components/header.tsx'
 import { Intro } from './components/intro.tsx'
@@ -94,6 +95,7 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
           )}
           <Announcer answer={answer} />
         </main>
+        <Footer />
       </div>
     </>
   )

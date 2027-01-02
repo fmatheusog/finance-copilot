@@ -21,9 +21,19 @@ const en = {
   intro: {
     title: 'Ask about a store’s money. Check ',
     titleMark: 'every number.',
-    lead: 'Finance Copilot answers questions about three fictional online stores. Each number in an answer leads to the database query that produced it.',
+    lead: 'An AI model answers questions about three fictional online stores. Each number in an answer leads to the database query that produced it.',
     today: 'Today in this data',
-    todayNote: 'The data ends here. “Last month” counts from this date, not from your calendar.',
+    todayNote: '“Last month” counts from this date, not from your calendar.',
+  },
+  example: {
+    before: 'Gross revenue was',
+    after: (period: string) => `in ${period}.`,
+    caption: 'An answer about the store Aurora Livros, and part of its query.',
+  },
+  footer: {
+    author: 'Portfolio project by Felipe Mori.',
+    stack: 'Built with TypeScript, React, Fastify, PostgreSQL and Google Gemini.',
+    source: 'Source code on GitHub',
   },
   demo: {
     notice: 'Recorded demo. Every answer here was recorded from a real run of the system.',
@@ -198,10 +208,19 @@ const pt: Texts = {
   intro: {
     title: 'Pergunte sobre o dinheiro da loja. Confira ',
     titleMark: 'cada número.',
-    lead: 'O Finance Copilot responde a perguntas sobre três lojas on-line fictícias. Cada número da resposta leva à consulta no banco de dados que o gerou.',
+    lead: 'Um modelo de IA responde a perguntas sobre três lojas online fictícias. Cada número da resposta leva à consulta no banco de dados que o gerou.',
     today: 'Hoje, nestes dados',
-    todayNote:
-      'Os dados terminam aqui. “Mês passado” conta a partir desta data, e não do seu calendário.',
+    todayNote: '“Mês passado” conta a partir desta data, e não do seu calendário.',
+  },
+  example: {
+    before: 'A receita bruta foi de',
+    after: (period) => `em ${period}.`,
+    caption: 'Uma resposta sobre a loja Aurora Livros, e parte da consulta dela.',
+  },
+  footer: {
+    author: 'Projeto de portfólio de Felipe Mori.',
+    stack: 'Feito com TypeScript, React, Fastify, PostgreSQL e Google Gemini.',
+    source: 'Código-fonte no GitHub',
   },
   demo: {
     notice: 'Demo gravada. Cada resposta aqui foi gravada de uma execução real do sistema.',
