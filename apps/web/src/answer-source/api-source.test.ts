@@ -75,6 +75,15 @@ describe('asking', () => {
   })
 })
 
+// The API also uses 503, with a body that says what is unavailable.
+it('reads the code of the API before looking at the status', async () => {
+  fetchMock.mockResolvedValue(
+    Response.json({ error: { code: 'live_unavailable', message: 'No key' } }, { status: 503 }),
+  )
+  const { error } = await play(apiSource.ask(question, signal))
+  expect(error).toMatchObject({ failure: { code: 'live_unavailable' } })
+})
+
 describe('other requests', () => {
   it('reads the status', async () => {
     fetchMock.mockResolvedValue(Response.json(STATUS))
@@ -92,7 +101,8 @@ describe('other requests', () => {
 
   it.each([
     ['the API is off', () => Promise.reject(new TypeError('fetch failed')), 'connection_lost'],
-    ['a proxy answers', async () => new Response('Bad gateway', { status: 502 }), 'internal'],
+    ['only the proxy answers', async () => new Response('', { status: 502 }), 'connection_lost'],
+    ['the error is not ours', async () => new Response('Oops', { status: 500 }), 'internal'],
     ['the format is unknown', async () => Response.json({ stores: 3 }), 'unreadable'],
   ])('fails when %s', async (_, respond, code) => {
     fetchMock.mockImplementation(respond)

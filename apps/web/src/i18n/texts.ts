@@ -143,7 +143,7 @@ const en = {
     },
     connection_lost: {
       title: 'The connection was lost',
-      text: 'This answer is incomplete. Nothing is repeated by itself, because it would ask the model again.',
+      text: 'The page cannot reach the system. Check that it is running and try again. An answer that had already started is incomplete.',
     },
     recordings_missing: {
       title: 'The recordings are not here',
@@ -317,7 +317,7 @@ const pt: Texts = {
     },
     connection_lost: {
       title: 'A conexão caiu',
-      text: 'Esta resposta está incompleta. Nada é repetido sozinho, porque isso perguntaria ao modelo de novo.',
+      text: 'A página não consegue falar com o sistema. Confira se ele está rodando e tente de novo. Uma resposta que já tinha começado está incompleta.',
     },
     recordings_missing: {
       title: 'As gravações não estão aqui',

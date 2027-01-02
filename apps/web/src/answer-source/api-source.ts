@@ -8,6 +8,9 @@ import { completeAnswer, validate } from './validate.ts'
 
 const API = '/api/v1'
 
+/** What a proxy answers when the API behind it is off or does not reply. */
+const GATEWAY_ERRORS = [502, 503, 504]
+
 export const apiSource: AnswerSource = {
   kind: 'api',
 
@@ -52,7 +55,10 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 
   // Something between the page and the API can also answer, with a body that is not ours.
   const body: unknown = await response.json().catch(() => null)
-  if (!Value.Check(ApiErrorSchema, body)) throw new AnswerSourceError({ code: 'internal' })
+  if (!Value.Check(ApiErrorSchema, body)) {
+    const unreachable = GATEWAY_ERRORS.includes(response.status)
+    throw new AnswerSourceError({ code: unreachable ? 'connection_lost' : 'internal' })
+  }
   throw new AnswerSourceError({ code: body.error.code, retryAfter: body.error.retry_after })
 }
 
