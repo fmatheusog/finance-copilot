@@ -25,6 +25,7 @@
   --control: light-dark(#6b7d74, #74877e);
   --pine: light-dark(#0b5c44, #7ed3ae);
   --on-pine: light-dark(#ffffff, #06231a);
+  --prior: light-dark(#82978c, #667a70);
   --mark: light-dark(#ffe45e, #6a5a0e);
   --alert: light-dark(#a32d1b, #ffa08a);
   --alert-wash: light-dark(#fbe9e4, #37201b);
@@ -72,6 +73,7 @@
   --color-control: var(--control);
   --color-pine: var(--pine);
   --color-on-pine: var(--on-pine);
+  --color-prior: var(--prior);
   --color-mark: var(--mark);
   --color-alert: var(--alert);
   --color-alert-wash: var(--alert-wash);
@@ -111,6 +113,25 @@
     forced-color-adjust: none;
     background: Mark;
     color: MarkText;
+  }
+}
+
+/* Use the system palette for bar fills and their legends in forced colors. */
+@utility chart-current {
+  background: var(--pine);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+@utility chart-prior {
+  background: var(--prior);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }
 

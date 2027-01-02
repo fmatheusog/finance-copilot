@@ -223,6 +223,55 @@ const categories = metricResult(
   },
 )
 
+const monthly = metricResult(
+  {
+    metric: 'gross_revenue',
+    period: { from: '2026-01-15', to: '2026-12-31' },
+    group_by: 'month',
+  },
+  Object.fromEntries(
+    [6.1, 11.4, 11.8, 12.6, 14.2, 21.9, 22.4, 23.1, 22.8, 26.3, 38.7, 33.9].map((value, index) => [
+      `2026-${String(index + 1).padStart(2, '0')}-01`,
+      measure(value * 1_000_000 + index * 137),
+    ]),
+  ),
+)
+
+/** Seven days, one of them without any attempt. */
+const daily = metricResult(
+  {
+    metric: 'approval_rate',
+    period: { from: '2026-06-01', to: '2026-06-07' },
+    group_by: 'day',
+    filters: { payment_method: 'boleto' },
+  },
+  {
+    '2026-06-01': measure(0.75, 12),
+    '2026-06-02': measure(0.6667, 9),
+    '2026-06-03': measure(0.8, 10),
+    '2026-06-04': measure(null, 0),
+    '2026-06-05': measure(0.7143, 14),
+    '2026-06-06': measure(0.625, 8),
+    '2026-06-07': measure(0.7273, 11),
+  },
+)
+
+const orderValue = comparisonResult(
+  {
+    metric: 'average_order_value',
+    first_period: month('2026-09'),
+    second_period: month('2026-10'),
+    group_by: 'product_category',
+  },
+  {
+    camping: [measure(61_240.4, 441), measure(60_910.2, 458)],
+    cycling: [measure(118_530.7, 302), measure(226_410.1, 297)],
+    running: [measure(38_020.9, 530), measure(38_450.3, 541)],
+    climbing: [measure(52_310.5, 214), measure(51_870.8, 220)],
+  },
+  false,
+)
+
 const synthetic = (
   id: string,
   store: StoreId,
@@ -307,6 +356,16 @@ export const SYNTHETIC_ANSWERS: SyntheticAnswer[] = [
       ),
     ),
     { type: 'no_answer', reason: 'step_limit' },
+  ]),
+  // Every form of chart, to look at them together.
+  synthetic('charts', 'cedro', 'en', 'How did revenue, approvals and order value change?', [
+    ...finished('r1', monthly),
+    ...finished('r2', daily),
+    ...finished('r3', orderValue),
+    answer([
+      text`In ${['r1.2026-11-01.label', 'November 2026']}, gross revenue reached ${['r1.2026-11-01', formatValue('gross_revenue', 38_701_370, 'en')]}, the highest value of the period.`,
+      text`The average order value of all categories had ${['r3.total.change', formatChange('average_order_value', orderValue.total, 'en')]}.`,
+    ]),
   ]),
   synthetic('model-down', 'boreal', 'en', 'Did refunds change in August 2026?', [
     { type: 'error', code: 'model_unavailable' },
