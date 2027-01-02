@@ -23,6 +23,7 @@ They are in [`apps/web/src/styles/index.css`](../apps/web/src/styles/index.css).
 | `ink-soft` | `#475950` | `#a6b7ae` | Secondary text |
 | `control` | `#6b7d74` | `#74877e` | Borders of fields and buttons |
 | `pine` | `#0b5c44` | `#7ed3ae` | Actions, focus and data |
+| `prior` | `#82978c` | `#667a70` | First period of a comparison |
 | `mark` | `#ffe45e` | `#6a5a0e` | Numbers that lead to a query |
 | `alert` | `#a32d1b` | `#ffa08a` | Failures |
 
