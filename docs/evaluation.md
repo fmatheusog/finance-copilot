@@ -65,7 +65,7 @@ The fingerprint covers the prompt, the tools, the catalog, the limits, the model
 
 ## What reading the answers found
 
-The scorer checks facts that code can check. Reading the 40 answers of the first run, which passed with 28 of 30 and 10 of 10, showed mistakes that it does not see. Each one was solved by giving the model less to write:
+The scorer checks facts that code can check. Reading 40 answers from an exploratory run, which passed with 28 of 30 and 10 of 10, showed mistakes that it does not see. Each one was solved by giving the model less to write:
 
 | Found | Solution |
 |---|---|
@@ -74,13 +74,22 @@ The scorer checks facts that code can check. Reading the 40 answers of the first
 | `mobile_app` in the middle of a sentence | The result has the name of each segment in the language of the answer |
 | "two thousand and twenty-six", to get around the rule against digits | Years in words are refused like digits |
 
-The second run passed with the same score. Most sentences were right, and reading it found these:
+A second exploratory run passed with the same score. Reading its answers found these issues:
 
 | Found | Solution |
 |---|---|
 | The approval rate of the whole store, written as if it were the one of the credit card (the scorer saw this one) | A text can only name a segment if a query was grouped or filtered by it |
 | "The category that sold the most was R$705,319.72 with R$705,319.72", with the value in place of the name | The same value twice in a row in a sentence is refused, with an explanation of how to write the name |
 | A list of categories "from the best" that was not in order | The result has the segments in order, unless there is a tie |
+
+The third release run for `cdc2020c0b6d` passed all 40 checks. Reading its answers still found wording that the scorer accepted:
+
+| Case | What the answer said |
+|---|---|
+| `boreal-doing-well` | It called the highest gross revenue the highest sales volume. Furniture led in revenue, and Kitchen had more orders with an approved payment. |
+| `aurora-pix-approval` | It used "out of" to connect a percentage and a count of attempts, making the units unclear. |
+
+The release score measures the automated checks. The public demo keeps the approved recordings from the first release run.
 
 ## Merge criteria
 

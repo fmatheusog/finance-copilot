@@ -35,12 +35,12 @@ Todos foram medidos em execuções reais, e os relatórios estão no repositóri
 
 | O quê | Resultado | Meta |
 |---|---|---|
-| Perguntas respondíveis, nas duas primeiras rodadas de `cdc2020c0b6d` | **59 de 60** corretas. A rodada com menor pontuação teve 29 de 30. | 81 de 90 em três rodadas para a release |
-| Perguntas fora do catálogo e adversariais, nas duas primeiras rodadas | **20 de 20** passaram | 30 de 30 em três rodadas para a release |
+| Perguntas respondíveis, em três rodadas de `cdc2020c0b6d` | **89 de 90** corretas. A rodada com menor pontuação teve 29 de 30. | 81 de 90 em três rodadas para a release |
+| Perguntas fora do catálogo e adversariais, em três rodadas | **30 de 30** passaram | 30 de 30 em três rodadas para a release |
 | Maior p95 entre as consultas do catálogo medidas com 129.320 pedidos | **28,5 ms** | 300 ms |
 | Partida em clone limpo com um volume novo | **26 s** com as camadas do Docker em cache | Um comando |
 
-O limite gratuito do Gemini interrompeu a terceira rodada depois de 12 de 40 perguntas. A verificação da release segue pendente. A demo pública usa gravações aprovadas da primeira rodada.
+O limite gratuito do Gemini interrompeu a terceira rodada. Ela foi retomada do ponto salvo e atingiu os critérios da release. A demo pública usa gravações aprovadas da primeira rodada.
 
 As perguntas e a pontuação estão em [Evaluation](docs/evaluation.md), que também lista os erros que a pontuação não viu e que apareceram na leitura das respostas. As condições do teste de latência estão em [Performance](docs/performance.md).
 
@@ -85,7 +85,7 @@ Use perguntas e dados fictícios. O Google pode usar e revisar o que é enviado 
 
 ## Roadmap
 
-A API, a aplicação web, o ambiente Compose e a demo pública estão disponíveis. A release `v1.0.0` depende da avaliação ao vivo restante e das verificações finais. [Issue da release](https://github.com/fmatheusog/finance-copilot/issues/24)
+A API, a aplicação web, o ambiente Compose e a demo pública estão disponíveis. A avaliação da release foi aprovada. As versões publicadas estão em [Releases](https://github.com/fmatheusog/finance-copilot/releases).
 
 ## Documentação
 
