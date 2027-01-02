@@ -59,14 +59,24 @@ function toParagraph(parts: Inline[]): ReactNode {
   )
 }
 
-/** Writes a piece of a sentence. The values of the queries are highlighted. */
+/**
+ * Writes a piece of a sentence. The values of the queries are highlighted.
+ *
+ * `bdi` isolates each value from the words around it. Without it, a character of the text that
+ * changes the writing direction could show the digits of a checked number in another order.
+ */
 function toNode(part: Inline): ReactNode {
   if (part.type === 'text') return part.text
   // A fact about the dataset, such as the dates it covers, has no query to show.
-  if (part.step === null) return <strong>{part.text}</strong>
+  if (part.step === null)
+    return (
+      <strong>
+        <bdi dir="ltr">{part.text}</bdi>
+      </strong>
+    )
   return (
     <span className="highlight font-medium">
-      {part.text}
+      <bdi dir="ltr">{part.text}</bdi>
       {/* The space does not break, so that the code is never alone in a line. */}
       {'\u00a0'}
       <span className="font-mono text-note font-bold">{part.step}</span>

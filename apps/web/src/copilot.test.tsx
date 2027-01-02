@@ -209,3 +209,12 @@ it('keeps the sheet in the language of the answer', async () => {
   expect(screen.getByText('Numbers checked.')).toBeVisible()
   expect(screen.getByRole('article')).toHaveAttribute('lang', 'en')
 })
+
+// Otherwise a character in the text could show the digits of a number in another order.
+it('isolates the writing direction of every value', async () => {
+  const { send } = await openSample()
+  await send(...eventsOf('declined'))
+  const value = screen.getByText(/January 1, 2025/)
+  expect(value.tagName).toBe('BDI')
+  expect(value).toHaveAttribute('dir', 'ltr')
+})
