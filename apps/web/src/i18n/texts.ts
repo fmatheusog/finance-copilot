@@ -105,6 +105,25 @@ const en = {
     only: (value: string) => `only ${value}`,
     compared: (first: string, second: string) => `${second} compared with ${first}`,
   },
+  result: {
+    views: 'Ways to see this result',
+    chart: 'Chart',
+    table: 'Table',
+    query: 'Query',
+    total: 'Total',
+    change: 'Change',
+    value: 'Value',
+    /** What the volume of each ratio counts. */
+    volume: {
+      approval_rate: (count: string) => `${count} attempts`,
+      average_order_value: (count: string) => `${count} orders`,
+    },
+    from: (first: string, second: string) => `from ${first} to ${second}`,
+    differentLengths:
+      'One of the periods has more days than the other, which also changes the amounts.',
+    point: 'Point in time',
+    seeQuery: 'see the query',
+  },
   announce: {
     asked: 'Question sent.',
     step: (id: string, name: string) => `Query ${id} finished: ${name}.`,
@@ -278,6 +297,23 @@ const pt: Texts = {
     by: (grouping) => `por ${grouping}`,
     only: (value) => `só ${value}`,
     compared: (first, second) => `${second} em comparação com ${first}`,
+  },
+  result: {
+    views: 'Formas de ver este resultado',
+    chart: 'Gráfico',
+    table: 'Tabela',
+    query: 'Consulta',
+    total: 'Total',
+    change: 'Variação',
+    value: 'Valor',
+    volume: {
+      approval_rate: (count) => `${count} tentativas`,
+      average_order_value: (count) => `${count} pedidos`,
+    },
+    from: (first, second) => `de ${first} para ${second}`,
+    differentLengths: 'Um dos períodos tem mais dias do que o outro, o que também muda os valores.',
+    point: 'Ponto no tempo',
+    seeQuery: 'ver a consulta',
   },
   announce: {
     asked: 'Pergunta enviada.',
