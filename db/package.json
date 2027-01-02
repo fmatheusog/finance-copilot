@@ -12,6 +12,7 @@
     "migrate": "node src/commands/migrate.ts"
   },
   "dependencies": {
+    "@finance-copilot/contracts": "workspace:*",
     "kysely": "^0.29.10",
     "pg": "^8.23.1"
   },

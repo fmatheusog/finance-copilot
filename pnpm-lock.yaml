@@ -200,6 +200,9 @@ importers:
 
   db:
     dependencies:
+      '@finance-copilot/contracts':
+        specifier: workspace:*
+        version: link:../packages/contracts
       kysely:
         specifier: ^0.29.10
         version: 0.29.10
