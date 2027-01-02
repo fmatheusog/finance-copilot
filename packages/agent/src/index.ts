@@ -3,6 +3,7 @@ export {
   type AgentContext,
   type AgentInput,
   answerQuestion,
+  describeForModel,
   LIMITS,
 } from './answer-question.ts'
 export { buildPrompt } from './prompt.ts'
@@ -22,4 +23,5 @@ export {
   type Recording,
   RecordingSchema,
 } from './providers/recorded.ts'
+export { resultReferences } from './references.ts'
 export { TOOLS } from './tools.ts'

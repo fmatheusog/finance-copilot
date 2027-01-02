@@ -228,7 +228,10 @@ function expectedFailure(
  * Describes a result for the model: the text of each reference, and what it could only know
  * by comparing numbers itself.
  */
-function describeForModel(result: MetricResult | ComparisonResult, added: References): object {
+export function describeForModel(
+  result: MetricResult | ComparisonResult,
+  added: References,
+): object {
   const references = Object.fromEntries(added)
   if (result.kind === 'comparison') {
     return {
