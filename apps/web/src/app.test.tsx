@@ -8,7 +8,7 @@ describe('preferences', () => {
   it('starts in the language of the browser', () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fr-FR', 'pt-BR', 'en'])
     render(<App />)
-    expect(screen.getByRole('group', { name: 'Idioma' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('cada número')
     expect(document.documentElement).toHaveAttribute('lang', 'pt-BR')
   })
 
@@ -35,6 +35,11 @@ describe('preferences', () => {
     expect(document.documentElement).not.toHaveAttribute('data-theme')
     expect(localStorage.getItem('finance-copilot.theme')).toBeNull()
   })
+})
+
+it('shows the fixed date that the data treats as today', () => {
+  render(<App />)
+  expect(screen.getByText('Dec 31, 2026')).toBeVisible()
 })
 
 it('has no accessibility problems', async () => {
