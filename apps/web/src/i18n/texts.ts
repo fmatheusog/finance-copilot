@@ -33,7 +33,7 @@ const en = {
   stores: {
     label: 'Store',
     loading: 'Loading the stores',
-    sells: (store: string, categories: string) => `${store} sells ${categories}.`,
+    categories: (list: string) => `Product categories: ${list}.`,
     switched: (store: string) =>
       `This answer is about ${store}, the store chosen in another tab. The page switched to it.`,
     canceled: 'The store changed, so the answer that was running was canceled.',
@@ -207,7 +207,7 @@ const pt: Texts = {
   stores: {
     label: 'Loja',
     loading: 'Carregando as lojas',
-    sells: (store, categories) => `A ${store} vende ${categories}.`,
+    categories: (list) => `Categorias de produto: ${list}.`,
     switched: (store) =>
       `Esta resposta é sobre a ${store}, a loja escolhida em outra aba. A página mudou para ela.`,
     canceled: 'A loja mudou, e por isso a resposta em andamento foi cancelada.',

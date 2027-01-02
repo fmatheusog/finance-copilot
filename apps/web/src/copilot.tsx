@@ -106,7 +106,7 @@ function Products({ store }: { store: Store | undefined }) {
     formatSegment(category, language).toLowerCase(),
   )
   const list = new Intl.ListFormat(language).format(categories)
-  return <p className="px-5 pt-7 font-medium md:px-8">{texts.stores.sells(store.name, list)}</p>
+  return <p className="px-5 pt-7 font-medium md:px-8">{texts.stores.categories(list)}</p>
 }
 
 interface DeskProps {
