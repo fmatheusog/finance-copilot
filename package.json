@@ -8,7 +8,7 @@
   },
   "scripts": {
     "check": "pnpm run \"/^check:/\"",
-    "check:lint": "biome check .",
+    "check:lint": "biome check --error-on-warnings .",
     "check:types": "pnpm -r --parallel run types",
     "check:test": "vitest run --project unit",
     "fix": "biome check --write ."

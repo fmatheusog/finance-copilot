@@ -17,7 +17,13 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@finance-copilot/api", "@finance-copilot/web", "**/apps/**"],
+                    "group": [
+                      "@finance-copilot/api",
+                      "@finance-copilot/api/**",
+                      "@finance-copilot/web",
+                      "@finance-copilot/web/**",
+                      "**/apps/**"
+                    ],
                     "message": "Packages do not depend on apps. See the boundaries in AGENTS.md."
                   }
                 ]

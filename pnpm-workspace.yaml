@@ -1,4 +1,4 @@
-# Packages of the monorepo and the versions they share.
+# Packages of the monorepo.
 packages:
   - apps/*
   - packages/*

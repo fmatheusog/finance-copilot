@@ -10,7 +10,7 @@ import { Value } from 'typebox/value'
 export const STORE_IDS = ['aurora', 'boreal', 'cedro'] as const
 
 /** Schema of a store identifier, used to validate what the browser sends. */
-export const StoreIdSchema = Type.Union(STORE_IDS.map((id) => Type.Literal(id)))
+export const StoreIdSchema = Type.Enum(STORE_IDS)
 
 export type StoreId = (typeof STORE_IDS)[number]
 
