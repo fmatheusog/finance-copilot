@@ -6,6 +6,7 @@ const STATUS: Record<Code, number> = {
   invalid_request: 400,
   no_session: 401,
   not_found: 404,
+  busy: 409,
   rate_limited: 429,
   live_unavailable: 503,
   internal: 500,

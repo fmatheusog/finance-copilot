@@ -1,0 +1,153 @@
+/*
+ * Design tokens and the few styles that utilities cannot express (docs/design.md).
+ *
+ * Each color is written once, with its light and its dark value. `light-dark()` picks one
+ * from `color-scheme`, so the theme follows the system without a line of JavaScript, and
+ * the manual switch only has to change that property.
+ *
+ * There is no rule here for reduced motion: every animation in the app uses the `motion-safe`
+ * variant, so it exists only for who has not asked for less movement.
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/commit-mono/wght.css";
+
+:root {
+  color-scheme: light dark;
+
+  --desk: light-dark(#dfe9e2, #0b1210);
+  --sheet: light-dark(#fcfdfb, #141e1a);
+  --bar: light-dark(#e7f1e9, #1c2a25);
+  --tab: light-dark(#e7f1e9, #101916);
+  --ink: light-dark(#12211b, #e7efea);
+  --ink-soft: light-dark(#475950, #a6b7ae);
+  --rule: light-dark(#c3d1c8, #30403a);
+  --control: light-dark(#6b7d74, #74877e);
+  --pine: light-dark(#0b5c44, #7ed3ae);
+  --on-pine: light-dark(#ffffff, #06231a);
+  --prior: light-dark(#82978c, #667a70);
+  --mark: light-dark(#ffe45e, #6a5a0e);
+  --alert: light-dark(#a32d1b, #ffa08a);
+  --alert-wash: light-dark(#fbe9e4, #37201b);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The defaults are removed, so that a color or size outside the design does not compile. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "Commit Mono Variable", ui-monospace, monospace;
+
+  --text-note: 0.8125rem;
+  --text-note--line-height: 1.45;
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.4;
+  --text-title: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
+  --text-title--line-height: 1.2;
+  --text-display: clamp(2rem, 1.35rem + 2.9vw, 3.5rem);
+  --text-display--line-height: 1.08;
+}
+
+@theme inline {
+  --color-desk: var(--desk);
+  --color-sheet: var(--sheet);
+  --color-bar: var(--bar);
+  --color-tab: var(--tab);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-control: var(--control);
+  --color-pine: var(--pine);
+  --color-on-pine: var(--on-pine);
+  --color-prior: var(--prior);
+  --color-mark: var(--mark);
+  --color-alert: var(--alert);
+  --color-alert-wash: var(--alert-wash);
+}
+
+@layer base {
+  body {
+    background: var(--desk);
+    color: var(--ink);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--pine);
+    outline-offset: 2px;
+  }
+}
+
+/* The stroke of a highlighter pen: the sign of a number that leads to its query. */
+@utility highlight {
+  background: var(--mark);
+  color: var(--ink);
+  padding: 0.05em 0.2em;
+  margin-inline: -0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+
+  /* High contrast removes backgrounds, but the system has its own color for a marked text. */
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: Mark;
+    color: MarkText;
+  }
+}
+
+/* Use the system palette for bar fills and their legends in forced colors. */
+@utility chart-current {
+  background: var(--pine);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+@utility chart-prior {
+  background: var(--prior);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/*
+ * A sheet of continuous printer paper. The holes need room, so small screens get a plain
+ * sheet.
+ */
+@utility sheet {
+  background: var(--sheet);
+
+  @media (width >= 48rem) {
+    --hole: radial-gradient(circle, var(--desk) 5px, transparent 5.5px);
+    padding-inline: 2.25rem;
+    background:
+      var(--hole) left top / 2.25rem 1.75rem repeat-y,
+      var(--hole) right top / 2.25rem 1.75rem repeat-y,
+      var(--sheet);
+  }
+}

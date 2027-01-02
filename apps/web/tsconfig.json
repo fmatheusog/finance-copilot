@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Vite resolves the imports of this package, and not Node.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    // Without the types of Node: using one of its globals in the browser is a type error.
+    "types": ["vite/client"]
+  },
+  "include": ["src", "*.config.ts"]
+}

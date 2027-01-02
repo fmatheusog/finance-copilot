@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Finance Copilot</title>
+  <rect width="32" height="32" rx="4" fill="#0b5c44" />
+  <rect x="6" y="12" width="20" height="8" fill="#ffe45e" />
+  <path d="M6 7h12M6 25h16" stroke="#fcfdfb" stroke-width="2.5" />
+</svg>
