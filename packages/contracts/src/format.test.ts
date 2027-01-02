@@ -42,7 +42,7 @@ describe('formatValue', () => {
 describe('formatChange', () => {
   it('says the direction, so that the text cannot contradict the number', () => {
     expect(plain(formatChange('gross_revenue', change(10_000, 8_800, -0.12), 'en'))).toBe(
-      'down R$12.00 (12.0%)',
+      'a decrease of R$12.00 (12.0%)',
     )
     expect(plain(formatChange('gross_revenue', change(10_000, 11_200, 0.12), 'pt'))).toBe(
       'alta de R$ 12,00 (12,0%)',
@@ -51,7 +51,7 @@ describe('formatChange', () => {
 
   it('uses percentage points for rates', () => {
     expect(formatChange('approval_rate', change(0.9, 0.3, null), 'en')).toBe(
-      'down 60.0 percentage points',
+      'a decrease of 60.0 percentage points',
     )
   })
 

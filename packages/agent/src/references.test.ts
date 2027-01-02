@@ -50,10 +50,10 @@ describe('resultReferences', () => {
       'r2.second_period': 'March 2026',
       'r2.total.first': 'R$2.00',
       'r2.total.second': 'R$1.00',
-      'r2.total.change': 'down R$1.00 (50.0%)',
+      'r2.total.change': 'a decrease of R$1.00 (50.0%)',
       'r2.pix.first': 'R$2.00',
       'r2.pix.second': 'R$1.00',
-      'r2.pix.change': 'down R$1.00 (50.0%)',
+      'r2.pix.change': 'a decrease of R$1.00 (50.0%)',
     })
   })
 })
