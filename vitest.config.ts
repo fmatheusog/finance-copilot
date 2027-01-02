@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitest/config'
 
 /**
- * Tests are split by what they need to run. `unit` tests need nothing and give
- * quick feedback. Tests that need a real database will have their own project.
+ * Tests are split by what they need to run. `unit` tests need nothing and give quick
+ * feedback. `db` tests, in files ending with `.db.test.ts`, need the PostgreSQL
+ * container from `compose.yaml`.
  */
 export default defineConfig({
   test: {
@@ -10,7 +11,15 @@ export default defineConfig({
       {
         test: {
           name: 'unit',
-          include: ['{apps,packages}/*/src/**/*.test.ts'],
+          include: ['{apps,packages}/*/src/**/*.test.ts', 'db/src/**/*.test.ts'],
+          exclude: ['**/*.db.test.ts', '**/node_modules/**'],
+        },
+      },
+      {
+        test: {
+          name: 'db',
+          include: ['{apps,packages}/*/src/**/*.db.test.ts', 'db/src/**/*.db.test.ts'],
+          globalSetup: './db/src/testing/global-setup.ts',
         },
       },
     ],

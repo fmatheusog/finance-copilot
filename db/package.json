@@ -1,0 +1,21 @@
+{
+  "name": "@finance-copilot/db",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./select-store": "./src/select-store.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "types": "tsc -p .",
+    "migrate": "node src/commands/migrate.ts"
+  },
+  "dependencies": {
+    "kysely": "^0.29.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,34 @@
+# The local system (ADR 0001).
+#
+# The passwords here are only for local use. They can be in the repository because
+# the database accepts connections only from this machine and has fictional data.
+# The Ansible playbook does not use them.
+name: finance-copilot
+
+services:
+  db:
+    # Pinned by digest, so that the same commit always runs the same image.
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-superuser}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-local-owner}
+      QUERY_PASSWORD: ${QUERY_PASSWORD:-local-query}
+      AUDIT_PASSWORD: ${AUDIT_PASSWORD:-local-audit}
+      # The second database is for tests, so that they never touch the dataset.
+      APP_DATABASES: ${APP_DATABASES:-copilot copilot_test}
+    ports:
+      # Only this machine can connect.
+      - 127.0.0.1:${DB_PORT:-4132}:5432
+    volumes:
+      - ./db/docker/create-roles.sh:/docker-entrypoint-initdb.d/create-roles.sh:ro
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # The address matters: while the script above runs, PostgreSQL only answers on a
+      # local socket. Checking over the network waits for the script to finish.
+      test: [CMD, pg_isready, --username, copilot_owner, --dbname, copilot, --host, 127.0.0.1]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

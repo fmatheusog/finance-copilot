@@ -10,6 +10,9 @@ Requires Node 26 and pnpm.
 |---|---|
 | `pnpm install` | Install the dependencies |
 | `pnpm check` | Run lint, types and unit tests at the same time, as CI does |
+| `pnpm db:up` | Start PostgreSQL in a container, on port 4132 of this machine |
+| `pnpm db:migrate` | Apply the missing migrations |
+| `pnpm test:db` | Run the tests that need PostgreSQL, in files ending with `.db.test.ts` |
 | `pnpm fix` | Format the code and apply safe lint fixes |
 
 Node runs the TypeScript files directly, so there is no build step outside the web app. Imports include the `.ts` extension.
