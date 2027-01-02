@@ -46,9 +46,14 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
         <Header onLanguageChange={onLanguageChange} />
         <main ref={content} tabIndex={-1} className="outline-none">
           <Intro />
-          {status.state === 'failed' ? (
-            <FailureNotice failure={status.failure} onRetry={retryStatus} />
-          ) : (
+          {/* A screen reader only reads what changes inside a region that already exists, so
+              the ones of this page are always there, also when they are empty. */}
+          <div role="status">
+            {status.state === 'failed' ? (
+              <FailureNotice failure={status.failure} onRetry={retryStatus} />
+            ) : null}
+          </div>
+          {status.state === 'failed' ? null : (
             <>
               {status.state === 'loading' ? (
                 <StorePickerPlaceholder />
@@ -60,12 +65,14 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
                 />
               )}
               <div className="sheet">
-                {notice ? (
-                  <ChangeOfStore
-                    notice={notice}
-                    name={notice.type === 'switched' ? storeOf(notice.store)?.name : undefined}
-                  />
-                ) : null}
+                <div role="status">
+                  {notice ? (
+                    <ChangeOfStore
+                      notice={notice}
+                      name={notice.type === 'switched' ? storeOf(notice.store)?.name : undefined}
+                    />
+                  ) : null}
+                </div>
                 <Products store={storeOf(copilot.store ?? undefined)} />
                 <Desk copilot={copilot} kind={source.kind} />
                 <div className="mx-5 border-t-2 border-dashed border-rule md:-mx-9" />
@@ -93,7 +100,7 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
 function ChangeOfStore({ notice, name = '' }: { notice: StoreNotice; name?: string | undefined }) {
   const { texts } = useTexts()
   return (
-    <div role="status" className="px-5 pt-6 md:px-8">
+    <div className="px-5 pt-6 md:px-8">
       <Notice tone="info">
         {notice.type === 'switched' ? texts.stores.switched(name) : texts.stores.canceled}
       </Notice>

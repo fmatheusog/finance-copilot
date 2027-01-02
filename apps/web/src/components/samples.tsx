@@ -33,9 +33,12 @@ export function Samples({ samples, onChoose, onRetry }: SamplesProps) {
             <span className="sr-only">{texts.samples.loading}</span>
           </div>
         ) : null}
-        {samples.state === 'failed' ? (
-          <FailureNotice failure={samples.failure} onRetry={retry} />
-        ) : null}
+        {/* Always on the page, so that a screen reader notices the failure inside it. */}
+        <div role="status">
+          {samples.state === 'failed' ? (
+            <FailureNotice failure={samples.failure} onRetry={retry} />
+          ) : null}
+        </div>
         {samples.state === 'ready' ? (
           <SampleList samples={samples.value} onChoose={onChoose} />
         ) : null}

@@ -210,6 +210,31 @@ describe('answers without a complete text', () => {
 })
 
 describe('failures', () => {
+  // A region that appears together with its text is not read by every screen reader.
+  it('announces a problem in a region that was already on the page', async () => {
+    const fake = createFakeSource()
+    fake.source.status.mockRejectedValueOnce(new AnswerSourceError({ code: 'connection_lost' }))
+    fake.source.samples.mockRejectedValueOnce(new AnswerSourceError({ code: 'internal' }))
+    const user = userEvent.setup()
+    render(<App source={fake.source} />)
+    const regions = screen.getAllByRole('status')
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(regions[0]).toBeEmptyDOMElement()
+
+    const region = (await screen.findByText('Something failed in the system')).closest(
+      '[role=status]',
+    )
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(await screen.findByRole('button', { name: QUESTION }))
+    expect(region).toBeInTheDocument()
+    expect(region).toBeEmptyDOMElement()
+
+    const before = screen.getAllByRole('status')
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+    const canceled = screen.getByText(/the answer that was running was canceled/)
+    expect(before).toContain(canceled.closest('[role=status]'))
+  })
+
   it.each<[Failure, string]>([
     [{ code: 'rate_limited', retryAfter: 29.2 }, 'Wait 30 seconds'],
     [{ code: 'live_unavailable' }, 'The live model is off'],
