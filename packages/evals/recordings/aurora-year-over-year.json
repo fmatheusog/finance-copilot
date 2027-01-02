@@ -5,7 +5,7 @@
   "question": "Did our gross revenue rise or fall from 2025 to 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -15,8 +15,8 @@
           "name": "compare_periods",
           "arguments": {
             "second_period": {
-              "from": "2026-01-01",
-              "to": "2026-12-31"
+              "to": "2026-12-31",
+              "from": "2026-01-01"
             },
             "metric": "gross_revenue",
             "first_period": {
@@ -27,8 +27,8 @@
         }
       ],
       "usage": {
-        "inputTokens": 2316,
-        "outputTokens": 187
+        "inputTokens": 2379,
+        "outputTokens": 181
       }
     },
     {
@@ -37,16 +37,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "The user asked about the change in gross revenue between [[r1.first_period]] and [[r1.second_period]].",
             "outcome": "answered",
-            "suggested_metrics": [],
-            "answer": "Gross revenue was [[r1.total.first]] in [[r1.first_period]], which became [[r1.total.second]] in [[r1.second_period]], showing [[r1.total.change]]."
+            "interpretation": "Comparison of gross revenue between [[r1.first_period]] and [[r1.second_period]].",
+            "answer": "Gross revenue was [[r1.total.first]] in [[r1.first_period]], and reached [[r1.total.second]] in [[r1.second_period]], representing [[r1.total.change]].",
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2651,
-        "outputTokens": 105
+        "inputTokens": 2708,
+        "outputTokens": 100
       }
     }
   ]

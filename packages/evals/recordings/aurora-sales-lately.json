@@ -5,7 +5,7 @@
   "question": "How are sales going lately?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,82 +14,39 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
-            "first_period": {
-              "from": "2026-11-01",
-              "to": "2026-11-30"
-            },
             "second_period": {
               "to": "2026-12-31",
               "from": "2026-12-01"
             },
-            "group_by": "sales_channel",
-            "metric": "gross_revenue"
+            "metric": "gross_revenue",
+            "first_period": {
+              "to": "2026-11-30",
+              "from": "2026-11-01"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2302,
-        "outputTokens": 396
+        "inputTokens": 2365,
+        "outputTokens": 377
       }
     },
     {
       "toolCalls": [
         {
           "id": "2-1",
-          "name": "compare_periods",
-          "arguments": {
-            "metric": "gross_revenue",
-            "first_period": {
-              "from": "2026-11-01",
-              "to": "2026-11-30"
-            },
-            "second_period": {
-              "to": "2026-12-31",
-              "from": "2026-12-01"
-            },
-            "group_by": "product_category"
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 3107,
-        "outputTokens": 96
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
           "name": "finish",
           "arguments": {
+            "interpretation": "Comparing gross revenue between [[r1.first_period]] and [[r1.second_period]].",
+            "answer": "Gross revenue was [[r1.total.second]] in [[r1.second_period]], [[r1.total.change]] compared with [[r1.first_period]]. Note that the periods have different lengths.",
             "outcome": "answered",
-            "interpretation": "The visitor asked about the recent evolution of gross revenue, comparing December 2026 with November 2026, grouped by sales channel and product category.",
-            "suggested_metrics": [],
-            "answer": "Gross revenue went from [[r1.total.first]] in [[r1.first_period]] to [[r1.total.second]] in [[r1.second_period]], which is [[r1.total.change]]. Note that the periods have different lengths.\n\nWhen looking at sales channels, the Website had [[r1.website.change]], the Marketplace had [[r1.marketplace.change]], and the Mobile app had [[r1.mobile_app.change]]. For product categories, Books experienced [[r2.books.change]], Games saw [[r2.games.change]], Music recorded [[r2.music.change]], and Stationery changed by [[r2.stationery.change]]."
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 3676,
-        "outputTokens": 212
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "4-1",
-          "name": "finish",
-          "arguments": {
-            "answer": "Gross revenue went from [[r1.total.first]] in [[r1.first_period]] to [[r1.total.second]] in [[r1.second_period]], which is [[r1.total.change]]. Note that the periods have different lengths.\n\nWhen looking at sales channels, the Website had [[r1.website.change]], the Marketplace had [[r1.marketplace.change]], and the Mobile app had [[r1.mobile_app.change]]. For product categories, Books experienced [[r2.books.change]], Games saw [[r2.games.change]], Music recorded [[r2.music.change]], and Stationery changed by [[r2.stationery.change]].",
-            "interpretation": "The visitor asked about the recent evolution of gross revenue, comparing [[r1.second_period]] with [[r1.first_period]], grouped by sales channel and product category.",
-            "suggested_metrics": [],
-            "outcome": "answered"
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 3942,
-        "outputTokens": 215
+        "inputTokens": 2906,
+        "outputTokens": 97
       }
     }
   ]

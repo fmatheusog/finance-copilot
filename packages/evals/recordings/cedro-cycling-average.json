@@ -5,7 +5,7 @@
   "question": "O ticket médio de ciclismo mudou entre setembro e outubro de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,7 +14,6 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
-            "metric": "average_order_value",
             "first_period": {
               "to": "2026-09-30",
               "from": "2026-09-01"
@@ -22,57 +21,35 @@
             "second_period": {
               "to": "2026-10-31",
               "from": "2026-10-01"
-            }
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2317,
-        "outputTokens": 198
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "2-1",
-          "name": "compare_periods",
-          "arguments": {
-            "second_period": {
-              "from": "2026-10-01",
-              "to": "2026-10-31"
             },
             "filters": {
               "product_category": "cycling"
-            },
-            "first_period": {
-              "from": "2026-09-01",
-              "to": "2026-09-30"
             },
             "metric": "average_order_value"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2722,
-        "outputTokens": 138
+        "inputTokens": 2380,
+        "outputTokens": 271
       }
     },
     {
       "toolCalls": [
         {
-          "id": "3-1",
+          "id": "2-1",
           "name": "finish",
           "arguments": {
-            "outcome": "answered",
-            "interpretation": "O ticket médio da categoria de ciclismo foi comparado entre [[r2.first_period]] e [[r2.second_period]].",
+            "answer": "O ticket médio de ciclismo foi de [[r1.total.first]] em [[r1.first_period]], com [[r1.total.first.volume]]. Em [[r1.second_period]], o valor foi de [[r1.total.second]], com [[r1.total.second.volume]], apresentando [[r1.total.change]] em comparação a [[r1.first_period]]. Os períodos possuem durações diferentes.",
             "suggested_metrics": [],
-            "answer": "O ticket médio da categoria de ciclismo passou de [[r2.total.first]] em [[r2.first_period]] para [[r2.total.second]] em [[r2.second_period]], o que representou [[r2.total.change]]."
+            "interpretation": "O ticket médio da categoria ciclismo comparando [[r1.first_period]] com [[r1.second_period]].",
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 3060,
-        "outputTokens": 294
+        "inputTokens": 2851,
+        "outputTokens": 1210
       }
     }
   ]

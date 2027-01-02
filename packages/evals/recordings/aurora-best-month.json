@@ -5,7 +5,7 @@
   "question": "Em qual mês do segundo semestre de 2026 a receita bruta foi maior?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,18 +14,18 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
-            "period": {
-              "from": "2026-07-01",
-              "to": "2026-12-31"
-            },
             "metric": "gross_revenue",
+            "period": {
+              "to": "2026-12-31",
+              "from": "2026-07-01"
+            },
             "group_by": "month"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2314,
-        "outputTokens": 192
+        "inputTokens": 2377,
+        "outputTokens": 204
       }
     },
     {
@@ -34,16 +34,34 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "A receita bruta foi maior em [[r1.2026-11-01.label]], alcançando [[r1.2026-11-01]] durante o período de [[r1.period]].",
-            "interpretation": "A consulta busca o mês com a maior receita bruta no segundo semestre de [[r1.period]].",
             "suggested_metrics": [],
-            "outcome": "answered"
+            "interpretation": "Consulta da receita bruta agrupada por mês no período de um de julho a trinta e um de dezembro de dois mil e vinte e seis.",
+            "outcome": "answered",
+            "answer": "A receita bruta foi maior em [[r1.2026-11-01.label]], alcançando [[r1.2026-11-01]] durante [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2961,
-        "outputTokens": 100
+        "inputTokens": 3036,
+        "outputTokens": 108
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "Consulta da receita bruta agrupada por mês em [[r1.period]].",
+            "answer": "A receita bruta foi maior em [[r1.2026-11-01.label]], alcançando [[r1.2026-11-01]] durante [[r1.period]].",
+            "outcome": "answered",
+            "suggested_metrics": []
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 3180,
+        "outputTokens": 180
       }
     }
   ]

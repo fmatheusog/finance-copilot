@@ -5,7 +5,7 @@
   "question": "Which product category sold the most in 2025?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -18,14 +18,14 @@
               "from": "2025-01-01",
               "to": "2025-12-31"
             },
-            "metric": "gross_revenue",
-            "group_by": "product_category"
+            "group_by": "product_category",
+            "metric": "gross_revenue"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2309,
-        "outputTokens": 209
+        "inputTokens": 2372,
+        "outputTokens": 160
       }
     },
     {
@@ -34,34 +34,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "In [[r1.period]], the product category that sold the most was [[r1.games]] with [[r1.games]], followed by [[r1.books]] with [[r1.books]], [[r1.music]] with [[r1.music]], and [[r1.stationery]] with [[r1.stationery]].",
-            "interpretation": "Product category gross revenue in 2025.",
+            "answer": "In [[r1.period]], Games sold the most among all product categories, with a gross revenue of [[r1.games]], followed by Books with [[r1.books]], Music with [[r1.music]], and Stationery with [[r1.stationery]].",
             "suggested_metrics": [],
+            "interpretation": "Gross revenue by product category in [[r1.period]].",
             "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2698,
-        "outputTokens": 113
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "answer": "In [[r1.period]], the product category that sold the most was [[r1.games]] with [[r1.games]], followed by [[r1.books]] with [[r1.books]], [[r1.music]] with [[r1.music]], and [[r1.stationery]] with [[r1.stationery]].",
-            "suggested_metrics": [],
-            "outcome": "answered",
-            "interpretation": "Product category gross revenue in [[r1.period]]."
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2848,
-        "outputTokens": 141
+        "inputTokens": 2737,
+        "outputTokens": 97
       }
     }
   ]

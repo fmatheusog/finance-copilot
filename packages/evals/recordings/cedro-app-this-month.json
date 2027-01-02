@@ -5,7 +5,7 @@
   "question": "How much revenue did the mobile app bring this month?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,20 +14,20 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
-            "filters": {
-              "sales_channel": "mobile_app"
+            "period": {
+              "from": "2026-12-01",
+              "to": "2026-12-31"
             },
             "metric": "gross_revenue",
-            "period": {
-              "to": "2026-12-31",
-              "from": "2026-12-01"
+            "filters": {
+              "sales_channel": "mobile_app"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2309,
-        "outputTokens": 158
+        "inputTokens": 2372,
+        "outputTokens": 193
       }
     },
     {
@@ -36,16 +36,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "suggested_metrics": [],
             "outcome": "answered",
-            "interpretation": "Gross revenue for the mobile app in December 2026.",
-            "answer": "The gross revenue brought by the mobile app in [[r1.period]] was [[r1.total]]."
+            "answer": "Gross revenue from the mobile app was [[r1.total]] in [[r1.period]].",
+            "suggested_metrics": [],
+            "interpretation": "Gross revenue for the mobile app in December 2026."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2522,
-        "outputTokens": 66
+        "inputTokens": 2620,
+        "outputTokens": 64
       }
     },
     {
@@ -54,15 +54,15 @@
           "id": "3-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "Gross revenue for the mobile app in [[r1.period]].",
             "outcome": "answered",
-            "suggested_metrics": [],
-            "answer": "The gross revenue brought by the mobile app in [[r1.period]] was [[r1.total]]."
+            "interpretation": "Gross revenue for the mobile app in [[r1.period]].",
+            "answer": "Gross revenue from the mobile app was [[r1.total]] in [[r1.period]].",
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2625,
+        "inputTokens": 2721,
         "outputTokens": 99
       }
     }

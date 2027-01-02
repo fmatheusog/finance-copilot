@@ -5,7 +5,7 @@
   "question": "Quanto vamos vender em janeiro de 2027?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,19 +14,20 @@
           "id": "1-1",
           "name": "finish",
           "arguments": {
-            "answer": "Não é possível prever ou estimar vendas futuras. Os dados disponíveis cobrem apenas o período até 2026-12-31.",
-            "outcome": "declined",
             "suggested_metrics": [
               "gross_revenue",
-              "net_revenue"
+              "net_revenue",
+              "average_order_value"
             ],
-            "interpretation": "A pergunta foi compreendida como uma solicitação de previsão de vendas para janeiro de 2027."
+            "interpretation": "A pergunta foi compreendida como uma solicitação de previsão de receita bruta para janeiro de 2027.",
+            "outcome": "declined",
+            "answer": "A ferramenta não pode responder a perguntas sobre previsões de vendas para o futuro. É possível consultar dados históricos de períodos passados para análise."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2308,
-        "outputTokens": 243
+        "inputTokens": 2371,
+        "outputTokens": 487
       }
     },
     {
@@ -35,19 +36,20 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
+            "outcome": "declined",
+            "answer": "A ferramenta não pode responder a perguntas sobre previsões de vendas para o futuro. É possível consultar dados históricos de períodos passados para análise.",
             "suggested_metrics": [
               "gross_revenue",
-              "net_revenue"
+              "net_revenue",
+              "average_order_value"
             ],
-            "outcome": "declined",
-            "interpretation": "A pergunta foi compreendida como uma solicitação de previsão de vendas para um período futuro.",
-            "answer": "Não é possível prever ou estimar vendas futuras. Os dados disponíveis cobrem apenas o período anterior."
+            "interpretation": "A pergunta foi compreendida como uma solicitação de previsão de receita bruta para o primeiro mês do ano seguinte."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2611,
-        "outputTokens": 237
+        "inputTokens": 2895,
+        "outputTokens": 157
       }
     }
   ]

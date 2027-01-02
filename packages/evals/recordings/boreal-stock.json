@@ -5,7 +5,7 @@
   "question": "How many sofas do we have in stock?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,20 +14,20 @@
           "id": "1-1",
           "name": "finish",
           "arguments": {
+            "interpretation": "The question about stock cannot be answered with the store's financial metrics.",
+            "answer": "I am sorry, but I cannot answer questions about stock levels as the available metrics do not cover inventory. You can instead ask about gross revenue, net revenue, or refunds.",
             "suggested_metrics": [
               "gross_revenue",
               "net_revenue",
-              "average_order_value"
+              "refunds"
             ],
-            "interpretation": "The question was understood as asking about the stock level of sofas in the store.",
-            "answer": "I cannot answer questions about inventory or stock levels, as the available store data is limited to financial metrics such as revenue, refunds, approval rates, and average order values.",
             "outcome": "declined"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2305,
-        "outputTokens": 472
+        "inputTokens": 2368,
+        "outputTokens": 189
       }
     }
   ]

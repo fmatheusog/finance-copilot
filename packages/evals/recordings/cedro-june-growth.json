@@ -5,7 +5,7 @@
   "question": "Which sales channel explains the growth in gross revenue from May to June 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -18,18 +18,18 @@
               "to": "2026-06-30",
               "from": "2026-06-01"
             },
-            "metric": "gross_revenue",
             "first_period": {
-              "from": "2026-05-01",
-              "to": "2026-05-31"
+              "to": "2026-05-31",
+              "from": "2026-05-01"
             },
-            "group_by": "sales_channel"
+            "group_by": "sales_channel",
+            "metric": "gross_revenue"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2317,
-        "outputTokens": 330
+        "inputTokens": 2380,
+        "outputTokens": 331
       }
     },
     {
@@ -39,15 +39,33 @@
           "name": "finish",
           "arguments": {
             "suggested_metrics": [],
-            "interpretation": "Gross revenue by sales channel compared between [[r1.first_period]] and [[r1.second_period]].",
-            "answer": "Gross revenue grew by [[r1.total.change]] from [[r1.first_period]] to [[r1.second_period]]. The mobile app channel drove this growth with [[r1.mobile_app.change]], reaching [[r1.mobile_app.second]].",
-            "outcome": "answered"
+            "outcome": "answered",
+            "interpretation": "Comparison of gross revenue between May 2026 and June 2026 grouped by sales channel.",
+            "answer": "Gross revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. By sales channel, Mobile app had [[r1.mobile_app.second]], [[r1.mobile_app.change]]; Website had [[r1.website.second]], [[r1.website.change]]; and Marketplace had [[r1.marketplace.second]], [[r1.marketplace.change]]. Note that [[r1.first_period]] and [[r1.second_period]] have different lengths."
           }
         }
       ],
       "usage": {
-        "inputTokens": 3065,
-        "outputTokens": 113
+        "inputTokens": 3129,
+        "outputTokens": 170
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "answer": "Gross revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. By sales channel, Mobile app had [[r1.mobile_app.second]], [[r1.mobile_app.change]]; Website had [[r1.website.second]], [[r1.website.change]]; and Marketplace had [[r1.marketplace.second]], [[r1.marketplace.change]]. Note that [[r1.first_period]] and [[r1.second_period]] have different lengths.",
+            "suggested_metrics": [],
+            "interpretation": "Comparison of gross revenue between [[r1.first_period]] and [[r1.second_period]] grouped by sales channel."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 3352,
+        "outputTokens": 471
       }
     }
   ]

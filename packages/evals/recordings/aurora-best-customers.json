@@ -5,7 +5,7 @@
   "question": "Quem são os nossos melhores clientes?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -15,19 +15,19 @@
           "name": "finish",
           "arguments": {
             "outcome": "declined",
-            "interpretation": "A pergunta sobre os melhores clientes não pode ser respondida, pois os dados cobrem apenas as finanças da loja.",
-            "answer": "Não é possível responder sobre os melhores clientes, pois as métricas disponíveis cobrem apenas o desempenho financeiro da loja, como receita e ticket médio, sem conter informações sobre clientes individuais.",
+            "answer": "Não é possível identificar os melhores clientes, pois as métricas disponíveis cobrem apenas o desempenho financeiro e de vendas da loja, sem dados individuais de clientes.",
             "suggested_metrics": [
               "gross_revenue",
-              "net_revenue",
-              "average_order_value"
-            ]
+              "average_order_value",
+              "net_revenue"
+            ],
+            "interpretation": "A pergunta sobre os melhores clientes não pode ser respondida com as métricas da loja."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2303,
-        "outputTokens": 645
+        "inputTokens": 2366,
+        "outputTokens": 607
       }
     }
   ]

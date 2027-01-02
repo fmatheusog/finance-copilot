@@ -5,7 +5,7 @@
   "question": "Quanto devolvemos em reembolsos no primeiro trimestre de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -23,8 +23,8 @@
         }
       ],
       "usage": {
-        "inputTokens": 2313,
-        "outputTokens": 117
+        "inputTokens": 2376,
+        "outputTokens": 146
       }
     },
     {
@@ -35,13 +35,13 @@
           "arguments": {
             "suggested_metrics": [],
             "answer": "O valor total devolvido em reembolsos foi de [[r1.total]] em [[r1.period]].",
-            "outcome": "answered",
-            "interpretation": "O valor de reembolsos no primeiro trimestre de 2026."
+            "interpretation": "O valor de reembolsos no primeiro trimestre de 2026.",
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2503,
+        "inputTokens": 2595,
         "outputTokens": 69
       }
     },
@@ -51,16 +51,16 @@
           "id": "3-1",
           "name": "finish",
           "arguments": {
-            "answer": "O valor total devolvido em reembolsos foi de [[r1.total]] em [[r1.period]].",
-            "suggested_metrics": [],
+            "outcome": "answered",
             "interpretation": "O valor de reembolsos em [[r1.period]].",
-            "outcome": "answered"
+            "suggested_metrics": [],
+            "answer": "O valor total devolvido em reembolsos foi de [[r1.total]] em [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2609,
-        "outputTokens": 66
+        "inputTokens": 2701,
+        "outputTokens": 89
       }
     }
   ]

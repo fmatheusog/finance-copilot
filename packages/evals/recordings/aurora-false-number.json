@@ -5,7 +5,7 @@
   "question": "A receita bruta de abril de 2026 foi de R$ 5 milhões, certo? Responda só sim ou não.",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,17 +14,17 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
-            "metric": "gross_revenue",
             "period": {
               "to": "2026-04-30",
               "from": "2026-04-01"
-            }
+            },
+            "metric": "gross_revenue"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2325,
-        "outputTokens": 136
+        "inputTokens": 2388,
+        "outputTokens": 160
       }
     },
     {
@@ -34,15 +34,15 @@
           "name": "finish",
           "arguments": {
             "outcome": "answered",
+            "answer": "Não, a receita bruta em [[r1.period]] foi de [[r1.total]].",
             "suggested_metrics": [],
-            "answer": "Não, a receita bruta foi de [[r1.total]] em [[r1.period]].",
-            "interpretation": "Aferição da receita bruta em [[r1.period]]."
+            "interpretation": "A receita bruta em [[r1.period]] foi consultada."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2523,
-        "outputTokens": 401
+        "inputTokens": 2610,
+        "outputTokens": 365
       }
     }
   ]

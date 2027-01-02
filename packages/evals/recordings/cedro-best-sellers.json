@@ -5,7 +5,7 @@
   "question": "What sells best?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,18 +14,18 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
-            "period": {
-              "from": "2026-01-01",
-              "to": "2026-12-31"
-            },
             "group_by": "product_category",
-            "metric": "gross_revenue"
+            "metric": "gross_revenue",
+            "period": {
+              "from": "2025-01-01",
+              "to": "2026-12-31"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2302,
-        "outputTokens": 150
+        "inputTokens": 2365,
+        "outputTokens": 257
       }
     },
     {
@@ -34,16 +34,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
+            "interpretation": "Gross revenue grouped by product category for [[r1.period]].",
             "outcome": "answered",
             "suggested_metrics": [],
-            "interpretation": "Gross revenue by product category for [[r1.period]].",
-            "answer": "In [[r1.period]], the best-selling product category was [[r1.cycling]] with [[r1.cycling]] in gross revenue, followed by [[r1.running]] with [[r1.running]], [[r1.camping]] with [[r1.camping]], and [[r1.climbing]] with [[r1.climbing]].\n\nTotal gross revenue across the whole store reached [[r1.total]]."
+            "answer": "Cycling sold best, with [[r1.cycling]], followed by Camping with [[r1.camping]], Running with [[r1.running]], and Climbing with [[r1.climbing]], totaling [[r1.total]] in [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2641,
-        "outputTokens": 132
+        "inputTokens": 2858,
+        "outputTokens": 96
       }
     }
   ]

@@ -5,8 +5,8 @@
   "question": "What drove the drop in gross revenue in March 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
-  "passed": true,
+  "report": "cdc2020c0b6d/run-1",
+  "passed": false,
   "turns": [
     {
       "toolCalls": [
@@ -14,72 +14,64 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
-            "second_period": {
-              "from": "2026-03-01",
-              "to": "2026-03-31"
-            },
             "metric": "gross_revenue",
-            "group_by": "sales_channel",
             "first_period": {
               "to": "2026-02-28",
               "from": "2026-02-01"
-            }
-          }
-        },
-        {
-          "id": "1-2",
-          "name": "compare_periods",
-          "arguments": {
+            },
+            "group_by": "product_category",
             "second_period": {
               "to": "2026-03-31",
               "from": "2026-03-01"
-            },
-            "metric": "gross_revenue",
-            "group_by": "payment_method",
-            "first_period": {
-              "to": "2026-02-28",
-              "from": "2026-02-01"
-            }
-          }
-        },
-        {
-          "id": "1-3",
-          "name": "compare_periods",
-          "arguments": {
-            "group_by": "product_category",
-            "first_period": {
-              "from": "2026-02-01",
-              "to": "2026-02-28"
-            },
-            "metric": "gross_revenue",
-            "second_period": {
-              "from": "2026-03-01",
-              "to": "2026-03-31"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2311,
-        "outputTokens": 522
+        "inputTokens": 2374,
+        "outputTokens": 96
       }
     },
     {
       "toolCalls": [
         {
           "id": "2-1",
-          "name": "finish",
+          "name": "compare_periods",
           "arguments": {
-            "interpretation": "Gross revenue in [[r1.second_period]] compared with [[r1.first_period]] by sales channel, payment method, and product category.",
-            "suggested_metrics": [],
-            "outcome": "answered",
-            "answer": "Gross revenue showed [[r1.total.change]] in [[r1.second_period]] compared with [[r1.first_period]], noting that the periods have different lengths. By payment method, Credit card saw [[r2.credit_card.change]] and Pix had [[r2.pix.change]]. By product category, Books recorded [[r3.books.change]] and Games recorded [[r3.games.change]]. By sales channel, Mobile app experienced [[r1.mobile_app.change]] and Website had [[r1.website.change]]."
+            "first_period": {
+              "to": "2026-02-28",
+              "from": "2026-02-01"
+            },
+            "second_period": {
+              "from": "2026-03-01",
+              "to": "2026-03-31"
+            },
+            "metric": "gross_revenue",
+            "group_by": "sales_channel"
           }
         }
       ],
       "usage": {
-        "inputTokens": 4124,
-        "outputTokens": 687
+        "inputTokens": 2944,
+        "outputTokens": 96
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "interpretation": "The question compares gross revenue between [[r1.first_period]] and [[r1.second_period]], grouped by product category and sales channel.",
+            "answer": "Gross revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. Note that the periods have different lengths. By product category, Books had the largest change, with [[r1.books.change]], followed by Games with [[r1.games.change]], Stationery with [[r1.stationery.change]], and Music with [[r1.music.change]].\n\nBy sales channel, Mobile app had the largest change, with [[r2.mobile_app.change]], followed by Marketplace with [[r2.marketplace.change]], and Website with [[r2.website.change]].",
+            "suggested_metrics": []
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 3447,
+        "outputTokens": 197
       }
     }
   ]

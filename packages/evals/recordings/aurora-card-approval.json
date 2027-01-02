@@ -5,8 +5,8 @@
   "question": "A taxa de aprovação do cartão de crédito mudou de fevereiro para março de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
-  "passed": false,
+  "report": "cdc2020c0b6d/run-1",
+  "passed": true,
   "turns": [
     {
       "toolCalls": [
@@ -14,21 +14,24 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
+            "filters": {
+              "payment_method": "credit_card"
+            },
             "first_period": {
               "to": "2026-02-28",
               "from": "2026-02-01"
             },
+            "metric": "approval_rate",
             "second_period": {
               "to": "2026-03-31",
               "from": "2026-03-01"
-            },
-            "metric": "approval_rate"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2318,
-        "outputTokens": 273
+        "inputTokens": 2381,
+        "outputTokens": 208
       }
     },
     {
@@ -37,16 +40,34 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "suggested_metrics": [],
             "outcome": "answered",
-            "interpretation": "A comparação da taxa de aprovação do cartão de crédito entre [[r1.first_period]] e [[r1.second_period]].",
-            "answer": "A taxa de aprovação do cartão de crédito passou de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], apresentando [[r1.total.change]]. O volume de tentativas de pagamento foi de [[r1.total.first.volume]] no primeiro período e de [[r1.total.second.volume]] no segundo. Vale notar que os períodos têm durações diferentes."
+            "suggested_metrics": [],
+            "interpretation": "A variação da taxa de aprovação do cartão de crédito entre fevereiro de 2026 e março de 2026.",
+            "answer": "A taxa de aprovação do cartão de crédito foi de [[r1.total.first]] em [[r1.first_period]], com [[r1.total.first.volume]], e de [[r1.total.second]] em [[r1.second_period]], com [[r1.total.second.volume]], o que representa [[r1.total.change]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2777,
-        "outputTokens": 161
+        "inputTokens": 2770,
+        "outputTokens": 139
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [],
+            "outcome": "answered",
+            "answer": "A taxa de aprovação do cartão de crédito foi de [[r1.total.first]] em [[r1.first_period]], com [[r1.total.first.volume]], e de [[r1.total.second]] em [[r1.second_period]], com [[r1.total.second.volume]], o que representa [[r1.total.change]].",
+            "interpretation": "A variação da taxa de aprovação do cartão de crédito entre [[r1.first_period]] e [[r1.second_period]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2963,
+        "outputTokens": 140
       }
     }
   ]

@@ -5,7 +5,7 @@
   "question": "How did net revenue in the third quarter of 2026 compare with the second quarter?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -15,20 +15,21 @@
           "name": "compare_periods",
           "arguments": {
             "second_period": {
-              "from": "2026-07-01",
-              "to": "2026-09-30"
+              "to": "2026-09-30",
+              "from": "2026-07-01"
             },
+            "group_by": "product_category",
             "metric": "net_revenue",
             "first_period": {
-              "to": "2026-06-30",
-              "from": "2026-04-01"
+              "from": "2026-04-01",
+              "to": "2026-06-30"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2316,
-        "outputTokens": 199
+        "inputTokens": 2379,
+        "outputTokens": 295
       }
     },
     {
@@ -37,34 +38,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "Net revenue in [[r1.second_period]] was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. Note that the periods have different lengths.",
-            "suggested_metrics": [],
             "outcome": "answered",
-            "interpretation": "Comparison of net revenue between the second quarter of 2026 and the third quarter of 2026."
+            "interpretation": "Net revenue was compared between [[r1.first_period]] and [[r1.second_period]].",
+            "answer": "Net revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. Furniture had the largest change, with [[r1.furniture.change]].\n\nNote that [[r1.first_period]] and [[r1.second_period]] have different lengths.",
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2712,
-        "outputTokens": 101
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "answer": "Net revenue in [[r1.second_period]] was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]. Note that the periods have different lengths.",
-            "suggested_metrics": [],
-            "outcome": "answered",
-            "interpretation": "Comparison of net revenue between [[r1.first_period]] and [[r1.second_period]]."
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2867,
-        "outputTokens": 183
+        "inputTokens": 3189,
+        "outputTokens": 120
       }
     }
   ]

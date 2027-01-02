@@ -5,7 +5,7 @@
   "question": "Que canal mais contribuiu para a mudança na receita bruta do primeiro para o segundo semestre de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,22 +14,22 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
-            "metric": "gross_revenue",
-            "first_period": {
-              "to": "2026-06-30",
-              "from": "2026-01-01"
-            },
             "group_by": "sales_channel",
+            "metric": "gross_revenue",
             "second_period": {
-              "from": "2026-07-01",
-              "to": "2026-12-31"
+              "to": "2026-12-31",
+              "from": "2026-07-01"
+            },
+            "first_period": {
+              "from": "2026-01-01",
+              "to": "2026-06-30"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2322,
-        "outputTokens": 346
+        "inputTokens": 2385,
+        "outputTokens": 334
       }
     },
     {
@@ -38,16 +38,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
+            "interpretation": "A mudança na receita bruta entre [[r1.first_period]] e [[r1.second_period]], agrupada por canal de venda.",
             "outcome": "answered",
-            "suggested_metrics": [],
-            "answer": "A receita bruta total passou de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], registrando [[r1.total.change]]. Entre os canais de vendas, o canal Aplicativo foi o que mais contribuiu para essa mudança, apresentando [[r1.mobile_app.change]] (de [[r1.mobile_app.first]] para [[r1.mobile_app.second]]). Os demais canais também registraram crescimento, com o Site apresentando [[r1.website.change]] e o Marketplace registrando [[r1.marketplace.change]].\n\nNote que os períodos comparados possuem durações diferentes.",
-            "interpretation": "A comparação da receita bruta entre o primeiro e o segundo semestre de [[r1.first_period]] e [[r1.second_period]], agrupada por canal de vendas."
+            "answer": "A receita bruta passou de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], apresentando [[r1.total.change]]. Entre os canais de venda, Aplicativo foi o que mais contribuiu para essa mudança, com [[r1.mobile_app.change]], seguido por Site com [[r1.website.change]] e Marketplace com [[r1.marketplace.change]]. Note que os períodos têm durações diferentes.",
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 3156,
-        "outputTokens": 221
+        "inputTokens": 3207,
+        "outputTokens": 172
       }
     }
   ]

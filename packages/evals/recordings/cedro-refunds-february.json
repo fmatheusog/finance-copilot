@@ -5,7 +5,7 @@
   "question": "How much did we refund in February 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -16,15 +16,15 @@
           "arguments": {
             "metric": "refunds",
             "period": {
-              "to": "2026-02-28",
-              "from": "2026-02-01"
+              "from": "2026-02-01",
+              "to": "2026-02-28"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2311,
-        "outputTokens": 110
+        "inputTokens": 2374,
+        "outputTokens": 118
       }
     },
     {
@@ -33,34 +33,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "Refunds in February 2026.",
-            "suggested_metrics": [],
-            "outcome": "answered",
-            "answer": "We refunded [[r1.total]] in [[r1.period]]."
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2478,
-        "outputTokens": 71
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
             "interpretation": "Refunds in [[r1.period]].",
-            "outcome": "answered",
-            "answer": "We refunded [[r1.total]] in [[r1.period]].",
-            "suggested_metrics": []
+            "suggested_metrics": [],
+            "answer": "Refunds in [[r1.period]] were [[r1.total]].",
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2585,
-        "outputTokens": 79
+        "inputTokens": 2549,
+        "outputTokens": 195
       }
     }
   ]

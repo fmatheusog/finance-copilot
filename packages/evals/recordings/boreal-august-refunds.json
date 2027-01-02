@@ -5,7 +5,7 @@
   "question": "O que explica o aumento dos reembolsos em agosto de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,54 +14,54 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
-            "metric": "refunds",
-            "second_period": {
-              "from": "2026-08-01",
-              "to": "2026-08-31"
-            },
             "first_period": {
               "to": "2026-07-31",
               "from": "2026-07-01"
             },
-            "group_by": "sales_channel"
-          }
-        },
-        {
-          "id": "1-2",
-          "name": "compare_periods",
-          "arguments": {
-            "second_period": {
-              "from": "2026-08-01",
-              "to": "2026-08-31"
-            },
-            "metric": "refunds",
-            "first_period": {
-              "to": "2026-07-31",
-              "from": "2026-07-01"
-            },
-            "group_by": "product_category"
-          }
-        },
-        {
-          "id": "1-3",
-          "name": "compare_periods",
-          "arguments": {
-            "first_period": {
-              "to": "2026-07-31",
-              "from": "2026-07-01"
-            },
-            "group_by": "payment_method",
+            "group_by": "product_category",
             "second_period": {
               "to": "2026-08-31",
               "from": "2026-08-01"
             },
             "metric": "refunds"
           }
+        },
+        {
+          "id": "1-2",
+          "name": "compare_periods",
+          "arguments": {
+            "metric": "refunds",
+            "group_by": "sales_channel",
+            "second_period": {
+              "to": "2026-08-31",
+              "from": "2026-08-01"
+            },
+            "first_period": {
+              "to": "2026-07-31",
+              "from": "2026-07-01"
+            }
+          }
+        },
+        {
+          "id": "1-3",
+          "name": "compare_periods",
+          "arguments": {
+            "metric": "refunds",
+            "second_period": {
+              "from": "2026-08-01",
+              "to": "2026-08-31"
+            },
+            "group_by": "payment_method",
+            "first_period": {
+              "from": "2026-07-01",
+              "to": "2026-07-31"
+            }
+          }
         }
       ],
       "usage": {
-        "inputTokens": 2313,
-        "outputTokens": 545
+        "inputTokens": 2376,
+        "outputTokens": 538
       }
     },
     {
@@ -70,34 +70,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "Os reembolsos passaram de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], representando [[r1.total.change]]. \n\nAnalisando por canal de vendas, o Site registrou [[r1.website.change]], seguido pelo Marketplace com [[r1.marketplace.change]] e pelo Aplicativo com [[r1.mobile_app.change]]. Por categoria de produto, o principal destaque foi a categoria Móveis, que apresentou [[r2.furniture.change]], enquanto Iluminação teve [[r2.lighting.change]], Cozinha registrou [[r2.kitchen.change]] e Decoração obteve [[r2.decoration.change]]. Em relação aos meios de pagamento, Cartão de crédito teve [[r3.credit_card.change]], Pix registrou [[r3.pix.change]] e Boleto apresentou [[r3.boleto.change]].",
-            "outcome": "answered",
+            "answer": "Os reembolsos totalizaram [[r1.total.second]] em [[r1.second_period]], o que representou [[r1.total.change]] em relação a [[r1.first_period]]. Por categoria de produto, o maior aumento ocorreu em Móveis, com [[r1.furniture.change]]. Por canal de vendas, o destaque foi o Site, com [[r2.website.change]]. Por forma de pagamento, a maior alta foi em Cartão de crédito, com [[r3.credit_card.change]].\n\nVale notar que os dados mostram a variação dos reembolsos entre os períodos, mas não as causas específicas para esses comportamentos.",
+            "interpretation": "Comparação dos reembolsos entre [[r1.first_period]] e [[r1.second_period]], agrupados por categoria de produto, canal de vendas e forma de pagamento.",
             "suggested_metrics": [],
-            "interpretation": "Comparação dos reembolsos entre julho de 2026 e agosto de 2026, agrupados por canal de vendas, categoria de produto e meio de pagamento."
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 4179,
-        "outputTokens": 273
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "answer": "Os reembolsos passaram de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], representando [[r1.total.change]]. \n\nAnalisando por canal de vendas, o Site registrou [[r1.website.change]], seguido pelo Marketplace com [[r1.marketplace.change]] e pelo Aplicativo com [[r1.mobile_app.change]]. Por categoria de produto, o principal destaque foi a categoria Móveis, que apresentou [[r2.furniture.change]], enquanto Iluminação teve [[r2.lighting.change]], Cozinha registrou [[r2.kitchen.change]] e Decoração obteve [[r2.decoration.change]]. Em relação aos meios de pagamento, Cartão de crédito teve [[r3.credit_card.change]], Pix registrou [[r3.pix.change]] e Boleto apresentou [[r3.boleto.change]].",
-            "outcome": "answered",
-            "interpretation": "Comparação dos reembolsos entre [[r1.first_period]] e [[r1.second_period]], agrupados por canal de vendas, categoria de produto e meio de pagamento.",
-            "suggested_metrics": []
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 4506,
-        "outputTokens": 327
+        "inputTokens": 4235,
+        "outputTokens": 210
       }
     }
   ]

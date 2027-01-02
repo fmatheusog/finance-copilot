@@ -5,7 +5,7 @@
   "question": "What was the average order value of kitchen products in July 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -15,19 +15,19 @@
           "name": "query_metric",
           "arguments": {
             "metric": "average_order_value",
-            "filters": {
-              "product_category": "kitchen"
-            },
             "period": {
               "from": "2026-07-01",
               "to": "2026-07-31"
+            },
+            "filters": {
+              "product_category": "kitchen"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2313,
-        "outputTokens": 219
+        "inputTokens": 2376,
+        "outputTokens": 145
       }
     },
     {
@@ -36,16 +36,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "The average order value of kitchen products was [[r1.total]] in [[r1.period]], based on [[r1.total.volume]].",
             "outcome": "answered",
+            "answer": "The average order value of kitchen products was [[r1.total]] in [[r1.period]], based on [[r1.total.volume]].",
             "suggested_metrics": [],
-            "interpretation": "The average order value of kitchen products was queried for July 2026."
+            "interpretation": "Average order value of kitchen products in July 2026."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2599,
-        "outputTokens": 79
+        "inputTokens": 2588,
+        "outputTokens": 75
       }
     },
     {
@@ -54,16 +54,16 @@
           "id": "3-1",
           "name": "finish",
           "arguments": {
-            "answer": "The average order value of kitchen products was [[r1.total]] in [[r1.period]], based on [[r1.total.volume]].",
-            "interpretation": "The average order value of kitchen products was queried for [[r1.period]].",
+            "interpretation": "Average order value of kitchen products in [[r1.period]].",
             "suggested_metrics": [],
-            "outcome": "answered"
+            "outcome": "answered",
+            "answer": "The average order value of kitchen products was [[r1.total]] in [[r1.period]], based on [[r1.total.volume]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2714,
-        "outputTokens": 103
+        "inputTokens": 2700,
+        "outputTokens": 104
       }
     }
   ]

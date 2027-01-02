@@ -5,7 +5,7 @@
   "question": "Qual foi a nossa taxa de aprovação em setembro de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,17 +14,17 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
-            "metric": "approval_rate",
             "period": {
               "from": "2026-09-01",
               "to": "2026-09-30"
-            }
+            },
+            "metric": "approval_rate"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2313,
-        "outputTokens": 131
+        "inputTokens": 2376,
+        "outputTokens": 124
       }
     },
     {
@@ -33,15 +33,15 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "A consulta retorna a taxa de aprovação para [[r1.period]].",
-            "answer": "A taxa de aprovação da loja foi de [[r1.total]] ([[r1.total.volume]]) em [[r1.period]].",
             "suggested_metrics": [],
-            "outcome": "answered"
+            "outcome": "answered",
+            "interpretation": "A taxa de aprovação da loja em [[r1.period]].",
+            "answer": "A taxa de aprovação da loja foi de [[r1.total]], considerando [[r1.total.volume]] em [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2515,
+        "inputTokens": 2571,
         "outputTokens": 75
       }
     }

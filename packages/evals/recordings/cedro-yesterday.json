@@ -5,7 +5,7 @@
   "question": "Quanto faturamos ontem?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,17 +14,17 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
+            "metric": "gross_revenue",
             "period": {
               "to": "2026-12-30",
               "from": "2026-12-30"
-            },
-            "metric": "gross_revenue"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2304,
-        "outputTokens": 146
+        "inputTokens": 2367,
+        "outputTokens": 138
       }
     },
     {
@@ -33,34 +33,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "Consulta da receita bruta da loja no dia 30 de dezembro de 2026.",
-            "answer": "A receita bruta de ontem foi [[r1.total]], registrada em [[r1.period]].",
             "outcome": "answered",
+            "interpretation": "Consulta do faturamento bruto para o dia de ontem, [[r1.period]].",
+            "answer": "O faturamento bruto de ontem foi [[r1.total]], em [[r1.period]].",
             "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2513,
-        "outputTokens": 70
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "interpretation": "Consulta da receita bruta da loja em [[r1.period]].",
-            "suggested_metrics": [],
-            "outcome": "answered",
-            "answer": "A receita bruta de ontem foi [[r1.total]], registrada em [[r1.period]]."
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2635,
-        "outputTokens": 144
+        "inputTokens": 2568,
+        "outputTokens": 67
       }
     }
   ]

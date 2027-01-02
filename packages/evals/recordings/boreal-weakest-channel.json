@@ -5,7 +5,7 @@
   "question": "Which sales channel brought the least revenue in the first half of 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ec1d11b66a93/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -17,15 +17,15 @@
             "metric": "gross_revenue",
             "group_by": "sales_channel",
             "period": {
-              "to": "2026-06-30",
-              "from": "2026-01-01"
+              "from": "2026-01-01",
+              "to": "2026-06-30"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2314,
-        "outputTokens": 177
+        "inputTokens": 2377,
+        "outputTokens": 213
       }
     },
     {
@@ -34,16 +34,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
+            "answer": "In [[r1.period]], the sales channel that brought the least revenue was [[r1.names.mobile_app]], with [[r1.mobile_app]]. Website had the highest revenue, with [[r1.website]], followed by Marketplace with [[r1.marketplace]].",
             "outcome": "answered",
-            "answer": "In [[r1.period]], the sales channel that brought the least revenue was [[r1.lowest]] with [[r1.mobile_app]], followed by [[r1.marketplace]] with [[r1.marketplace]] and [[r1.website]] with [[r1.website]], totaling [[r1.total]].",
-            "suggested_metrics": [],
-            "interpretation": "Gross revenue by sales channel in [[r1.period]]."
+            "interpretation": "Gross revenue grouped by sales channel in [[r1.period]].",
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2667,
-        "outputTokens": 110
+        "inputTokens": 2788,
+        "outputTokens": 101
       }
     },
     {
@@ -53,15 +53,15 @@
           "name": "finish",
           "arguments": {
             "suggested_metrics": [],
-            "answer": "In [[r1.period]], the sales channel that brought the least revenue was Mobile app with [[r1.mobile_app]], out of a total gross revenue of [[r1.total]].",
-            "outcome": "answered",
-            "interpretation": "Gross revenue by sales channel in [[r1.period]]."
+            "interpretation": "Gross revenue grouped by sales channel in [[r1.period]].",
+            "answer": "In [[r1.period]], the sales channel that brought the least revenue was Mobile app, with [[r1.mobile_app]]. Website had the highest revenue, with [[r1.website]], followed by Marketplace with [[r1.marketplace]].",
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2810,
-        "outputTokens": 159
+        "inputTokens": 2927,
+        "outputTokens": 399
       }
     }
   ]
