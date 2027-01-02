@@ -1,0 +1,142 @@
+/** The whole page: the preferences, the store, the question and the sheet with the answer. */
+import {
+  formatSegment,
+  type Language,
+  PRODUCT_CATEGORIES,
+  type Store,
+} from '@finance-copilot/contracts'
+import { type Copilot, type StoreNotice, useCopilot } from './answer/use-copilot.ts'
+import type { AnswerSource } from './answer-source/answer-source.ts'
+import { Announcer } from './components/announcer.tsx'
+import { AnswerSheet } from './components/answer-sheet.tsx'
+import { DemoNotice } from './components/demo-notice.tsx'
+import { FreeQuestionsOff } from './components/free-questions-off.tsx'
+import { Header } from './components/header.tsx'
+import { Intro } from './components/intro.tsx'
+import { FailureNotice, Notice } from './components/notice.tsx'
+import { QuestionForm } from './components/question-form.tsx'
+import { ReadingGuide } from './components/reading-guide.tsx'
+import { Samples } from './components/samples.tsx'
+import { StorePicker, StorePickerPlaceholder } from './components/store-picker.tsx'
+import { useTexts } from './i18n/language.tsx'
+
+interface CopilotPageProps {
+  source: AnswerSource
+  onLanguageChange: (language: Language) => void
+  /** Starts the page again, after it could not load what it needs. */
+  onRetry: () => void
+}
+
+export function CopilotPage({ source, onLanguageChange, onRetry }: CopilotPageProps) {
+  const copilot = useCopilot(source)
+  const { status, answer, notice } = copilot
+  const stores = status.state === 'ready' ? status.value.stores : []
+  const storeOf = (id: string | undefined) => stores.find((store) => store.id === id)
+
+  return (
+    <>
+      {source.kind === 'recorded' ? <DemoNotice origin={answer?.origin ?? null} /> : null}
+      <div className="mx-auto max-w-[84rem] px-4 pb-16 md:px-8">
+        <Header onLanguageChange={onLanguageChange} />
+        <main>
+          <Intro />
+          {status.state === 'failed' ? (
+            <FailureNotice failure={status.failure} onRetry={onRetry} />
+          ) : (
+            <>
+              {status.state === 'loading' ? (
+                <StorePickerPlaceholder />
+              ) : (
+                <StorePicker
+                  stores={stores}
+                  selected={copilot.store}
+                  onChoose={copilot.chooseStore}
+                />
+              )}
+              <div className="sheet">
+                {notice ? (
+                  <ChangeOfStore
+                    notice={notice}
+                    name={notice.type === 'switched' ? storeOf(notice.store)?.name : undefined}
+                  />
+                ) : null}
+                <Products store={storeOf(copilot.store ?? undefined)} />
+                <Desk copilot={copilot} kind={source.kind} onRetry={onRetry} />
+                <div className="mx-5 border-t-2 border-dashed border-rule md:-mx-9" />
+                {answer ? (
+                  <AnswerSheet
+                    key={answer.run}
+                    answer={answer}
+                    store={storeOf(answer.origin?.store ?? copilot.store ?? undefined)}
+                    onStop={copilot.stop}
+                  />
+                ) : (
+                  <ReadingGuide />
+                )}
+              </div>
+            </>
+          )}
+          <Announcer answer={answer} />
+        </main>
+      </div>
+    </>
+  )
+}
+
+/** Says that the store changed without a direct request from the visitor. */
+function ChangeOfStore({ notice, name = '' }: { notice: StoreNotice; name?: string | undefined }) {
+  const { texts } = useTexts()
+  return (
+    <div role="status" className="px-5 pt-6 md:px-8">
+      <Notice tone="info">
+        {notice.type === 'switched' ? texts.stores.switched(name) : texts.stores.canceled}
+      </Notice>
+    </div>
+  )
+}
+
+/**
+ * What the selected store sells, to give ideas for questions. The description that comes with
+ * the store exists only in English, so this uses the categories, which have both languages.
+ */
+function Products({ store }: { store: Store | undefined }) {
+  const { texts, language } = useTexts()
+  if (!store) return null
+  const categories = PRODUCT_CATEGORIES[store.id].map((category) =>
+    formatSegment(category, language).toLowerCase(),
+  )
+  const list = new Intl.ListFormat(language).format(categories)
+  return <p className="px-5 pt-7 font-medium md:px-8">{texts.stores.sells(store.name, list)}</p>
+}
+
+interface DeskProps {
+  copilot: Copilot
+  kind: AnswerSource['kind']
+  onRetry: () => void
+}
+
+/** Where a question starts. Without a live model, the samples take the main place. */
+function Desk({ copilot, kind, onRetry }: DeskProps) {
+  const { language } = useTexts()
+  const { status, samples } = copilot
+  const samplesList = <Samples samples={samples} onChoose={copilot.askSample} onRetry={onRetry} />
+  const live = kind === 'api' && status.state === 'ready' && status.value.live_model !== null
+  return (
+    <div className="grid gap-x-12 gap-y-10 px-5 pt-6 pb-9 md:grid-cols-2 md:px-8 lg:grid-cols-[1.2fr_1fr]">
+      {live ? (
+        <>
+          <QuestionForm
+            onAsk={(question) => copilot.ask(question, language)}
+            disabled={samples.state !== 'ready'}
+          />
+          {samplesList}
+        </>
+      ) : (
+        <>
+          {samplesList}
+          {status.state === 'ready' ? <FreeQuestionsOff kind={kind} /> : null}
+        </>
+      )}
+    </div>
+  )
+}

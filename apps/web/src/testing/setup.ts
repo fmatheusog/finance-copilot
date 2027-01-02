@@ -10,6 +10,8 @@ beforeEach(() => {
     addEventListener: () => {},
     removeEventListener: () => {},
   }))
+  // jsdom has no layout, so there is nothing to scroll.
+  Element.prototype.scrollIntoView = () => {}
   // axe measures icons with a canvas, which jsdom only reports as missing.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
 })

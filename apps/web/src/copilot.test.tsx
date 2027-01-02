@@ -1,0 +1,211 @@
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import type { Failure } from './answer-source/answer-source.ts'
+import { AnswerSourceError } from './answer-source/answer-source.ts'
+import { App } from './app.tsx'
+import { expectNoAccessibilityProblems } from './testing/accessibility.ts'
+import { createFakeSource } from './testing/fake-source.ts'
+import { eventsOf } from './testing/synthetic-answers.ts'
+
+const QUESTION = 'Which payment methods drove the change in revenue in March 2026?'
+
+/** Opens the page and waits until the stores and the samples are there. */
+async function open(options?: Parameters<typeof createFakeSource>[0]) {
+  const fake = createFakeSource(options)
+  const user = userEvent.setup()
+  render(<App source={fake.source} />)
+  await screen.findByRole('button', { name: QUESTION })
+  return {
+    ...fake,
+    user,
+    send: (...events: Parameters<typeof fake.send>) => act(async () => fake.send(...events)),
+  }
+}
+
+/** Opens the page and picks the first sample. */
+async function openSample(options?: Parameters<typeof createFakeSource>[0]) {
+  const page = await open(options)
+  await page.user.click(screen.getByRole('button', { name: QUESTION }))
+  return page
+}
+
+const announcement = () => screen.getAllByRole('status').at(-1)
+
+describe('asking a question', () => {
+  it('shows each step as it happens, and then the text', async () => {
+    const { user, source, send } = await open()
+    await user.type(screen.getByLabelText('Your question'), '  How much in March?  {Enter}')
+
+    expect(source.ask).toHaveBeenCalledWith(
+      { question: 'How much in March?', language: 'en' },
+      expect.any(AbortSignal),
+    )
+    expect(screen.getByRole('heading', { name: 'How much in March?' })).toHaveFocus()
+    expect(announcement()).toHaveTextContent('Question sent')
+
+    const [started, stepStarted, stepFinished, ...rest] = eventsOf('card-drop-en', null)
+    if (!started || !stepStarted || !stepFinished) throw new Error('The answer is too short')
+    await send(started, stepStarted)
+    const steps = within(screen.getByRole('region', { name: 'Queries' }))
+    expect(steps.getByRole('listitem')).toHaveTextContent('Gross revenue')
+    expect(steps.getByText('Running')).toBeVisible()
+    expect(screen.getByText('Answered now by synthetic-model', { exact: false })).toBeVisible()
+
+    await send(stepFinished)
+    expect(steps.getByText('Done')).toBeVisible()
+    expect(announcement()).toHaveTextContent('Query r1 finished: Gross revenue.')
+    expect(screen.queryByText('Numbers checked.')).not.toBeInTheDocument()
+
+    await send(...rest)
+    expect(screen.getByText(/Most of the change is in credit card/)).toBeVisible()
+    expect(screen.getByText('Numbers checked.')).toBeVisible()
+    expect(announcement()).toHaveTextContent('The answer is ready')
+    expect(screen.queryByRole('button', { name: 'Stop' })).not.toBeInTheDocument()
+    await expectNoAccessibilityProblems()
+  })
+
+  it('does not send an empty question', async () => {
+    const { user, source } = await open()
+    await user.type(screen.getByLabelText('Your question'), '   ')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Write a question first')
+    expect(screen.getByLabelText('Your question')).toHaveFocus()
+    expect(source.ask).not.toHaveBeenCalled()
+  })
+
+  it('warns about personal data next to the field', async () => {
+    await open()
+    expect(screen.getByLabelText('Your question')).toHaveAccessibleDescription(
+      /free tier of Google Gemini.*30 days.*personal or confidential/,
+    )
+  })
+
+  it('stops when asked, and keeps what arrived', async () => {
+    const { user, signals, send } = await openSample()
+    await send(...eventsOf('card-drop-en').slice(0, 4))
+    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    expect(signals[0]?.aborted).toBe(true)
+    expect(screen.getByText(/You stopped this answer/)).toBeVisible()
+    expect(screen.getByText('Not finished')).toBeVisible()
+  })
+})
+
+describe('stores', () => {
+  it('cancels the running answer when the store changes', async () => {
+    const { user, source, signals, send } = await openSample()
+    await send(...eventsOf('card-drop-en').slice(0, 2))
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+
+    expect(signals[0]?.aborted).toBe(true)
+    expect(source.selectStore).toHaveBeenLastCalledWith('boreal')
+    expect(screen.getByText(/the answer that was running was canceled/)).toBeVisible()
+    expect(screen.queryByRole('heading', { name: QUESTION })).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /sales go last month/ })).toBeVisible()
+  })
+
+  it('follows the store of the answer when another tab changed it', async () => {
+    const { send } = await openSample()
+    await send(...eventsOf('number-check'))
+    expect(screen.getByRole('radio', { name: 'Boreal Casa' })).toBeChecked()
+    expect(screen.getByText(/This answer is about Boreal Casa/)).toBeVisible()
+    expect(screen.getByRole('heading', { name: /sales go last month/ })).toBeVisible()
+  })
+})
+
+describe('answers without a complete text', () => {
+  it('declines and suggests what can be asked', async () => {
+    const { send } = await openSample()
+    await send(...eventsOf('declined'))
+    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    const suggestions = within(screen.getByRole('region', { name: 'You can ask about' }))
+    expect(suggestions.getByText('Net revenue')).toBeVisible()
+    expect(screen.queryByText('Numbers checked.')).not.toBeInTheDocument()
+    await expectNoAccessibilityProblems()
+  })
+
+  it('says that a part was not answered', async () => {
+    const { send } = await openSample()
+    await send(...eventsOf('partly'))
+    expect(screen.getByText(/Part of the question is outside the catalog/)).toBeVisible()
+  })
+
+  it('explains a discarded text', async () => {
+    const { send } = await openSample()
+    await send(...eventsOf('number-check'))
+    expect(screen.getByText('The text was discarded')).toBeVisible()
+    expect(announcement()).toHaveTextContent('without a text')
+  })
+
+  it('explains refused and slow queries, and the limit of queries', async () => {
+    const { send } = await openSample()
+    await send(...eventsOf('step-limit'))
+    expect(screen.getByText(/never reached the database/)).toBeVisible()
+    expect(screen.getByText(/Ask about a shorter period/)).toBeVisible()
+    expect(screen.getByText('No conclusion')).toBeVisible()
+    await expectNoAccessibilityProblems()
+  })
+})
+
+describe('failures', () => {
+  it.each<[Failure, string]>([
+    [{ code: 'rate_limited', retryAfter: 29.2 }, 'Wait 30 seconds'],
+    [{ code: 'live_unavailable' }, 'The live model is off'],
+    [{ code: 'connection_lost' }, 'The connection was lost'],
+    [{ code: 'no_session' }, 'The store selection expired'],
+    [{ code: 'recordings_missing' }, 'The recordings are not here'],
+  ])('explains %o', async (failure, text) => {
+    const { send } = await openSample()
+    await send(failure)
+    expect(screen.getAllByText(text, { exact: false })[0]).toBeVisible()
+    expect(screen.getByRole('button', { name: QUESTION })).toBeEnabled()
+  })
+
+  it.each([
+    ['quota_exhausted', 'The free quota of the model is over for today'],
+    ['model_unavailable', 'The model did not answer'],
+    ['internal', 'Something failed in the system'],
+  ] as const)('explains the event %s and identifies the question', async (code, title) => {
+    const { send } = await openSample()
+    await send(...eventsOf('card-drop-en').slice(0, 1), { type: 'error', code })
+    expect(announcement()).toHaveTextContent(title)
+    expect(screen.getByText('synthetic-question')).toBeVisible()
+    await expectNoAccessibilityProblems()
+  })
+
+  it('tries again when the page cannot load', async () => {
+    const { source } = createFakeSource()
+    source.status.mockRejectedValueOnce(new AnswerSourceError({ code: 'connection_lost' }))
+    const user = userEvent.setup()
+    render(<App source={source} />)
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('radio', { name: 'Aurora Livros' })).toBeChecked()
+  })
+})
+
+describe('without a live model', () => {
+  it('offers only the samples in the local system', async () => {
+    await open({ status: { live_model: null } })
+    expect(screen.queryByLabelText('Your question')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Free questions are off' })).toBeVisible()
+  })
+
+  it('says in the demo that the answers are recorded, by which model and when', async () => {
+    const { send } = await openSample({ kind: 'recorded' })
+    const notice = screen.getByRole('complementary')
+    expect(notice).toHaveTextContent('recorded from a real run')
+    await send(...eventsOf('card-drop-en'))
+    expect(notice).toHaveTextContent('synthetic-model, Dec 31, 2026')
+    expect(screen.queryByLabelText('Your question')).not.toBeInTheDocument()
+    await expectNoAccessibilityProblems()
+  })
+})
+
+it('keeps the sheet in the language of the answer', async () => {
+  const { user, send } = await openSample()
+  await send(...eventsOf('card-drop-en'))
+  await user.click(screen.getByRole('button', { name: 'PT: Português' }))
+  expect(screen.getByLabelText('Sua pergunta')).toBeVisible()
+  expect(screen.getByText('Numbers checked.')).toBeVisible()
+  expect(screen.getByRole('article')).toHaveAttribute('lang', 'en')
+})
