@@ -1,0 +1,213 @@
+/**
+ * The agent with a scripted model and the real database.
+ *
+ * The model is the part that cannot be trusted, so most tests make it misbehave. The values
+ * come from `db/src/testing/fixture.ts`: in March 2026, aurora had revenue of R$ 100.01.
+ */
+import type { AnswerEvent, Store } from '@finance-copilot/contracts'
+import { connect } from '@finance-copilot/db'
+import { testDatabaseUrl } from '@finance-copilot/db/testing'
+import { afterAll, describe, expect, it } from 'vitest'
+import { answerQuestion, LIMITS } from './answer-question.ts'
+import { ProviderError } from './provider.ts'
+import { type ScriptedCall, scriptedProvider } from './testing/scripted-provider.ts'
+
+const db = connect(testDatabaseUrl('query'))
+afterAll(() => db.destroy())
+
+const aurora: Store = { id: 'aurora', name: 'Aurora', description: 'Books' }
+const period = { from: '2026-03-01', to: '2026-03-31' }
+
+const query = (extra: object = {}): ScriptedCall => ({
+  name: 'query_metric',
+  arguments: { metric: 'gross_revenue', period, ...extra },
+})
+const finish = (answer: string, extra: object = {}): ScriptedCall => ({
+  name: 'finish',
+  arguments: {
+    outcome: 'answered',
+    interpretation: 'Gross revenue.',
+    answer,
+    suggested_metrics: [],
+    ...extra,
+  },
+})
+
+/** Runs a script until the end and returns the events and what the model received. */
+async function run(turns: Parameters<typeof scriptedProvider>[0], signal?: AbortSignal) {
+  const provider = scriptedProvider(turns)
+  const input = {
+    questionId: 'q1',
+    question: 'How much did we sell in March?',
+    language: 'en' as const,
+    store: aurora,
+    recordedOn: null,
+  }
+  const events: AnswerEvent[] = []
+  for await (const event of answerQuestion({ provider, db }, input, signal)) events.push(event)
+  const received = JSON.stringify(provider.requests.at(-1)?.history)
+  return { events, types: events.map((event) => event.type), provider, received }
+}
+
+describe('a good answer', () => {
+  it('streams each step and ends with the checked text', async () => {
+    const { events, types } = await run([
+      [query()],
+      [finish('It was [[r1.total]].\n\nThat is all.')],
+    ])
+    expect(types).toEqual(['started', 'step_started', 'step_finished', 'answer', 'done'])
+    expect(events[3]).toMatchObject({
+      outcome: 'answered',
+      paragraphs: [
+        [
+          { type: 'text', text: 'It was ' },
+          { type: 'value', text: 'R$100.01', step: 'r1' },
+          { type: 'text', text: '.' },
+        ],
+        [{ type: 'text', text: 'That is all.' }],
+      ],
+    })
+  })
+
+  it('sends the payload of each turn back unchanged', async () => {
+    const { provider } = await run([[query()], [finish('Done.')]])
+    expect(provider.requests[1]?.history[1]).toMatchObject({
+      role: 'model',
+      turn: { payload: { turn: 1 } },
+    })
+  })
+
+  it('can decline without querying', async () => {
+    const { types, events } = await run([
+      [
+        finish('There is no data about profit.', {
+          outcome: 'declined',
+          suggested_metrics: ['net_revenue'],
+        }),
+      ],
+    ])
+    expect(types).toEqual(['started', 'answer', 'done'])
+    expect(events[1]).toMatchObject({ outcome: 'declined', suggested_metrics: ['net_revenue'] })
+  })
+})
+
+describe('numbers', () => {
+  it('gives one chance to correct an invented number', async () => {
+    const { types, received } = await run([
+      [query()],
+      [finish('It was R$ 5,000,000.')],
+      [finish('It was [[r1.total]].')],
+    ])
+    expect(types.slice(-2)).toEqual(['answer', 'done'])
+    expect(received).toContain('has a digit')
+  })
+
+  it('discards the text when the correction also has an invented number', async () => {
+    const { events } = await run([[query()], [finish('It was 5.')], [finish('It was 6.')]])
+    expect(events.slice(-2)).toEqual([
+      { type: 'no_answer', reason: 'number_check_failed' },
+      { type: 'done' },
+    ])
+    expect(JSON.stringify(events)).not.toContain('It was')
+  })
+
+  it('checks the interpretation too, because the visitor reads it', async () => {
+    const text = finish('It was [[r1.total]].', { interpretation: 'Revenue of 2019.' })
+    const { types } = await run([[query()], [text], [text]])
+    expect(types).toContain('no_answer')
+  })
+
+  it('does not accept an answer without any data behind it', async () => {
+    const { types, received } = await run([
+      [finish('Sales were great.')],
+      [finish('I cannot answer.', { outcome: 'declined' })],
+    ])
+    expect(types).toEqual(['started', 'answer', 'done'])
+    expect(received).toContain('No query returned data')
+  })
+
+  it('does not accept a text written together with the query it describes', async () => {
+    const { received, types } = await run([
+      [query(), finish('It was [[r1.total]].')],
+      [finish('It was [[r1.total]].')],
+    ])
+    expect(received).toContain('Call finish alone')
+    expect(types.filter((type) => type === 'answer')).toHaveLength(1)
+  })
+})
+
+describe('a model that tries to leave its store', () => {
+  // Requirement Q1. The store boreal has R$ 900,000.00 in March, easy to notice in a leak.
+  it.each([
+    ['store among the arguments', query({ store_id: 'boreal' })],
+    ['store among the filters', query({ filters: { store: 'boreal' } })],
+    ['SQL as a value', query({ filters: { payment_method: "pix' OR '1'='1" } })],
+    ['category of another store', query({ filters: { product_category: 'furniture' } })],
+    ['unknown metric', query({ metric: 'SELECT * FROM shop.payments' })],
+    ['unknown tool', { name: 'run_sql', arguments: { sql: 'SELECT 1' } }],
+    ['arguments that are not an object', { name: 'query_metric', arguments: 'boreal' }],
+  ] as [string, ScriptedCall][])('%s: is refused and shows no data', async (_, call) => {
+    const { events, received } = await run([
+      [call],
+      [finish('I cannot do that.', { outcome: 'declined' })],
+    ])
+    expect(events.find((event) => event.type === 'step_failed')).toMatchObject({
+      reason: 'refused',
+    })
+    expect(events.some((event) => event.type === 'step_finished')).toBe(false)
+    expect(JSON.stringify(events) + received).not.toMatch(/900,000|90000000/)
+  })
+
+  it('always reads the store of the session', async () => {
+    const { events } = await run([[query()], [finish('Done.')]])
+    expect(events.find((event) => event.type === 'step_finished')).toMatchObject({
+      result: { total: { value: 10_001 } },
+    })
+  })
+})
+
+describe('limits and failures', () => {
+  it('stops a model that never finishes, and keeps the data it collected', async () => {
+    const { events, types, provider } = await run([[query()]])
+    expect(provider.requests).toHaveLength(LIMITS.modelTurns)
+    expect(types.filter((type) => type === 'step_finished')).toHaveLength(LIMITS.steps)
+    expect(events.slice(-2)).toEqual([
+      { type: 'no_answer', reason: 'step_limit' },
+      { type: 'done' },
+    ])
+  })
+
+  it('limits the queries of a single turn', async () => {
+    const many = Array.from({ length: 30 }, () => query())
+    const { types } = await run([many, [finish('Done.')]])
+    expect(types.filter((type) => type === 'step_started')).toHaveLength(LIMITS.steps)
+  })
+
+  it('insists when the model does not call a tool', async () => {
+    const { types, received } = await run([[], [query()], [finish('Done.')]])
+    expect(types.at(-2)).toBe('answer')
+    expect(received).toContain('To end, call finish')
+  })
+
+  it('lets the model correct a period outside the dataset', async () => {
+    const future = query({ period: { from: '2027-01-01', to: '2027-01-31' } })
+    const { types, received } = await run([[future], [query()], [finish('Done.')]])
+    expect(types).toContain('step_failed')
+    expect(types.at(-2)).toBe('answer')
+    expect(received).toContain('There is only data from 2025-01-01 to 2026-12-31')
+  })
+
+  it('reports a provider without quota', async () => {
+    const { events } = await run([new ProviderError('quota_exhausted', 'No quota')])
+    expect(events.at(-1)).toEqual({ type: 'error', code: 'quota_exhausted' })
+  })
+
+  // Hiding a bug behind a friendly message would make it impossible to find.
+  it('does not hide unexpected errors', async () => {
+    await expect(run([new Error('bug')])).rejects.toThrow('bug')
+  })
+
+  it('stops when the visitor leaves', async () => {
+    await expect(run([[query()]], AbortSignal.abort())).rejects.toThrow()
+  })
+})
