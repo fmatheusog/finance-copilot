@@ -47,6 +47,10 @@ While it runs, open <http://localhost:4131>. If the local system is using that p
 
 On the server, `sudo docker compose logs` works from `/opt/finance-copilot/current`, and `journalctl --unit finance-copilot-purge-audit` shows the cleanups.
 
+## Testing
+
+`ansible/test/run.sh` starts a container with systemd and SSH, and checks that the playbook refuses wrong secrets, installs a healthy system, changes nothing the second time, and that everything comes back after a restart. It needs Docker and the tools above, opens no port and removes what it creates.
+
 ## Limits
 
 - **No TLS and no domain.** The tunnel replaces them.
