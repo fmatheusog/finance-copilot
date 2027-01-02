@@ -15,7 +15,8 @@ export async function loadSamples(directory: string): Promise<Map<string, Record
     try {
       const recording = parseRecording(JSON.parse(await readFile(join(directory, name), 'utf8')))
       if (samples.has(recording.id)) throw new Error(`Another file already has this id`)
-      samples.set(recording.id, recording)
+      // A wrong answer is useful for tests, and not as an example for a visitor.
+      if (recording.passed) samples.set(recording.id, recording)
     } catch (error) {
       throw new Error(`The sample ${name} cannot be used`, { cause: error })
     }
