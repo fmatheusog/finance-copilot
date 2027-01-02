@@ -85,7 +85,7 @@ function AnswerBody({ answer, onRepeat }: Pick<AnswerSheetProps, 'answer' | 'onR
         ) : null}
         <Outcome answer={answer} onRepeat={onRepeat} onOpen={openValue} />
       </TextColumn>
-      <div className="grid content-start gap-12">
+      <div className="grid grid-cols-1 content-start gap-12">
         {answer.steps.filter(isFinished).map((step) => (
           <Result
             key={step.id}

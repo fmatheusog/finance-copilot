@@ -21,5 +21,5 @@ export function TabsTrigger(props: ComponentProps<typeof TabsPrimitive.Trigger>)
 }
 
 export function TabsContent(props: ComponentProps<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content className="pt-5" {...props} />
+  return <TabsPrimitive.Content className="@container pt-5" {...props} />
 }

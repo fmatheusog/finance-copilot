@@ -17,6 +17,15 @@ async function openAnswer(id: string) {
   return user
 }
 
+/**
+ * The tests have no styles, so both forms of a comparison table would be there at once. This
+ * hides one of them, as the browser does.
+ */
+function displayTable(form: 'wide' | 'narrow') {
+  const hidden = form === 'wide' ? '.\\@md\\:hidden' : '.hidden'
+  render(<style>{`${hidden} { display: none }`}</style>)
+}
+
 const result = (name: RegExp) => within(screen.getByRole('region', { name }))
 // Intl separates the currency symbol with a special space in Portuguese.
 const textOf = (element: HTMLElement) => element.textContent?.replaceAll('\u00a0', ' ')
@@ -74,14 +83,45 @@ describe('charts and tables', () => {
   })
 
   it('has the same values in the table', async () => {
+    displayTable('wide')
     const user = await openAnswer('card-drop-en')
     const revenue = result(/r1 Gross revenue/)
     await user.click(revenue.getByRole('tab', { name: 'Table' }))
     const table = revenue.getByRole('table')
-    expect(within(table).getByRole('row', { name: /Credit card/ })).toHaveTextContent(
-      'R$98,124.50R$40,157.20a decrease of R$57,967.30 (59.1%)',
-    )
-    expect(within(table).getByRole('row', { name: /Total/ })).toHaveTextContent('R$116,944.20')
+    const [head, cards, ...others] = within(table).getAllByRole('rowgroup')
+    if (!head || !cards) throw new Error('The table has no groups')
+    expect(within(head).getAllByRole('columnheader').map(textOf)).toEqual([
+      'Payment method',
+      'February 2026',
+      'March 2026',
+      'Change',
+    ])
+    expect(within(cards).getByRole('rowheader', { name: 'Credit card' })).toBeVisible()
+    expect(within(cards).getAllByRole('cell').map(textOf)).toEqual([
+      'R$98,124.50',
+      'R$40,157.20',
+      'a decrease of R$57,967.30 (59.1%)',
+    ])
+    // The names of the other segments and of the total, each in the group of its own values.
+    expect(others.map((group) => within(group).getByRole('rowheader').textContent)).toEqual([
+      'Pix',
+      'Boleto',
+      'Total',
+    ])
+    await expectNoAccessibilityProblems()
+  })
+
+  // Below this width the columns do not fit (the browser tests check that nothing is cut).
+  it('has a line of its own for the name and for the change on a phone', async () => {
+    displayTable('narrow')
+    const user = await openAnswer('card-drop-en')
+    const revenue = result(/r1 Gross revenue/)
+    await user.click(revenue.getByRole('tab', { name: 'Table' }))
+    const [head, name, values, change] = revenue.getAllByRole('row')
+    expect(head).toHaveTextContent('February 2026March 2026')
+    expect(name).toHaveTextContent('Credit card')
+    expect(values).toHaveTextContent('R$98,124.50R$40,157.20')
+    expect(change).toHaveTextContent('Change: a decrease of R$57,967.30 (59.1%)')
     await expectNoAccessibilityProblems()
   })
 
