@@ -148,6 +148,30 @@ describe('asking a question', () => {
   })
 })
 
+describe('the next question', () => {
+  it('starts in the field, ready to replace the previous one', async () => {
+    const { user, source, send } = await open()
+    const field = screen.getByLabelText('Your question')
+    await user.type(field, 'How much?{Enter}')
+    expect(screen.queryByRole('button', { name: 'Ask another question' })).not.toBeInTheDocument()
+    await send(...eventsOf('declined', null))
+    await user.click(screen.getByRole('button', { name: 'Ask another question' }))
+    expect(field).toHaveFocus()
+    await user.keyboard('And in May?{Enter}')
+    expect(source.ask).toHaveBeenLastCalledWith(
+      { question: 'And in May?', language: 'en' },
+      expect.any(AbortSignal),
+    )
+  })
+
+  it('starts in the samples when there is no field', async () => {
+    const { user, send } = await openSample({ kind: 'recorded' })
+    await send(...eventsOf('declined'))
+    await user.click(screen.getByRole('button', { name: 'Ask another question' }))
+    expect(screen.getByRole('heading', { name: 'Sample questions' })).toHaveFocus()
+  })
+})
+
 describe('what arrives late', () => {
   it.each([
     ['an event', eventsOf('number-check')],

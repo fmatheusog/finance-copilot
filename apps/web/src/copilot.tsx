@@ -82,6 +82,7 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
                       store={storeOf(answer.origin?.store ?? copilot.store ?? undefined)}
                       onStop={copilot.stop}
                       onRepeat={copilot.repeat}
+                      onAskAnother={goToQuestions}
                     />
                   </SheetBoundary>
                 ) : (
@@ -96,6 +97,16 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
       </div>
     </>
   )
+}
+
+/** Takes the focus to the field or, without a model, to the samples. */
+function goToQuestions() {
+  const field = document.querySelector<HTMLTextAreaElement>('#question')
+  const start = field ?? document.getElementById('samples-title')
+  start?.focus({ preventScroll: true })
+  start?.scrollIntoView({ block: 'center' })
+  // The previous question is still there. Selected, it gives its place to what is typed.
+  field?.select()
 }
 
 /** Says that the store changed without a direct request from the visitor. */

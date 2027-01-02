@@ -14,6 +14,8 @@ interface AnswerSheetProps {
   store: Store | undefined
   onStop: () => void
   onRepeat: () => void
+  /** Takes the visitor back to where a question starts. */
+  onAskAnother: () => void
 }
 
 /**
@@ -23,7 +25,7 @@ interface AnswerSheetProps {
  * Everything inside uses the language of the answer, including the labels. If the visitor
  * changes the language of the page later, the sheet stays a document in one language.
  */
-export function AnswerSheet({ answer, store, onStop, onRepeat }: AnswerSheetProps) {
+export function AnswerSheet({ answer, store, onStop, onRepeat, onAskAnother }: AnswerSheetProps) {
   return (
     <LanguageProvider language={answer.language}>
       <article
@@ -38,13 +40,28 @@ export function AnswerSheet({ answer, store, onStop, onRepeat }: AnswerSheetProp
           ) : null}
           <Outcome answer={answer} onRepeat={onRepeat} />
         </div>
+        {answer.phase === 'running' ? null : <AskAnother onSelect={onAskAnother} />}
       </article>
     </LanguageProvider>
   )
 }
 
+/** The last thing in the sheet, because the field is above it and out of sight by then. */
+function AskAnother({ onSelect }: { onSelect: () => void }) {
+  const { texts } = useTexts()
+  return (
+    <div className="border-t border-rule pt-6">
+      <Button onClick={onSelect}>{texts.answer.another}</Button>
+    </div>
+  )
+}
+
 /** The question, who answers it and the button to stop. */
-function SheetHeader({ answer, store, onStop }: Omit<AnswerSheetProps, 'onRepeat'>) {
+function SheetHeader({
+  answer,
+  store,
+  onStop,
+}: Pick<AnswerSheetProps, 'answer' | 'store' | 'onStop'>) {
   const { phase, question } = answer
   const title = useRef<HTMLHeadingElement>(null)
 

@@ -86,6 +86,7 @@ const en = {
     partly: 'Part of the question is outside the catalog and was not answered.',
     declined: 'This data cannot answer that',
     suggestions: 'You can ask about',
+    another: 'Ask another question',
     noText: {
       number_check_failed: {
         title: 'The text was discarded',
@@ -274,6 +275,7 @@ const pt: Texts = {
     partly: 'Parte da pergunta está fora do catálogo e não foi respondida.',
     declined: 'Estes dados não respondem a isso',
     suggestions: 'Você pode perguntar sobre',
+    another: 'Fazer outra pergunta',
     noText: {
       number_check_failed: {
         title: 'O texto foi descartado',
