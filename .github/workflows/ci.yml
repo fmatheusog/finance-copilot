@@ -138,6 +138,23 @@ jobs:
           path: e2e/playwright-report
           retention-days: 7
 
+  # Installs the system twice on an isolated container with fresh test credentials.
+  ansible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Ansible in a virtual environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ansible"
+          "$RUNNER_TEMP/ansible/bin/pip" install --quiet --requirement ansible/requirements.txt
+          echo "$RUNNER_TEMP/ansible/bin" >> "$GITHUB_PATH"
+      - run: ansible-lint
+        working-directory: ansible
+      - run: ansible/test/run.sh
+
   # Known vulnerabilities, leaked secrets and mistakes in the workflows.
   security:
     runs-on: ubuntu-latest
@@ -165,7 +182,7 @@ jobs:
   # so the protection rule does not have to change with them.
   ci:
     if: always()
-    needs: [checks, database, system, browser, security]
+    needs: [checks, database, system, browser, ansible, security]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
