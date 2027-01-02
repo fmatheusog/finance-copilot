@@ -22,6 +22,7 @@ import type { Kysely } from 'kysely'
 import type { Config } from './config.ts'
 import { HttpError } from './errors.ts'
 import { requireLocalPage } from './local-only.ts'
+import { createMeasurements } from './measurements.ts'
 import { registerAnswerRoutes } from './routes/answers.ts'
 import { requireSession, startSession } from './session.ts'
 import type { UsageLimits } from './usage-limits.ts'
@@ -102,7 +103,12 @@ export async function buildApp(dependencies: Dependencies): Promise<App> {
       .map(({ id, store, language, question }) => ({ id, store, language, question }))
   })
 
-  registerAnswerRoutes(app, dependencies)
+  const measurements = createMeasurements()
+  registerAnswerRoutes(app, dependencies, measurements)
+  // Read by Prometheus, if there is one. Has no data of any store.
+  app.get('/metrics', async (_request, reply) =>
+    reply.type(measurements.registry.contentType).send(await measurements.registry.metrics()),
+  )
   return app
 }
 

@@ -120,6 +120,6 @@ Choosing a store is not access control, because there is no login. See [ADR 0009
 
 ## Observability
 
-Each question has an identifier that appears in logs, in the audit log and in the interface. The main measurements are time per step, tool calls per question, tokens used, provider errors and rate of failed number checks.
+Each question has an identifier that appears in logs, in the audit log and in the interface. The main measurements are time per step, tool calls per question, tokens used, provider errors and rate of failed number checks. The log has them for each question, and `GET /metrics` has the totals in the format of Prometheus.
 
 Each question creates one audit entry when it ends, also when it is canceled, with the question, tool calls and outcome. A command run by the owner role deletes entries older than 30 days. Docker Compose runs it at every start, and the Ansible playbook also schedules it daily. The API never receives the owner password. Application logs do not contain the text of questions.

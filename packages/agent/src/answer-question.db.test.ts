@@ -126,7 +126,10 @@ describe('numbers', () => {
   })
 
   it('discards the text when the correction also has an invented number', async () => {
-    const { events } = await run([[query()], [finish('It was 5.')], [finish('It was 6.')]])
+    let refused = 0
+    const script = [[query()], [finish('It was 5.')], [finish('It was 6.')]]
+    const { events } = await run(script, undefined, { onRefusedText: () => refused++ })
+    expect(refused).toBe(2)
     expect(events.slice(-2)).toEqual([
       { type: 'no_answer', reason: 'number_check_failed' },
       { type: 'done' },

@@ -14,17 +14,24 @@ import { type AnswerEvent, type Question, QuestionSchema } from '@finance-copilo
 import { listStores } from '@finance-copilot/metrics'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
+import { AnswerRecord } from '../answer-record.ts'
 import type { App, Dependencies } from '../app.ts'
-import { AnswerRecord, saveEntry } from '../audit.ts'
+import { saveEntry } from '../audit.ts'
 import { HttpError } from '../errors.ts'
+import type { Measurements } from '../measurements.ts'
 import { requireSession, type Session } from '../session.ts'
 
 /** Answers that are being written or saved, so that a shutdown can wait for them. */
 type InProgress = Set<Promise<void>>
 
-export function registerAnswerRoutes(app: App, dependencies: Dependencies): void {
+export function registerAnswerRoutes(
+  app: App,
+  dependencies: Dependencies,
+  measurements: Measurements,
+): void {
   const { limits, liveProvider, samples } = dependencies
   const inProgress: InProgress = new Set()
+  const shared = { ...dependencies, measurements, inProgress }
   // Runs after the last connection ends. The entry of a visitor who has just left may still
   // be on its way to the database, which is closed next.
   app.addHook('onClose', async () => {
@@ -36,7 +43,7 @@ export function registerAnswerRoutes(app: App, dependencies: Dependencies): void
     if (!liveProvider) {
       throw new HttpError('live_unavailable', 'There is no model key. Use one of the samples.')
     }
-    return streamAnswer(dependencies, inProgress, request, reply, {
+    return streamAnswer(shared, request, reply, {
       session,
       question: request.body,
       provider: limits.limitCalls(liveProvider),
@@ -52,7 +59,7 @@ export function registerAnswerRoutes(app: App, dependencies: Dependencies): void
     if (recording?.store !== session.store) {
       throw new HttpError('not_found', 'This store does not have this sample')
     }
-    return streamAnswer(dependencies, inProgress, request, reply, {
+    return streamAnswer(shared, request, reply, {
       session,
       question: { question: recording.question, language: recording.language },
       provider: createRecordedProvider(recording),
@@ -60,6 +67,8 @@ export function registerAnswerRoutes(app: App, dependencies: Dependencies): void
     })
   })
 }
+
+type SharedByAnswers = Dependencies & { measurements: Measurements; inProgress: InProgress }
 
 interface AnswerRequest {
   session: Session
@@ -71,8 +80,7 @@ interface AnswerRequest {
 
 /** Starts the agent and sends its events as they happen. */
 async function streamAnswer(
-  { db, audit, limits }: Dependencies,
-  inProgress: InProgress,
+  { db, audit, limits, measurements, inProgress }: SharedByAnswers,
   request: FastifyRequest,
   reply: FastifyReply,
   { session, question, provider, recordedOn }: AnswerRequest,
@@ -98,8 +106,11 @@ async function streamAnswer(
   const record = new AnswerRecord()
   const context: AgentContext = {
     db,
-    provider: record.countTokens(provider),
+    provider: recordedOn === null ? record.measure(provider) : provider,
     onProviderError: (error) => log.warn({ err: error }, 'The model failed'),
+    onRefusedText: () => {
+      record.refusedTexts += 1
+    },
   }
   const input = { questionId, ...question, store, recordedOn }
 
@@ -116,27 +127,48 @@ async function streamAnswer(
       const event: AnswerEvent = { type: 'error', code: 'internal' }
       record.observe(event)
       yield toServerSentEvent(event)
+    } finally {
+      // Before the browser sees the end, so that it can ask again at once.
+      release()
     }
   }
 
   /** Runs once, when the work has really stopped. */
   async function finish(): Promise<void> {
+    // Already done, unless the visitor left before the first event.
     release()
-    const entry = record.toEntry({
-      id: questionId,
-      store_id: session.store,
-      model: provider.model,
-      ...question,
-    })
+    const source = recordedOn === null ? 'live' : 'sample'
+    measurements.add(source, record)
     // Without the question, which can have something personal.
-    const { store_id, model, outcome, duration_ms, input_tokens, output_tokens } = entry
     log.info(
-      { store_id, model, outcome, duration_ms, input_tokens, output_tokens },
+      {
+        store: session.store,
+        source,
+        model: provider.model,
+        outcome: record.outcome,
+        duration_ms: record.durationMs,
+        steps: record.steps.map(({ step, request, outcome, duration_ms }) => ({
+          step,
+          tool: request?.tool,
+          outcome,
+          duration_ms,
+        })),
+        model_calls: record.modelCalls,
+        input_tokens: record.inputTokens,
+        output_tokens: record.outputTokens,
+        refused_texts: record.refusedTexts,
+      },
       'Question finished',
     )
     // The visitor already has the answer. Losing the entry is a problem for whoever
     // maintains the system, so it goes to the log.
-    await saveEntry(audit, entry).catch((error: unknown) =>
+    const audited = {
+      id: questionId,
+      store: session.store,
+      model: provider.model,
+      ...question,
+    }
+    await saveEntry(audit, audited, record).catch((error: unknown) =>
       log.error({ err: error }, 'The audit entry could not be saved'),
     )
   }
