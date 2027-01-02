@@ -14,12 +14,14 @@ const QUESTION = 'Which payment methods drove the change in revenue in March 202
 async function open(options?: Parameters<typeof createFakeSource>[0]) {
   const fake = createFakeSource(options)
   const user = userEvent.setup()
-  render(<App source={fake.source} />)
+  const { unmount } = render(<App source={fake.source} />)
   await screen.findByRole('button', { name: QUESTION })
   return {
     ...fake,
     user,
+    unmount,
     send: (...events: Parameters<typeof fake.send>) => act(async () => fake.send(...events)),
+    sendTo: (...late: Parameters<typeof fake.sendTo>) => act(async () => fake.sendTo(...late)),
   }
 }
 
@@ -143,6 +145,52 @@ describe('asking a question', () => {
     screen.getByRole('button', { name: 'Stop' }).focus()
     await send(...eventsOf('card-drop-en'))
     expect(screen.getByRole('heading', { name: QUESTION })).toHaveFocus()
+  })
+})
+
+describe('what arrives late', () => {
+  it.each([
+    ['an event', eventsOf('number-check')],
+    ['a failure', [{ code: 'connection_lost' } as const]],
+  ])('ignores %s of an answer that another one replaced', async (_, late) => {
+    const { user, send, sendTo } = await openSample()
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await sendTo(0, ...late)
+    expect(screen.getByRole('heading', { name: 'How much?' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible()
+    // The late answer is about another store, which would also move the page to it.
+    expect(screen.getByRole('radio', { name: 'Aurora Livros' })).toBeChecked()
+
+    await send(...eventsOf('declined', null))
+    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+  })
+
+  it('ignores the events of an answer after its store was left', async () => {
+    const { user, sendTo } = await openSample()
+    await user.click(screen.getByRole('radio', { name: 'Cedro Aventura' }))
+    await sendTo(0, ...eventsOf('card-drop-en'))
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Cedro Aventura' })).toBeChecked()
+  })
+
+  it('ignores the samples of a store that was left', async () => {
+    const { user, source } = await open()
+    const aurora = await source.samples()
+    const slow = Promise.withResolvers<typeof aurora>()
+    source.samples.mockReturnValueOnce(slow.promise)
+    await user.click(screen.getByRole('radio', { name: 'Cedro Aventura' }))
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+    await screen.findByRole('button', { name: /sales go last month/ })
+    await act(async () => slow.resolve(aurora))
+    expect(screen.getByRole('button', { name: /sales go last month/ })).toBeVisible()
+    expect(screen.queryByRole('button', { name: QUESTION })).not.toBeInTheDocument()
+  })
+
+  it('cancels the answer when the page closes', async () => {
+    const { signals, unmount } = await openSample()
+    expect(signals[0]?.aborted).toBe(false)
+    unmount()
+    expect(signals[0]?.aborted).toBe(true)
   })
 })
 
