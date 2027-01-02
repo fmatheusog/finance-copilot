@@ -5,7 +5,7 @@
   "question": "Em qual mês do segundo semestre de 2026 a receita bruta foi maior?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -24,8 +24,8 @@
         }
       ],
       "usage": {
-        "inputTokens": 2118,
-        "outputTokens": 58
+        "inputTokens": 2377,
+        "outputTokens": 204
       }
     },
     {
@@ -34,16 +34,34 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
+            "suggested_metrics": [],
+            "interpretation": "Consulta da receita bruta agrupada por mês no período de um de julho a trinta e um de dezembro de dois mil e vinte e seis.",
             "outcome": "answered",
-            "answer": "A receita bruta foi maior em [[r1.2026-11-01.label]], alcançando o valor de [[r1.2026-11-01]]. No restante do período, os valores variaram entre [[r1.2026-09-01]] e [[r1.2026-12-01]].",
-            "interpretation": "A consulta buscou a receita bruta agrupada por mês durante o segundo semestre de para identificar o mês com o maior valor.",
+            "answer": "A receita bruta foi maior em [[r1.2026-11-01.label]], alcançando [[r1.2026-11-01]] durante [[r1.period]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 3036,
+        "outputTokens": 108
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "Consulta da receita bruta agrupada por mês em [[r1.period]].",
+            "answer": "A receita bruta foi maior em [[r1.2026-11-01.label]], alcançando [[r1.2026-11-01]] durante [[r1.period]].",
+            "outcome": "answered",
             "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2617,
-        "outputTokens": 139
+        "inputTokens": 3180,
+        "outputTokens": 180
       }
     }
   ]

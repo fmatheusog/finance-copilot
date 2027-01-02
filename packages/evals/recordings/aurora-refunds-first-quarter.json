@@ -5,7 +5,7 @@
   "question": "Quanto devolvemos em reembolsos no primeiro trimestre de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,17 +14,17 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
+            "metric": "refunds",
             "period": {
               "to": "2026-03-31",
               "from": "2026-01-01"
-            },
-            "metric": "refunds"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2117,
-        "outputTokens": 120
+        "inputTokens": 2376,
+        "outputTokens": 146
       }
     },
     {
@@ -33,16 +33,34 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "No primeiro trimestre de dois mil e vinte e seis, o valor total devolvido em reembolsos foi de [[r1.total]], referente ao período de [[r1.period]].",
-            "outcome": "answered",
-            "interpretation": "Consulta dos reembolsos totais no primeiro trimestre de dois mil e vinte e seis.",
-            "suggested_metrics": []
+            "suggested_metrics": [],
+            "answer": "O valor total devolvido em reembolsos foi de [[r1.total]] em [[r1.period]].",
+            "interpretation": "O valor de reembolsos no primeiro trimestre de 2026.",
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2296,
-        "outputTokens": 87
+        "inputTokens": 2595,
+        "outputTokens": 69
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "interpretation": "O valor de reembolsos em [[r1.period]].",
+            "suggested_metrics": [],
+            "answer": "O valor total devolvido em reembolsos foi de [[r1.total]] em [[r1.period]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2701,
+        "outputTokens": 89
       }
     }
   ]

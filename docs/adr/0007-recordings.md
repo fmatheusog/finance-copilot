@@ -29,4 +29,4 @@ Each recording stores the model, the date and the fingerprint of the run. Only q
 
 - The demo cannot drift from the code without CI noticing.
 - Changing a tool result changes the events, so they must be exported again in the same pull request.
-- Tests also need model responses that a well-behaved model would never give, such as an invented metric. Those are written by hand, kept in a separate folder, marked as synthetic and never published in the demo.
+- Tests also need model responses that a well-behaved model would never give, such as an invented metric. Those are written by hand inside the tests of the agent, and never published in the demo.

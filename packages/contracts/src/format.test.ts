@@ -6,6 +6,7 @@ import {
   formatSegment,
   formatTimeSegment,
   formatValue,
+  formatVolume,
 } from './format.ts'
 import type { Change } from './metrics.ts'
 
@@ -36,6 +37,17 @@ describe('formatValue', () => {
   it('never writes a missing value as zero', () => {
     expect(formatValue('approval_rate', null, 'en')).toBe('no data')
     expect(formatValue('average_order_value', null, 'pt')).toBe('sem dados')
+  })
+})
+
+describe('formatVolume', () => {
+  // An approval rate counts all attempts, and not only the approved ones.
+  it('says what was counted', () => {
+    expect(formatVolume('approval_rate', 1_557, 'pt')).toBe('1.557 tentativas de pagamento')
+    expect(formatVolume('approval_rate', 1, 'en')).toBe('1 payment attempt')
+    expect(formatVolume('average_order_value', 2_233, 'en')).toBe(
+      '2,233 orders with an approved payment',
+    )
   })
 })
 

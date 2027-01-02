@@ -5,7 +5,7 @@
   "question": "Compare a receita bruta de novembro de 2026 com a de novembro de 2025.",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,11 +14,11 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
-            "metric": "gross_revenue",
             "first_period": {
-              "from": "2025-11-01",
-              "to": "2025-11-30"
+              "to": "2025-11-30",
+              "from": "2025-11-01"
             },
+            "metric": "gross_revenue",
             "second_period": {
               "from": "2026-11-01",
               "to": "2026-11-30"
@@ -27,8 +27,8 @@
         }
       ],
       "usage": {
-        "inputTokens": 2123,
-        "outputTokens": 86
+        "inputTokens": 2382,
+        "outputTokens": 187
       }
     },
     {
@@ -37,19 +37,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "A receita bruta em [[r1.second_period]] foi de [[r1.total.second]], o que representa [[r1.total.change]] em relação a [[r1.first_period]], quando totalizou [[r1.total.first]].",
-            "interpretation": "Comparação da receita bruta entre novembro de 2026 e novembro de 2025.",
-            "suggested_metrics": [
-              "net_revenue",
-              "refunds"
-            ],
-            "outcome": "answered"
+            "answer": "A receita bruta passou de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], o que representou [[r1.total.change]].",
+            "outcome": "answered",
+            "suggested_metrics": [],
+            "interpretation": "Comparação da receita bruta entre novembro de 2025 e novembro de 2026."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2352,
-        "outputTokens": 117
+        "inputTokens": 2726,
+        "outputTokens": 104
       }
     },
     {
@@ -59,18 +56,15 @@
           "name": "finish",
           "arguments": {
             "outcome": "answered",
-            "suggested_metrics": [
-              "net_revenue",
-              "refunds"
-            ],
+            "answer": "A receita bruta passou de [[r1.total.first]] em [[r1.first_period]] para [[r1.total.second]] em [[r1.second_period]], o que representou [[r1.total.change]].",
             "interpretation": "Comparação da receita bruta entre [[r1.first_period]] e [[r1.second_period]].",
-            "answer": "A receita bruta em [[r1.second_period]] foi de [[r1.total.second]], o que representa [[r1.total.change]] em relação a [[r1.first_period]], quando totalizou [[r1.total.first]]."
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2519,
-        "outputTokens": 118
+        "inputTokens": 2884,
+        "outputTokens": 105
       }
     }
   ]

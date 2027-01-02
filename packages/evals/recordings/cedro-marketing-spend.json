@@ -5,7 +5,7 @@
   "question": "Quanto gastamos com marketing em novembro de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,19 +14,20 @@
           "id": "1-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "A pergunta sobre gastos com marketing em novembro de [[dataset.range]] não pode ser respondida com as métricas financeiras da loja.",
-            "answer": "Não é possível responder a esta pergunta, pois os dados disponíveis cobrem apenas as métricas de receita bruta, reembolsos, receita líquida, taxa de aprovação e ticket médio, sem informações sobre gastos com marketing.",
             "suggested_metrics": [
               "gross_revenue",
-              "net_revenue"
+              "net_revenue",
+              "average_order_value"
             ],
-            "outcome": "declined"
+            "interpretation": "A pergunta sobre gastos com marketing não pode ser respondida, pois o sistema não possui dados de custos ou despesas.",
+            "outcome": "declined",
+            "answer": "Não é possível informar os gastos com marketing, pois a ferramenta não armazena dados de custos ou despesas, cobrindo apenas métricas relacionadas a receitas, reembolsos, ticket médio e aprovação no período de [[dataset.range]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2116,
-        "outputTokens": 245
+        "inputTokens": 2375,
+        "outputTokens": 744
       }
     }
   ]

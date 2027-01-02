@@ -8,6 +8,9 @@ import {
   type AnswerEvent,
   ComparisonRequestSchema,
   type ComparisonResult,
+  DIMENSIONS,
+  type Filters,
+  formatSegment,
   type Language,
   MetricRequestSchema,
   type MetricResult,
@@ -31,6 +34,7 @@ import {
   type References,
   resultReferences,
 } from './references.ts'
+import { checkSegments, queriedSegments } from './segments.ts'
 import { type FinishArguments, FinishSchema, parseArguments, TOOLS } from './tools.ts'
 
 /** Limits of one question. They protect the quota of the model and the database. */
@@ -86,14 +90,17 @@ export async function* answerQuestion(
     recorded_on: input.recordedOn,
   }
 
-  const references = datasetReferences(input.language)
+  const known: Known = {
+    references: datasetReferences(input.language),
+    segments: new Set(),
+    hasData: false,
+  }
   const history: HistoryItem[] = [
     { role: 'user', text: `Language of the answer: ${input.language}\n\n${input.question}` },
   ]
   const request = { system: buildPrompt(input.store), tools: TOOLS, history }
   let steps = 0
   let corrections = 0
-  let hasData = false
   // Why there is no answer, if the loop ends without one.
   let missing: 'step_limit' | 'invalid_response' = 'step_limit'
 
@@ -127,7 +134,7 @@ export async function* answerQuestion(
           reply({ error: 'Call finish alone, after reading the results.' })
           continue
         }
-        const finish = parseFinish(call, references, hasData)
+        const finish = parseFinish(call, known, input)
         if (finish.ok) {
           yield finish.event
           yield { type: 'done' }
@@ -159,10 +166,11 @@ export async function* answerQuestion(
       try {
         const result = await runStep(context, input.store, parsed.value, signal)
         yield { type: 'step_finished', step, result }
-        hasData = true
+        known.hasData = true
+        for (const key of queriedSegments(result)) known.segments.add(key)
         const added = resultReferences(step, result, input.language)
-        for (const [name, text] of added) references.set(name, text)
-        reply(describeForModel(result, added))
+        for (const [name, text] of added) known.references.set(name, text)
+        reply(describeForModel(result, added, input.language))
       } catch (error) {
         const failure = expectedFailure(error)
         if (!failure) throw error
@@ -231,11 +239,22 @@ function expectedFailure(
 export function describeForModel(
   result: MetricResult | ComparisonResult,
   added: References,
+  language: Language,
 ): object {
-  const references = Object.fromEntries(added)
+  const { group_by, filters } = result.request
+  const shared = {
+    total_covers: describeTotal(filters),
+    references: Object.fromEntries(added),
+    // Without these, the identifiers ended up in the text. Dates have their own references.
+    ...(DIMENSIONS.some((dimension) => dimension === group_by) && {
+      names: Object.fromEntries(
+        result.segments.map(({ key }) => [key, formatSegment(key, language)]),
+      ),
+    }),
+  }
   if (result.kind === 'comparison') {
     return {
-      references,
+      ...shared,
       // Already in this order for sums. For rates it means nothing, so it is not said.
       segments_order: 'Sums are ordered from the largest change to the smallest.',
       ...(!result.same_length && {
@@ -243,7 +262,28 @@ export function describeForModel(
       }),
     }
   }
-  return { references, ...extremes(result.segments) }
+  return { ...shared, ...extremes(result.segments), ...(shared.names && ranking(result.segments)) }
+}
+
+/**
+ * Says what the total is about. The first live evaluation had an answer that gave the total
+ * of the store as if it were the credit card, which nothing in the result contradicted.
+ */
+function describeTotal(filters: Filters = {}): string {
+  const values = Object.values(filters)
+  return values.length ? `only ${values.join(' and ')}` : 'the whole store, not one segment'
+}
+
+/**
+ * Puts the segments of a dimension in order, for answers that list all of them. The second live
+ * evaluation had a list "from the best" that was not in order. With a tie there is none, for the
+ * same reason as in `extremes`.
+ */
+function ranking(segments: MetricResult['segments']): { from_highest_to_lowest?: string[] } {
+  const values = segments.map(({ measure }) => measure.value)
+  if (values.includes(null) || new Set(values).size < values.length) return {}
+  const sorted = segments.toSorted((a, b) => (b.measure.value ?? 0) - (a.measure.value ?? 0))
+  return { from_highest_to_lowest: sorted.map(({ key }) => key) }
 }
 
 /**
@@ -266,22 +306,40 @@ type Finish =
   | { ok: true; event: Extract<AnswerEvent, { type: 'answer' }> }
   | { ok: false; message: string; wrongNumbers: boolean }
 
-/** Checks the final text. It is only shown if every number in it comes from a query. */
-function parseFinish(call: ToolCall, references: References, hasData: boolean): Finish {
+/** What the queries of a question returned until now, which is all that an answer can use. */
+interface Known {
+  references: References
+  segments: Set<string>
+  hasData: boolean
+}
+
+/**
+ * Checks the final text. It is only shown if every number in it comes from a query, and if the
+ * segments that it names were queried.
+ */
+function parseFinish(call: ToolCall, known: Known, { store, language }: AgentInput): Finish {
   const parsed = parseArguments(FinishSchema, call.arguments)
   if (!parsed.ok) return { ok: false, message: parsed.message, wrongNumbers: false }
 
   const { outcome, suggested_metrics } = parsed.value
   // Without data, there is nothing to support an answer, whatever the text says.
-  if (outcome !== 'declined' && !hasData) {
+  if (outcome !== 'declined' && !known.hasData) {
     return {
       ok: false,
       message: 'No query returned data. Query first, or use the outcome declined.',
       wrongNumbers: false,
     }
   }
-  const texts = splitTexts(parsed.value).map((text) => checkText(text, references))
-  const problems = texts.flatMap((text) => (text.ok ? [] : text.problems))
+  const written = splitTexts(parsed.value)
+  const texts = written.map((text) => checkText(text, known.references))
+  // The model corrects the answer and forgets the interpretation if nobody says where it is.
+  const problems = texts.flatMap((text, index) =>
+    text.ok ? [] : text.problems.map((it) => `${index ? 'answer' : 'interpretation'}: ${it}`),
+  )
+  // The other outcomes name segments to say that they were not queried.
+  if (outcome === 'answered') {
+    problems.push(...checkSegments(written.join('\n'), known.segments, store, language))
+  }
   if (problems.length) {
     return {
       ok: false,

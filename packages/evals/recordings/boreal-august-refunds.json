@@ -5,7 +5,7 @@
   "question": "O que explica o aumento dos reembolsos em agosto de 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,24 +14,24 @@
           "id": "1-1",
           "name": "compare_periods",
           "arguments": {
-            "metric": "refunds",
+            "first_period": {
+              "to": "2026-07-31",
+              "from": "2026-07-01"
+            },
             "group_by": "product_category",
             "second_period": {
               "to": "2026-08-31",
               "from": "2026-08-01"
             },
-            "first_period": {
-              "from": "2026-07-01",
-              "to": "2026-07-31"
-            }
+            "metric": "refunds"
           }
         },
         {
           "id": "1-2",
           "name": "compare_periods",
           "arguments": {
-            "group_by": "sales_channel",
             "metric": "refunds",
+            "group_by": "sales_channel",
             "second_period": {
               "to": "2026-08-31",
               "from": "2026-08-01"
@@ -53,15 +53,15 @@
             },
             "group_by": "payment_method",
             "first_period": {
-              "to": "2026-07-31",
-              "from": "2026-07-01"
+              "from": "2026-07-01",
+              "to": "2026-07-31"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2117,
-        "outputTokens": 596
+        "inputTokens": 2376,
+        "outputTokens": 538
       }
     },
     {
@@ -70,16 +70,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "A variação dos reembolsos entre [[r1.first_period]] e [[r1.second_period]] detalhada por categoria de produto, canal de vendas e forma de pagamento.",
-            "answer": "Os reembolsos registraram [[r1.total.change]], passando para [[r1.total.second]] em relação a [[r1.first_period]]. Entre as categorias de produto, a maior alta ocorreu em móveis com [[r1.furniture.change]]. No que tange aos canais de vendas, o site apresentou a maior variação ([[r2.website.change]]). Quanto às formas de pagamento, o cartão de crédito liderou o aumento com [[r3.credit_card.change]].",
-            "outcome": "answered",
-            "suggested_metrics": []
+            "answer": "Os reembolsos totalizaram [[r1.total.second]] em [[r1.second_period]], o que representou [[r1.total.change]] em relação a [[r1.first_period]]. Por categoria de produto, o maior aumento ocorreu em Móveis, com [[r1.furniture.change]]. Por canal de vendas, o destaque foi o Site, com [[r2.website.change]]. Por forma de pagamento, a maior alta foi em Cartão de crédito, com [[r3.credit_card.change]].\n\nVale notar que os dados mostram a variação dos reembolsos entre os períodos, mas não as causas específicas para esses comportamentos.",
+            "interpretation": "Comparação dos reembolsos entre [[r1.first_period]] e [[r1.second_period]], agrupados por categoria de produto, canal de vendas e forma de pagamento.",
+            "suggested_metrics": [],
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 3908,
-        "outputTokens": 1016
+        "inputTokens": 4235,
+        "outputTokens": 210
       }
     }
   ]

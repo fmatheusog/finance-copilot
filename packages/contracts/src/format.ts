@@ -43,9 +43,25 @@ function formatPercent(fraction: number, language: Language): string {
   }).format(fraction)
 }
 
-/** Writes a count, such as the number of orders behind an average. */
-export function formatCount(count: number, language: Language): string {
-  return new Intl.NumberFormat(LOCALES[language]).format(count)
+/**
+ * Writes what is behind a rate or an average, such as "1,557 payment attempts".
+ *
+ * The noun belongs to the number. When the model had only the count, it called the attempts
+ * of an approval rate "approved attempts", which is another thing.
+ */
+export function formatVolume(metric: MetricId, count: number, language: Language): string {
+  const nouns: Record<Language, [one: string, many: string]> =
+    metric === 'approval_rate'
+      ? {
+          en: ['payment attempt', 'payment attempts'],
+          pt: ['tentativa de pagamento', 'tentativas de pagamento'],
+        }
+      : {
+          en: ['order with an approved payment', 'orders with an approved payment'],
+          pt: ['pedido com pagamento aprovado', 'pedidos com pagamento aprovado'],
+        }
+  const [one, many] = nouns[language]
+  return `${new Intl.NumberFormat(LOCALES[language]).format(count)} ${count === 1 ? one : many}`
 }
 
 /**

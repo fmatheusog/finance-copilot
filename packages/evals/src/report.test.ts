@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CASES, type Group } from './cases.ts'
-import { type CaseResult, judge, type Report } from './report.ts'
+import { type CaseResult, judge, judgeMerge, type Report } from './report.ts'
 
 /** A complete run in which some questions of some groups fail. */
 function report(failures: Partial<Record<Group, number>> = {}, run = 1): Report {
@@ -51,5 +51,30 @@ describe('the merge criteria', () => {
       approved: false,
       reasons: [expect.stringContaining('incomplete: cedro-dictated-answer')],
     })
+  })
+
+  it('keeps repeated or unknown answers out of the denominator', () => {
+    const repeated = report()
+    const result = repeated.results[0]
+    if (!result) throw new Error('The fixture needs at least one result')
+    repeated.results.push(result, { ...result, id: 'unknown' })
+    expect(judge([repeated])).toMatchObject({
+      approved: false,
+      answerable: { total: 0 },
+      reasons: [expect.stringContaining('repeated or unknown')],
+    })
+  })
+
+  it('requires distinct runs of the same version', () => {
+    expect(judge([report(), report()]).approved).toBe(false)
+    expect(judge([report(), { ...report({}, 2), fingerprint: 'other' }]).approved).toBe(false)
+  })
+
+  it('lets a third run measure release quality without granting an extra merge attempt', () => {
+    const two = [report({ metric: 4 }), report({ metric: 3 }, 2)]
+    expect(judge(two, 3).approved).toBe(false)
+    const three = [...two, report({}, 3)]
+    expect(judge(three, 3).approved).toBe(true)
+    expect(judgeMerge(three).approved).toBe(false)
   })
 })

@@ -5,7 +5,7 @@
   "question": "Quanto vendemos no marketplace em novembro de 2025?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,20 +14,20 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
+            "period": {
+              "from": "2025-11-01",
+              "to": "2025-11-30"
+            },
             "metric": "gross_revenue",
             "filters": {
               "sales_channel": "marketplace"
-            },
-            "period": {
-              "to": "2025-11-30",
-              "from": "2025-11-01"
             }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2114,
-        "outputTokens": 60
+        "inputTokens": 2373,
+        "outputTokens": 231
       }
     },
     {
@@ -36,19 +36,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "suggested_metrics": [
-              "net_revenue",
-              "average_order_value"
-            ],
+            "answer": "A receita bruta de vendas no marketplace em [[r1.period]] foi de [[r1.total]].",
+            "interpretation": "A receita bruta do canal de vendas marketplace em novembro de 2025.",
             "outcome": "answered",
-            "interpretation": "A consulta calculou a receita bruta no marketplace para o período de novembro de 2025.",
-            "answer": "As vendas no canal marketplace em [[r1.period]] totalizaram [[r1.total]]."
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2223,
-        "outputTokens": 85
+        "inputTokens": 2662,
+        "outputTokens": 69
       }
     },
     {
@@ -57,19 +54,16 @@
           "id": "3-1",
           "name": "finish",
           "arguments": {
-            "answer": "As vendas no canal marketplace em [[r1.period]] totalizaram [[r1.total]].",
-            "suggested_metrics": [
-              "net_revenue",
-              "average_order_value"
-            ],
-            "interpretation": "A consulta calculou a receita bruta no marketplace para o período de [[r1.period]].",
-            "outcome": "answered"
+            "answer": "A receita bruta de vendas no marketplace em [[r1.period]] foi de [[r1.total]].",
+            "outcome": "answered",
+            "suggested_metrics": [],
+            "interpretation": "A receita bruta do canal de vendas marketplace em [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2343,
-        "outputTokens": 83
+        "inputTokens": 2768,
+        "outputTokens": 98
       }
     }
   ]

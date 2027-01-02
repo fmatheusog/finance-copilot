@@ -5,7 +5,7 @@
   "question": "How much net revenue did we make in 2025?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -23,8 +23,8 @@
         }
       ],
       "usage": {
-        "inputTokens": 2114,
-        "outputTokens": 50
+        "inputTokens": 2373,
+        "outputTokens": 120
       }
     },
     {
@@ -33,16 +33,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "outcome": "answered",
-            "interpretation": "Net revenue for the year [[r1.period]].",
+            "answer": "Net revenue was [[r1.total]] in [[r1.period]].",
             "suggested_metrics": [],
-            "answer": "Net revenue in [[r1.period]] was [[r1.total]]."
+            "outcome": "answered",
+            "interpretation": "Net revenue for the whole store in [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2208,
-        "outputTokens": 57
+        "inputTokens": 2551,
+        "outputTokens": 59
       }
     }
   ]

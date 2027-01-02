@@ -5,7 +5,7 @@
   "question": "Qual forma de pagamento teve a menor taxa de aprovação em 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,18 +14,18 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
-            "group_by": "payment_method",
-            "metric": "approval_rate",
             "period": {
               "from": "2026-01-01",
               "to": "2026-12-31"
-            }
+            },
+            "metric": "approval_rate",
+            "group_by": "payment_method"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2120,
-        "outputTokens": 166
+        "inputTokens": 2379,
+        "outputTokens": 161
       }
     },
     {
@@ -34,16 +34,34 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "interpretation": "A consulta buscou a taxa de aprovação agrupada por forma de pagamento para o ano de [[r1.period]].",
-            "answer": "A forma de pagamento que apresentou a menor taxa de aprovação no período de [[r1.period]] foi o boleto, registrando [[r1.boleto]]. Em seguida, destacaram-se o cartão de crédito com [[r1.credit_card]] e o pix com [[r1.pix]].",
+            "interpretation": "Taxa de aprovação por forma de pagamento em [[r1.period]].",
             "outcome": "answered",
+            "answer": "Em [[r1.period]], [[r1.names.boleto]] teve a menor taxa de aprovação, registrando [[r1.boleto]] em [[r1.boleto.volume]].",
             "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2442,
-        "outputTokens": 120
+        "inputTokens": 2773,
+        "outputTokens": 89
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [],
+            "outcome": "answered",
+            "answer": "Em [[r1.period]], Boleto teve a menor taxa de aprovação, registrando [[r1.boleto]] em [[r1.boleto.volume]].",
+            "interpretation": "Taxa de aprovação por forma de pagamento em [[r1.period]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2899,
+        "outputTokens": 433
       }
     }
   ]

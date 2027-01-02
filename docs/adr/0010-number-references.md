@@ -24,4 +24,5 @@ Every number in an answer must come from a query. The first idea was to find the
 - The link between a number and its query exists by construction.
 - Formatting for each language is done by the application, not by the model.
 - The check has limits: the model can refer to the wrong cell, write a number in words or say "rose" for a fall. The evaluation compares the references used with the expected ones, and the interface says "numbers checked", not "answer verified".
+- A correct number can still be in a sentence about something else. Two cases found in live runs are refused like an invented number: naming a segment that no query was about, and writing a value in the place of a name.
 - The model may have trouble with the syntax. The evaluation reports how often the correction was needed.

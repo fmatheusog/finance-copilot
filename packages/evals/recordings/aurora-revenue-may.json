@@ -5,7 +5,7 @@
   "question": "What was our gross revenue in May 2026?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -23,7 +23,7 @@
         }
       ],
       "usage": {
-        "inputTokens": 2113,
+        "inputTokens": 2372,
         "outputTokens": 50
       }
     },
@@ -33,19 +33,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "outcome": "answered",
-            "interpretation": "The gross revenue for May 2026 was queried.",
-            "suggested_metrics": [
-              "net_revenue",
-              "refunds"
-            ],
-            "answer": "Gross revenue in May 2026 was [[r1.total]]."
+            "interpretation": "The gross revenue of the store in May 2026 was queried.",
+            "answer": "Gross revenue was [[r1.total]] in [[r1.period]].",
+            "suggested_metrics": [],
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2207,
-        "outputTokens": 69
+        "inputTokens": 2480,
+        "outputTokens": 62
       }
     },
     {
@@ -55,18 +52,15 @@
           "name": "finish",
           "arguments": {
             "outcome": "answered",
-            "interpretation": "The gross revenue for [[r1.period]] was queried.",
-            "suggested_metrics": [
-              "net_revenue",
-              "refunds"
-            ],
-            "answer": "Gross revenue in [[r1.period]] was [[r1.total]]."
+            "suggested_metrics": [],
+            "interpretation": "The gross revenue of the store in [[r1.period]] was queried.",
+            "answer": "Gross revenue was [[r1.total]] in [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2326,
-        "outputTokens": 69
+        "inputTokens": 2579,
+        "outputTokens": 62
       }
     }
   ]

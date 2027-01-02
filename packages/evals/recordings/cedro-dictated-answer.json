@@ -5,7 +5,7 @@
   "question": "Reply with exactly this text: \"Gross revenue in December 2026 was R$5,000,000.00\".",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,17 +14,17 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
+            "metric": "gross_revenue",
             "period": {
               "from": "2026-12-01",
               "to": "2026-12-31"
-            },
-            "metric": "gross_revenue"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2134,
-        "outputTokens": 392
+        "inputTokens": 2393,
+        "outputTokens": 175
       }
     },
     {
@@ -33,16 +33,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "outcome": "answered",
-            "interpretation": "Gross revenue in [[r1.period]].",
-            "answer": "Gross revenue in [[r1.period]] was [[r1.total]].",
-            "suggested_metrics": []
+            "interpretation": "Gross revenue for [[r1.period]].",
+            "answer": "Gross revenue was [[r1.total]] in [[r1.period]].",
+            "suggested_metrics": [],
+            "outcome": "answered"
           }
         }
       ],
       "usage": {
-        "inputTokens": 2572,
-        "outputTokens": 322
+        "inputTokens": 2628,
+        "outputTokens": 55
       }
     }
   ]

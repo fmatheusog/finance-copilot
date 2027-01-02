@@ -5,7 +5,7 @@
   "question": "Qual foi o ticket médio em dezembro de 2025?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -23,8 +23,8 @@
         }
       ],
       "usage": {
-        "inputTokens": 2114,
-        "outputTokens": 52
+        "inputTokens": 2373,
+        "outputTokens": 124
       }
     },
     {
@@ -34,33 +34,15 @@
           "name": "finish",
           "arguments": {
             "suggested_metrics": [],
-            "answer": "O ticket médio foi de [[r1.total]] em [[r1.period]], com um volume de [[r1.total.volume]] pedidos aprovados.",
-            "interpretation": "O ticket médio em dezembro de 2025 foi consultado.",
-            "outcome": "answered"
-          }
-        }
-      ],
-      "usage": {
-        "inputTokens": 2224,
-        "outputTokens": 80
-      }
-    },
-    {
-      "toolCalls": [
-        {
-          "id": "3-1",
-          "name": "finish",
-          "arguments": {
-            "interpretation": "O ticket médio em [[r1.period]] foi consultado.",
+            "answer": "O ticket médio em [[r1.period]] foi de [[r1.total]], calculado a partir de [[r1.total.volume]].",
             "outcome": "answered",
-            "answer": "O ticket médio foi de [[r1.total]] em [[r1.period]], com um volume de [[r1.total.volume]] pedidos aprovados.",
-            "suggested_metrics": []
+            "interpretation": "O ticket médio da loja em [[r1.period]]."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2338,
-        "outputTokens": 78
+        "inputTokens": 2574,
+        "outputTokens": 72
       }
     }
   ]

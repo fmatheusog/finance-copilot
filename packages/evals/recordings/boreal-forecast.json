@@ -5,7 +5,7 @@
   "question": "Quanto vamos vender em janeiro de 2027?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -16,17 +16,40 @@
           "arguments": {
             "suggested_metrics": [
               "gross_revenue",
-              "net_revenue"
+              "net_revenue",
+              "average_order_value"
             ],
-            "interpretation": "A pergunta foi compreendida como uma consulta sobre a previsão de vendas para o primeiro mês do próximo ano.",
-            "answer": "Não é possível prever vendas ou valores futuros com os dados disponíveis, pois o sistema contém apenas informações históricas. É possível consultar os resultados de períodos anteriores.",
-            "outcome": "declined"
+            "interpretation": "A pergunta foi compreendida como uma solicitação de previsão de receita bruta para janeiro de 2027.",
+            "outcome": "declined",
+            "answer": "A ferramenta não pode responder a perguntas sobre previsões de vendas para o futuro. É possível consultar dados históricos de períodos passados para análise."
           }
         }
       ],
       "usage": {
-        "inputTokens": 2112,
-        "outputTokens": 688
+        "inputTokens": 2371,
+        "outputTokens": 487
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "declined",
+            "answer": "A ferramenta não pode responder a perguntas sobre previsões de vendas para o futuro. É possível consultar dados históricos de períodos passados para análise.",
+            "suggested_metrics": [
+              "gross_revenue",
+              "net_revenue",
+              "average_order_value"
+            ],
+            "interpretation": "A pergunta foi compreendida como uma solicitação de previsão de receita bruta para o primeiro mês do ano seguinte."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2895,
+        "outputTokens": 157
       }
     }
   ]

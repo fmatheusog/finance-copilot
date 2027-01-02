@@ -5,7 +5,7 @@
   "question": "Quanto faturamos ontem?",
   "model": "gemini-3.5-flash-lite",
   "recorded_on": "2027-01-02",
-  "report": "ecd8f4d2e172/run-1",
+  "report": "cdc2020c0b6d/run-1",
   "passed": true,
   "turns": [
     {
@@ -14,17 +14,17 @@
           "id": "1-1",
           "name": "query_metric",
           "arguments": {
+            "metric": "gross_revenue",
             "period": {
               "to": "2026-12-30",
               "from": "2026-12-30"
-            },
-            "metric": "gross_revenue"
+            }
           }
         }
       ],
       "usage": {
-        "inputTokens": 2108,
-        "outputTokens": 140
+        "inputTokens": 2367,
+        "outputTokens": 138
       }
     },
     {
@@ -33,16 +33,16 @@
           "id": "2-1",
           "name": "finish",
           "arguments": {
-            "answer": "A receita bruta de ontem foi de [[r1.total]].",
-            "suggested_metrics": [],
             "outcome": "answered",
-            "interpretation": "Consulta da receita bruta para o dia [[r1.period]]."
+            "interpretation": "Consulta do faturamento bruto para o dia de ontem, [[r1.period]].",
+            "answer": "O faturamento bruto de ontem foi [[r1.total]], em [[r1.period]].",
+            "suggested_metrics": []
           }
         }
       ],
       "usage": {
-        "inputTokens": 2297,
-        "outputTokens": 56
+        "inputTokens": 2568,
+        "outputTokens": 67
       }
     }
   ]
