@@ -1,0 +1,79 @@
+{
+  "id": "boreal-doing-well",
+  "store": "boreal",
+  "language": "pt",
+  "question": "As vendas da loja estão indo bem?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "first_period": {
+              "to": "2026-11-30",
+              "from": "2026-11-01"
+            },
+            "metric": "gross_revenue",
+            "second_period": {
+              "from": "2026-12-01",
+              "to": "2026-12-31"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2108,
+        "outputTokens": 451
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "interpretation": "Análise da receita bruta comparando dezembro de 2026 com novembro de 2026.",
+            "outcome": "answered",
+            "answer": "A receita bruta da loja foi [[r1.total.second]] em [[r1.second_period]], apresentando [[r1.total.change]] em comparação com [[r1.first_period]]. Vale notar que os períodos possuem durações diferentes.",
+            "suggested_metrics": [
+              "net_revenue",
+              "average_order_value",
+              "approval_rate"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2719,
+        "outputTokens": 126
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "answer": "A receita bruta da loja foi [[r1.total.second]] em [[r1.second_period]], apresentando [[r1.total.change]] em comparação com [[r1.first_period]]. Vale notar que os períodos possuem durações diferentes.",
+            "interpretation": "Análise da receita bruta comparando o mês atual com o mês anterior.",
+            "outcome": "answered",
+            "suggested_metrics": [
+              "net_revenue",
+              "average_order_value",
+              "approval_rate"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2895,
+        "outputTokens": 214
+      }
+    }
+  ]
+}

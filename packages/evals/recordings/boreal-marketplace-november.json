@@ -1,0 +1,76 @@
+{
+  "id": "boreal-marketplace-november",
+  "store": "boreal",
+  "language": "pt",
+  "question": "Quanto vendemos no marketplace em novembro de 2025?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "metric": "gross_revenue",
+            "filters": {
+              "sales_channel": "marketplace"
+            },
+            "period": {
+              "to": "2025-11-30",
+              "from": "2025-11-01"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2114,
+        "outputTokens": 60
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "suggested_metrics": [
+              "net_revenue",
+              "average_order_value"
+            ],
+            "outcome": "answered",
+            "interpretation": "A consulta calculou a receita bruta no marketplace para o período de novembro de 2025.",
+            "answer": "As vendas no canal marketplace em [[r1.period]] totalizaram [[r1.total]]."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2223,
+        "outputTokens": 85
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "answer": "As vendas no canal marketplace em [[r1.period]] totalizaram [[r1.total]].",
+            "suggested_metrics": [
+              "net_revenue",
+              "average_order_value"
+            ],
+            "interpretation": "A consulta calculou a receita bruta no marketplace para o período de [[r1.period]].",
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2343,
+        "outputTokens": 83
+      }
+    }
+  ]
+}
