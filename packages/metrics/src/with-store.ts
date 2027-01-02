@@ -1,5 +1,6 @@
 import type { StoreId } from '@finance-copilot/contracts'
-import { type Database, selectStore } from '@finance-copilot/db'
+import type { Database } from '@finance-copilot/db'
+import { selectStore } from '@finance-copilot/db/select-store'
 import type { Kysely, Transaction } from 'kysely'
 
 /**

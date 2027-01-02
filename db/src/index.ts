@@ -7,4 +7,3 @@
 export { connect, type DatabaseRole, databaseUrl } from './connection.ts'
 export { migrateToLatest } from './migrate.ts'
 export type { AuditTable, Database } from './schema.ts'
-export { selectStore } from './select-store.ts'

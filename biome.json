@@ -1,14 +1,26 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!**/*.md"] },
-  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["**", "!**/*.md"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
   "javascript": {
-    "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" }
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
   },
   "overrides": [
     {
-      "includes": ["packages/**"],
+      "includes": ["packages/**", "!packages/metrics/**"],
       "linter": {
         "rules": {
           "style": {
@@ -25,6 +37,56 @@
                       "**/apps/**"
                     ],
                     "message": "Packages do not depend on apps. See the boundaries in AGENTS.md."
+                  },
+                  {
+                    "group": ["@finance-copilot/db/select-store"],
+                    "message": "Only packages/metrics selects a store. Ask it for a metric instead."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/metrics/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@finance-copilot/api",
+                      "@finance-copilot/api/**",
+                      "@finance-copilot/web",
+                      "@finance-copilot/web/**",
+                      "**/apps/**"
+                    ],
+                    "message": "Packages do not depend on apps. See the boundaries in AGENTS.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@finance-copilot/db/select-store"],
+                    "message": "Only packages/metrics selects a store. Ask it for a metric instead."
                   }
                 ]
               }

@@ -5,7 +5,8 @@
  * without proving anything, because PostgreSQL does not apply policies to superusers.
  */
 import type { StoreId } from '@finance-copilot/contracts'
-import { connect, selectStore } from '@finance-copilot/db'
+import { connect } from '@finance-copilot/db'
+import { selectStore } from '@finance-copilot/db/select-store'
 import { testDatabaseUrl } from '@finance-copilot/db/testing'
 import { sql } from 'kysely'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -63,8 +64,18 @@ describe('selected store', () => {
 })
 
 describe('without a selected store', () => {
-  it.each(STORE_TABLES)('shows nothing in %s on a new connection', async (table) => {
-    expect(await query.selectFrom(table).selectAll().execute()).toEqual([])
+  it('shows nothing on a new connection', async () => {
+    const fresh = connect(testDatabaseUrl('query'), { maxConnections: 1 })
+    try {
+      const setting = await sql<{ value: string | null }>`
+        SELECT current_setting('app.store_id', true) AS value`.execute(fresh)
+      expect(setting.rows).toEqual([{ value: null }])
+      for (const table of STORE_TABLES) {
+        expect(await fresh.selectFrom(table).selectAll().execute()).toEqual([])
+      }
+    } finally {
+      await fresh.destroy()
+    }
   })
 
   it('shows nothing when the store is empty', async () => {
@@ -115,6 +126,14 @@ describe('roles', () => {
     await expect(write).rejects.toThrow('permission denied')
   })
 
+  // The role already cannot write. This covers the other barrier, by using a role that can.
+  it('runs in a read-only transaction whatever the role is', async () => {
+    const write = withStore(owner, 'aurora', (transaction) =>
+      transaction.deleteFrom('shop.refunds').where('id', '=', -1).execute(),
+    )
+    await expect(write).rejects.toThrow('read-only transaction')
+  })
+
   it('applies the policy to the owner of the tables', async () => {
     expect(await owner.selectFrom('shop.orders').selectAll().execute()).toEqual([])
   })
@@ -130,18 +149,23 @@ describe('roles', () => {
     await expect(write).rejects.toThrow('row-level security')
   })
 
-  it('keeps the audit log out of reach of the query role', async () => {
-    await expect(query.selectFrom('audit.questions').selectAll().execute()).rejects.toThrow(
+  it('lets the audit role add an entry, but not read it', async () => {
+    const entry = {
+      id: crypto.randomUUID(),
+      store_id: 'aurora',
+      language: 'en',
+      question: 'test',
+      outcome: 'answered',
+      tool_calls: '[]',
+      model: 'test',
+      duration_ms: 1,
+      input_tokens: 1,
+      output_tokens: 1,
+    }
+    await audit.insertInto('audit.questions').values(entry).execute()
+    await expect(audit.selectFrom('audit.questions').selectAll().execute()).rejects.toThrow(
       'permission denied',
     )
-  })
-
-  it('keeps store data and old audit entries out of reach of the audit role', async () => {
-    for (const table of ['shop.orders', 'audit.questions'] as const) {
-      await expect(audit.selectFrom(table).selectAll().execute()).rejects.toThrow(
-        'permission denied',
-      )
-    }
   })
 })
 
@@ -166,6 +190,47 @@ describe('PostgreSQL catalog', () => {
     ])
   })
 
+  // A policy can exist and still protect nothing, such as `USING (true)`. A second policy is
+  // also dangerous, because PostgreSQL shows the rows accepted by any of them.
+  it('has exactly one policy per store table, with the expected rule', async () => {
+    const rule = "(store_id = NULLIF(current_setting('app.store_id'::text, true), ''::text))"
+    const { rows } = await sql`
+      SELECT schemaname || '.' || tablename AS table, cmd, roles::text, qual, with_check
+      FROM pg_policies ORDER BY 1`.execute(owner)
+    expect(rows).toEqual(
+      STORE_TABLES.map((table) => ({
+        table,
+        cmd: 'ALL',
+        roles: '{public}',
+        qual: rule,
+        with_check: rule,
+      })),
+    )
+  })
+
+  // Lists everything the two roles of the API can do. A wrong grant in a future migration
+  // changes this list, even if no other test uses the new permission.
+  it('gives each role of the API only the documented permissions', async () => {
+    const { rows } = await sql<{ permission: string }>`
+      SELECT r.rolname || ' ' || p.name || ' ' || n.nspname || '.' || c.relname AS permission
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN pg_roles r
+      CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) AS p(name)
+      WHERE c.relkind IN ('r', 'p', 'v', 'm')
+        AND n.nspname IN ('shop', 'audit', 'migrations', 'public')
+        AND r.rolname IN ('copilot_query', 'copilot_audit')
+        AND has_table_privilege(r.oid, c.oid, p.name)
+      ORDER BY permission`.execute(owner)
+    expect(rows.map((row) => row.permission)).toEqual([
+      'copilot_audit INSERT audit.questions',
+      'copilot_query SELECT shop.orders',
+      'copilot_query SELECT shop.payments',
+      'copilot_query SELECT shop.refunds',
+      'copilot_query SELECT shop.stores',
+    ])
+  })
+
   it('has no view or function that could read with the rights of its owner', async () => {
     const { rows } = await sql`
       SELECT c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -180,7 +245,10 @@ describe('PostgreSQL catalog', () => {
     const { rows } = await sql`
       SELECT rolname FROM pg_roles
       WHERE rolname LIKE 'copilot\\_%'
-        AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`.execute(owner)
+        AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb
+             OR EXISTS (SELECT FROM pg_auth_members m WHERE m.member = pg_roles.oid))`.execute(
+      owner,
+    )
     expect(rows).toEqual([])
   })
 })
