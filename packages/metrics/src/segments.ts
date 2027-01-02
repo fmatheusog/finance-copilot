@@ -39,7 +39,8 @@ export function expectedSegments(
 /**
  * Lists the days, weeks or months of a period, each named by its first day.
  *
- * The first week or month can start before the period, and then has only part of its data.
+ * The first and the last ones can extend beyond the period, and then have only part of
+ * their data.
  */
 function timeSegments(group: TimeGroup, { from, to }: Period): string[] {
   const segments: string[] = []
