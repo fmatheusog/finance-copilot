@@ -47,6 +47,14 @@ it('says who made the project and where its code is', () => {
   )
 })
 
+it('shows a real number with a part of its query', () => {
+  render(<App />)
+  const [example] = screen.getAllByRole('figure')
+  expect(example).toHaveTextContent('Gross revenue was R$168,486.58 r1 in May 2026.')
+  expect(example).toHaveTextContent('WHERE p.paid_on BETWEEN $1 AND $2')
+  expect(example).toHaveTextContent('$1 = 2026-05-01')
+})
+
 it('shows the fixed date that the data treats as today', () => {
   render(<App />)
   expect(screen.getByText('Dec 31, 2026')).toBeVisible()

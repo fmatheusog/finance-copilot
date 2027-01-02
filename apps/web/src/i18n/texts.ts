@@ -21,6 +21,11 @@ const en = {
     today: 'Today in this data',
     todayNote: '“Last month” counts from this date, not from your calendar.',
   },
+  example: {
+    before: 'Gross revenue was',
+    after: (period: string) => `in ${period}.`,
+    caption: 'An answer about the store Aurora Livros, and part of its query.',
+  },
   footer: {
     author: 'Portfolio project by Felipe Mori.',
     stack: 'Built with TypeScript, React, Fastify, PostgreSQL and Google Gemini.',
@@ -60,6 +65,11 @@ const pt: Texts = {
     lead: 'Um modelo de IA responde a perguntas sobre três lojas online fictícias. Cada número da resposta leva à consulta no banco de dados que o gerou.',
     today: 'Hoje, nestes dados',
     todayNote: '“Mês passado” conta a partir desta data, e não do seu calendário.',
+  },
+  example: {
+    before: 'A receita bruta foi de',
+    after: (period) => `em ${period}.`,
+    caption: 'Uma resposta sobre a loja Aurora Livros, e parte da consulta dela.',
   },
   footer: {
     author: 'Projeto de portfólio de Felipe Mori.',
