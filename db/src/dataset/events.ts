@@ -17,7 +17,7 @@ import type {
 export type Effect =
   | { kind: 'approval_rate'; method: PaymentMethod; rate: number }
   | { kind: 'refund_rate'; category: ProductCategory; rate: number }
-  | { kind: 'channel_weight'; channel: SalesChannel; factor: number }
+  | { kind: 'channel_orders'; channel: SalesChannel; factor: number }
   | { kind: 'price'; category: ProductCategory; factor: number }
 
 export interface PlantedEvent {
@@ -37,7 +37,7 @@ export const EVENTS = [
     description: 'Credit card approvals fall in March 2026, and revenue falls with them',
     from: '2026-03-01',
     to: '2026-03-31',
-    effect: { kind: 'approval_rate', method: 'credit_card', rate: 0.45 },
+    effect: { kind: 'approval_rate', method: 'credit_card', rate: 0.3 },
   },
   {
     id: 'furniture-refunds',
@@ -50,17 +50,17 @@ export const EVENTS = [
   {
     id: 'app-growth',
     store: 'cedro',
-    description: 'The mobile app sells much more from June 2026 until the end',
+    description: 'The mobile app brings many more orders from June 2026 until the end',
     from: '2026-06-01',
     to: '2026-12-31',
-    effect: { kind: 'channel_weight', channel: 'mobile_app', factor: 3.5 },
+    effect: { kind: 'channel_orders', channel: 'mobile_app', factor: 3.5 },
   },
   {
     id: 'cycling-prices',
     store: 'cedro',
-    description: 'Cycling orders become more expensive in October 2026, with a new product line',
+    description: 'Cycling orders become more expensive from October 2026, with a new product line',
     from: '2026-10-01',
-    to: '2026-10-31',
+    to: '2026-12-31',
     effect: { kind: 'price', category: 'cycling', factor: 1.9 },
   },
 ] as const satisfies readonly PlantedEvent[]

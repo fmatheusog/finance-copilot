@@ -92,21 +92,38 @@ function generateStore(storeId: StoreId): StoreRows {
     const effects = events
       .filter((event) => event.from <= day && day <= event.to)
       .map((event) => event.effect)
-    for (let count = ordersOfDay(day, profile, random); count > 0; count--) {
+    const orders = ordersOfDay(day, profile, random) * channelGrowth(profile, effects)
+    for (let count = Math.round(orders); count > 0; count--) {
       addOrder(rows, profile, day, effects, random)
     }
   }
   return rows
 }
 
-/** Number of orders of a day: the average, adjusted by season, weekday, growth and chance. */
+/** Orders expected in a day: the average, adjusted by season, weekday, growth and chance. */
 function ordersOfDay(day: string, profile: StoreProfile, random: Random): number {
   const date = new Date(`${day}T00:00:00Z`)
   const month = MONTH_FACTOR[date.getUTCMonth()] ?? 1
   const weekday = WEEKDAY_FACTOR[date.getUTCDay()] ?? 1
   const growth = date.getUTCFullYear() > 2025 ? YEARLY_GROWTH : 1
   const noise = 0.85 + random.next() * 0.3
-  return Math.round(profile.dailyOrders * month * weekday * growth * noise)
+  return profile.dailyOrders * month * weekday * growth * noise
+}
+
+/**
+ * How much the total grows when an event makes one channel sell more.
+ *
+ * Without it, the other channels would sell less to make room, and the growth of one
+ * channel would look like customers moving between them.
+ */
+function channelGrowth(profile: StoreProfile, effects: readonly Effect[]): number {
+  let normal = 0
+  let changed = 0
+  for (const [name, weight] of profile.channels) {
+    normal += weight
+    changed += weight * channelFactor(effects, name)
+  }
+  return changed / normal
 }
 
 /** Adds one order with its payment attempts and, sometimes, a refund. */
@@ -177,8 +194,8 @@ function refundRate(effects: readonly Effect[], category: string): number {
 }
 
 function channelFactor(effects: readonly Effect[], channel: string): number {
-  const effect = effects.find((e) => e.kind === 'channel_weight' && e.channel === channel)
-  return effect?.kind === 'channel_weight' ? effect.factor : 1
+  const effect = effects.find((e) => e.kind === 'channel_orders' && e.channel === channel)
+  return effect?.kind === 'channel_orders' ? effect.factor : 1
 }
 
 function priceFactor(effects: readonly Effect[], category: string): number {

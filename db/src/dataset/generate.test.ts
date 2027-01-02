@@ -18,7 +18,7 @@ describe('generateDataset', () => {
   // fails, the change affects all of them: update the value only when that is the intention.
   it('always gives the same rows', () => {
     expect(generateDataset().version).toBe(dataset.version)
-    expect(dataset.version).toMatchInlineSnapshot(`"2e3fe17dc334"`)
+    expect(dataset.version).toMatchInlineSnapshot(`"c9372fb69afa"`)
   })
 
   it('has at least 100,000 orders, the size used to measure latency', () => {
@@ -56,8 +56,9 @@ describe('planted events', () => {
       return revenue(rows.filter(inMonth('2026-03'))) - revenue(rows.filter(inMonth('2026-02')))
     }
     const total = change('credit_card') + change('pix') + change('boleto')
-    expect(total).toBeLessThan(0)
-    expect(change('credit_card')).toBeLessThan(total)
+    expect(total).toBeLessThan(-0.1 * revenue(payments.filter(inMonth('2026-02'))))
+    expect(-change('credit_card')).toBeGreaterThan(2 * Math.abs(change('pix')))
+    expect(-change('credit_card')).toBeGreaterThan(2 * Math.abs(change('boleto')))
   })
 
   it('furniture-refunds: furniture has most of the refunds after August', () => {
@@ -74,22 +75,17 @@ describe('planted events', () => {
     expect(furniture).toBeGreaterThan(others * 3)
   })
 
-  it('app-growth: the app becomes the largest channel of the second half of 2026', () => {
+  it('app-growth: the app explains the higher revenue of June', () => {
     const { orders, payments } = store('cedro')
-    const byChannel = (from: string, to: string, channel: string) =>
-      revenue(
-        payments.filter(
-          (row) =>
-            row.paidOn >= from && row.paidOn <= to && orders[row.orderId - 1]?.channel === channel,
-        ),
-      )
-    const before = byChannel('2026-01-01', '2026-05-31', 'mobile_app')
-    const after = byChannel('2026-06-01', '2026-10-31', 'mobile_app')
-    expect(after).toBeGreaterThan(before * 2)
-    expect(after).toBeGreaterThan(byChannel('2026-06-01', '2026-10-31', 'website'))
+    const change = (channel: string) => {
+      const rows = payments.filter((row) => orders[row.orderId - 1]?.channel === channel)
+      return revenue(rows.filter(inMonth('2026-06'))) - revenue(rows.filter(inMonth('2026-05')))
+    }
+    expect(change('mobile_app')).toBeGreaterThan(2 * Math.abs(change('website')))
+    expect(change('mobile_app')).toBeGreaterThan(2 * Math.abs(change('marketplace')))
   })
 
-  it('cycling-prices: cycling orders cost much more in October', () => {
+  it('cycling-prices: cycling orders cost much more from October', () => {
     const { orders, payments } = store('cedro')
     const averageOf = (month: string) => {
       const rows = payments.filter(
@@ -100,6 +96,8 @@ describe('planted events', () => {
       )
       return revenue(rows) / rows.length
     }
-    expect(averageOf('2026-10')).toBeGreaterThan(averageOf('2026-09') * 1.5)
+    for (const month of ['2026-10', '2026-11', '2026-12']) {
+      expect(averageOf(month)).toBeGreaterThan(averageOf('2026-09') * 1.5)
+    }
   })
 })
