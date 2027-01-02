@@ -21,13 +21,13 @@ export function AnswerText({ text, onOpen }: AnswerTextProps) {
   const hasNumbers = [interpretation, ...paragraphs].flat().some(isLinked)
   const write = (parts: Inline[]) => inOrder(parts.map((part) => toNode(part, onOpen)))
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {outcome === 'declined' ? (
         <h3 className="text-lead font-bold">{texts.answer.declined}</h3>
       ) : null}
       {inOrder(paragraphs.map((parts) => toParagraph(write(parts))))}
       {interpretation.length > 0 ? (
-        <p className="max-w-[65ch] text-ink-soft text-pretty">
+        <p className="max-w-[65ch] text-ink-soft text-pretty wrap-anywhere">
           {texts.answer.understoodAs} {write(interpretation)}
         </p>
       ) : null}
@@ -46,7 +46,7 @@ function inOrder(pieces: ReactNode[]): ReactNode {
 }
 
 function toParagraph(content: ReactNode): ReactNode {
-  return <p className="max-w-[60ch] text-body text-pretty wrap-break-word">{content}</p>
+  return <p className="max-w-[60ch] text-body text-pretty wrap-anywhere">{content}</p>
 }
 
 /**

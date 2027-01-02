@@ -36,7 +36,7 @@ export function AnswerSheet({ answer, store, onStop, onRepeat, onAskAnother }: A
       <article
         lang={answer.language}
         aria-labelledby="answer-title"
-        className={`relative grid content-start gap-6 px-5 py-8 md:px-8 md:py-10 ${answer.phase === 'running' ? 'min-h-svh' : ''}`}
+        className={`relative grid grid-cols-1 content-start gap-6 px-5 py-8 md:px-8 md:py-10 ${answer.phase === 'running' ? 'min-h-svh' : ''}`}
       >
         {/* It takes no space, and only makes the page long enough to keep the title at the top
             of the window. Without it, a short answer would move down when the sheet shrinks. */}
@@ -78,7 +78,7 @@ function AnswerBody({ answer, onRepeat }: Pick<AnswerSheetProps, 'answer' | 'onR
   }
 
   return (
-    <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <TextColumn>
         {answer.steps.length > 0 || answer.phase === 'running' ? (
           <StepList answer={answer} />
@@ -129,7 +129,7 @@ function SheetHeader({
   }, [])
 
   return (
-    <header className="grid gap-x-8 gap-y-3 md:grid-cols-[1fr_auto]">
+    <header className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
       <h2
         ref={title}
         id="answer-title"
