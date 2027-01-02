@@ -6,6 +6,7 @@
  */
 import { SampleSchema, StatusSchema, type StoreId } from '@finance-copilot/contracts'
 import { type Static, type TSchema, Type } from 'typebox'
+import { wait } from '../wait.ts'
 import { type AnswerSource, AnswerSourceError } from './answer-source.ts'
 import { completeAnswer, validate } from './validate.ts'
 
@@ -93,20 +94,4 @@ async function readFile<Schema extends TSchema>(
   if (!response.ok || !isJson) throw new AnswerSourceError({ code: 'recordings_missing' })
   const content: unknown = await response.json().catch(() => null)
   return validate(schema, content)
-}
-
-/** Waits, or stops waiting with an error when the visitor leaves the answer. */
-async function wait(milliseconds: number, signal: AbortSignal): Promise<void> {
-  signal.throwIfAborted()
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, milliseconds)
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer)
-        reject(signal.reason)
-      },
-      { once: true },
-    )
-  })
 }

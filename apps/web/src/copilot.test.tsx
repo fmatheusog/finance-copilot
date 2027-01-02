@@ -72,7 +72,17 @@ describe('asking a question', () => {
 
     expect(signals[0]?.aborted).toBe(true)
     expect(screen.getByRole('heading', { name: 'How much?' })).toHaveFocus()
-    await waitFor(() => expect(source.ask).toHaveBeenCalledOnce())
+    expect(source.ask).toHaveBeenCalledOnce()
+    await send(...eventsOf('declined', null))
+    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+  })
+
+  it('asks again when the previous answer has not ended in the API yet', async () => {
+    const { user, source, send } = await openSample()
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await send({ code: 'busy' })
+    expect(screen.queryByText('Another answer is still in progress')).not.toBeInTheDocument()
+    await waitFor(() => expect(source.ask).toHaveBeenCalledTimes(2))
     await send(...eventsOf('declined', null))
     expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
   })

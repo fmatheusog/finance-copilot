@@ -8,6 +8,7 @@ import type { AnswerEvent, Language, Sample, Status, StoreId } from '@finance-co
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { type AnswerSource, type Failure, toFailure } from '../answer-source/answer-source.ts'
 import { type Answer, answerReducer } from './answer-state.ts'
+import { openAnswer } from './open-answer.ts'
 
 /** Something that is read from the source before it can be shown. */
 export type Loadable<Value> =
@@ -19,12 +20,6 @@ export type StoreNotice =
   | { type: 'switched'; store: StoreId }
   /** The store changed while an answer was running. */
   | { type: 'canceled' }
-
-/**
- * Time for the API to notice that an answer was closed, in milliseconds. It accepts one answer
- * at a time from each visitor, and would refuse a question that replaces another at once.
- */
-const RELEASE_TIME = 250
 
 const LOADING = { state: 'loading' } as const
 
@@ -70,16 +65,13 @@ export function useCopilot(source: AnswerSource): Copilot {
     language: Language,
     open: (signal: AbortSignal) => AsyncIterable<AnswerEvent>,
   ) {
-    const replaces = answer?.phase === 'running'
     running.current?.abort()
     const controller = new AbortController()
     running.current = controller
     setNotice(null)
     dispatch({ type: 'asked', question, language })
     try {
-      if (replaces) await new Promise((resolve) => setTimeout(resolve, RELEASE_TIME))
-      if (controller.signal.aborted) return
-      for await (const event of open(controller.signal)) {
+      for await (const event of openAnswer(open, controller.signal)) {
         if (controller.signal.aborted) return
         if (event.type === 'started' && event.store !== current) {
           setStore(event.store)
