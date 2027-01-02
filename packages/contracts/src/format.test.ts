@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { formatChange, formatPeriod, formatSegment, formatValue } from './format.ts'
+import {
+  formatChange,
+  formatDay,
+  formatPeriod,
+  formatSegment,
+  formatTimeSegment,
+  formatValue,
+} from './format.ts'
 import type { Change } from './metrics.ts'
 
 // Intl separates the currency symbol with a non-breaking space in Portuguese.
@@ -66,11 +73,26 @@ describe('formatPeriod', () => {
   })
 })
 
-describe('formatSegment', () => {
+describe('formatSegment and formatDay', () => {
   it('writes values of dimensions and dates', () => {
     expect(formatSegment('credit_card', 'pt')).toBe('Cartão de crédito')
-    expect(formatSegment('2026-11-01', 'en', 'month')).toBe('November 2026')
     // Would be March 31 if the date were read in the time zone of São Paulo.
-    expect(formatSegment('2026-04-01', 'en', 'day')).toBe('Apr 1, 2026')
+    expect(formatDay('2026-04-01', 'en')).toBe('Apr 1, 2026')
+  })
+})
+
+describe('formatTimeSegment', () => {
+  const period = { from: '2026-03-15', to: '2026-05-06' }
+
+  // A label with more days than the data would suggest a fall that did not happen.
+  it.each([
+    ['month', '2026-04-01', 'April 2026'],
+    ['month', '2026-03-01', 'March 15 – 31, 2026'],
+    ['month', '2026-05-01', 'May 1 – 6, 2026'],
+    ['week', '2026-03-16', 'March 16 – 22, 2026'],
+    ['week', '2026-03-09', 'March 15, 2026'],
+    ['day', '2026-04-01', 'April 1, 2026'],
+  ] as const)('a %s that starts on %s', (group, key, label) => {
+    expect(plain(formatTimeSegment(key, group, period, 'en'))).toBe(label)
   })
 })
