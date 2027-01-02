@@ -76,7 +76,11 @@ const sample: Recording = {
 
 async function start(changes: Partial<Dependencies> = {}): Promise<App> {
   const app = await buildApp({
-    config: { sessionSecret: 'x'.repeat(32), allowedHosts: ['localhost', '127.0.0.1'] },
+    config: {
+      sessionSecret: 'x'.repeat(32),
+      allowedHosts: ['localhost', '127.0.0.1'],
+      webDirectory: undefined,
+    },
     db,
     audit,
     liveProvider: goodModel,

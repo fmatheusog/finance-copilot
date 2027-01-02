@@ -26,6 +26,7 @@ import { createMeasurements } from './measurements.ts'
 import { registerAnswerRoutes } from './routes/answers.ts'
 import { requireSession, startSession } from './session.ts'
 import type { UsageLimits } from './usage-limits.ts'
+import { registerWebApp } from './web-app.ts'
 
 /** Fastify with request types taken from the TypeBox schemas. */
 export type App = FastifyInstance<
@@ -37,7 +38,7 @@ export type App = FastifyInstance<
 >
 
 export interface Dependencies {
-  config: Pick<Config, 'sessionSecret' | 'allowedHosts'>
+  config: Pick<Config, 'sessionSecret' | 'allowedHosts' | 'webDirectory'>
   /** Connection with the query role. */
   db: Kysely<Database>
   /** Connection with the audit role. */
@@ -82,7 +83,8 @@ export async function buildApp(dependencies: Dependencies): Promise<App> {
   })
 
   // Used by the container to know when the system is ready, so it also checks the database.
-  app.get('/api/v1/health', async () => {
+  // It is called every few seconds, so a success is not worth a line in the log.
+  app.get('/api/v1/health', { logLevel: 'warn' }, async () => {
     await listStores(db)
     return { status: 'ok' }
   })
@@ -109,6 +111,7 @@ export async function buildApp(dependencies: Dependencies): Promise<App> {
   app.get('/metrics', async (_request, reply) =>
     reply.type(measurements.registry.contentType).send(await measurements.registry.metrics()),
   )
+  if (config.webDirectory) await registerWebApp(app, config.webDirectory)
   return app
 }
 
