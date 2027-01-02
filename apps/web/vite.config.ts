@@ -15,8 +15,9 @@ export default defineConfig(({ command, mode }) => ({
   server: {
     host: '127.0.0.1',
     port: 4130,
-    // Another port would not match the origin that the API accepts.
     strictPort: true,
-    proxy: { '/api': 'http://127.0.0.1:4131' },
+    // The API refuses requests whose `Host` is not this machine (docs/architecture.md), so
+    // the proxy must pass on the one that the browser sent.
+    proxy: { '/api': { target: 'http://127.0.0.1:4131', changeOrigin: false } },
   },
 }))
