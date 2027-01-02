@@ -1,10 +1,14 @@
 /**
  * Tests of the main flows in a real browser.
  *
- * Uses the static build that GitHub Pages publishes. Run the demo build first.
+ * - `system`: the built page, the API and PostgreSQL with the dataset. Only the model is
+ *   replaced, by a script.
+ * - `demo`: the static files that are published on GitHub Pages.
+ *
+ * They need `pnpm db:up`, `pnpm db:migrate`, `pnpm db:seed` and both builds of the page.
  */
 import { defineConfig, devices } from '@playwright/test'
-import { DEMO } from './addresses.ts'
+import { DEMO, SYSTEM } from './addresses.ts'
 
 const ci = Boolean(process.env.CI)
 
@@ -26,6 +30,16 @@ export default defineConfig({
     actionTimeout: 5_000,
   },
   projects: [
+    {
+      name: 'system',
+      testMatch: 'system.spec.ts',
+      use: { baseURL: SYSTEM.url },
+      webServer: {
+        command: 'node src/start-system.ts',
+        url: `${SYSTEM.url}/api/v1/health`,
+        reuseExistingServer: false,
+      },
+    },
     {
       name: 'demo',
       testMatch: 'demo.spec.ts',
