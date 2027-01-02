@@ -10,7 +10,8 @@ name: finance-copilot
 services:
   # The page and the API.
   app:
-    image: finance-copilot
+    # Each checkout can use its own project name without replacing another build.
+    image: ${COMPOSE_PROJECT_NAME}:local
     build: &build
       context: .
       dockerfile: apps/api/Dockerfile
@@ -48,7 +49,7 @@ services:
   # Prepares the database and ends. Running it again changes nothing that is already there.
   # It is the only service with the password of the owner.
   setup:
-    image: finance-copilot
+    image: ${COMPOSE_PROJECT_NAME}:local
     build: *build
     depends_on:
       db:

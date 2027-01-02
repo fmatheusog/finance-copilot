@@ -80,11 +80,18 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose up --build --wait
-      - name: Open the page and choose a store
+      - name: Open the page and replay a sample with real queries
         run: |
-          curl --fail --silent --show-error http://localhost:4131/ | grep "<title>Finance Copilot</title>"
-          curl --fail --silent --show-error http://localhost:4131/api/v1/status | grep '"live_model":null'
-          curl --fail --silent --show-error --json '{"store":"aurora"}' http://localhost:4131/api/v1/session
+          url=http://localhost:4131
+          session=$(mktemp)
+          trap 'rm -f "$session"' EXIT
+          curl -fsS "$url/" | grep -F '<title>Finance Copilot</title>'
+          curl -fsS "$url/api/v1/status" | jq -e \
+            '.live_model == null and ([.stores[].id] | sort) == ["aurora", "boreal", "cedro"]'
+          curl -fsS --cookie-jar "$session" --json '{"store":"aurora"}' "$url/api/v1/session"
+          curl -fsS --cookie "$session" -X POST "$url/api/v1/samples/aurora-revenue-may/answers" \
+            | sed -n 's/^data: //p' \
+            | jq -s -e 'any(.[]; .type == "answer" and .outcome == "answered")'
       # The data stays between runs, so the second start must accept what it finds.
       - name: Start again
         run: |

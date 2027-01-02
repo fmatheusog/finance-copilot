@@ -58,6 +58,16 @@ flowchart LR
 | Language model | Gemini free tier, behind a replaceable provider interface |
 | Infrastructure | Docker Compose, GitHub Actions, GitHub Pages for the demo, Ansible playbook tested in CI against a container (no server is running) |
 
+## Run locally
+
+With Docker and Compose installed, start the app and its fictional PostgreSQL dataset from the repository root.
+
+```sh
+docker compose up --build --wait
+```
+
+Open <http://localhost:4131> and select a recorded sample. The local system can replay samples without a Gemini key.
+
 ## Roadmap
 
 - [x] **Planning:** requirements, architecture and first decision records
