@@ -1,0 +1,70 @@
+{
+  "id": "aurora-pix-approval",
+  "store": "aurora",
+  "language": "en",
+  "question": "What was the approval rate of Pix payments in October 2026?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "query_metric",
+          "arguments": {
+            "metric": "approval_rate",
+            "period": {
+              "from": "2026-10-01",
+              "to": "2026-10-31"
+            },
+            "filters": {
+              "payment_method": "pix"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2116,
+        "outputTokens": 60
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "suggested_metrics": [],
+            "interpretation": "The approval rate metric was queried for Pix payments during October 2026.",
+            "answer": "The approval rate of Pix payments in [[r1.period]] was [[r1.total]], based on a volume of [[r1.total.volume]] payment attempts."
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2226,
+        "outputTokens": 83
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "3-1",
+          "name": "finish",
+          "arguments": {
+            "answer": "The approval rate of Pix payments in [[r1.period]] was [[r1.total]], based on a volume of [[r1.total.volume]] payment attempts.",
+            "suggested_metrics": [],
+            "interpretation": "The approval rate metric was queried for Pix payments during [[r1.period]].",
+            "outcome": "answered"
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2344,
+        "outputTokens": 82
+      }
+    }
+  ]
+}

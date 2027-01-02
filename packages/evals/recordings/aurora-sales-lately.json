@@ -1,0 +1,57 @@
+{
+  "id": "aurora-sales-lately",
+  "store": "aurora",
+  "language": "en",
+  "question": "How are sales going lately?",
+  "model": "gemini-3.5-flash-lite",
+  "recorded_on": "2027-01-02",
+  "report": "ecd8f4d2e172/run-1",
+  "passed": true,
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "1-1",
+          "name": "compare_periods",
+          "arguments": {
+            "second_period": {
+              "from": "2026-12-01",
+              "to": "2026-12-31"
+            },
+            "metric": "gross_revenue",
+            "first_period": {
+              "from": "2026-11-01",
+              "to": "2026-11-30"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2106,
+        "outputTokens": 237
+      }
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "2-1",
+          "name": "finish",
+          "arguments": {
+            "outcome": "answered",
+            "interpretation": "The question is about gross revenue comparing the month of December two thousand and twenty-six with the previous month.",
+            "answer": "Gross revenue in [[r1.second_period]] was [[r1.total.second]], representing [[r1.total.change]] compared with [[r1.first_period]]. Note that [[r1.second_period]] has more days than [[r1.first_period]].",
+            "suggested_metrics": [
+              "net_revenue",
+              "refunds",
+              "average_order_value"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 2493,
+        "outputTokens": 290
+      }
+    }
+  ]
+}

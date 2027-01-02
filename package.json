@@ -17,6 +17,8 @@
     "db:migrate": "pnpm --filter @finance-copilot/db run migrate",
     "db:seed": "pnpm --filter @finance-copilot/db run seed",
     "db:purge-audit": "pnpm --filter @finance-copilot/db run purge-audit",
+    "eval:live": "node --env-file-if-exists=.env packages/evals/src/commands/live.ts",
+    "eval:gate": "node packages/evals/src/commands/gate.ts",
     "benchmark": "pnpm --filter @finance-copilot/metrics run benchmark",
     "fix": "biome check --write ."
   },

@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./dataset": "./src/dataset/generate.ts",
     "./select-store": "./src/select-store.ts",
     "./testing": "./src/testing/index.ts"
   },

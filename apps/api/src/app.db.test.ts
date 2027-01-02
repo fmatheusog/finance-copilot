@@ -69,6 +69,8 @@ const sample: Recording = {
   question: 'How much did we sell in March?',
   model: 'recorded-model',
   recorded_on: '2027-01-02',
+  report: 'test/run-1',
+  passed: true,
   turns,
 }
 
