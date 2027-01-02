@@ -10,13 +10,25 @@ import { buildApp } from '@finance-copilot/api'
 import { loadSamples } from '@finance-copilot/api/samples'
 import { UsageLimits } from '@finance-copilot/api/usage-limits'
 import { connect, databaseUrl } from '@finance-copilot/db'
+import { generateDataset } from '@finance-copilot/db/dataset'
 import { SYSTEM, SYSTEM_WITHOUT_MODEL } from '../addresses.ts'
 import { createScriptedModel } from './scripted-model.ts'
 
 const ROOT = join(import.meta.dirname, '../..')
 const samples = await loadSamples(join(ROOT, 'packages/evals/recordings'))
-const db = connect(databaseUrl('query'))
-const audit = connect(databaseUrl('audit'), { maxConnections: 2 })
+// The tests write audit rows. Always use the local Compose fixture and its default roles.
+const localDatabase = {}
+const owner = connect(databaseUrl('owner', localDatabase))
+try {
+  const loaded = await owner.selectFrom('shop.dataset').select('version').executeTakeFirst()
+  if (loaded?.version !== generateDataset().version) {
+    throw new Error('Load the current fictional dataset before running the browser tests')
+  }
+} finally {
+  await owner.destroy()
+}
+const db = connect(databaseUrl('query', localDatabase))
+const audit = connect(databaseUrl('audit', localDatabase), { maxConnections: 2 })
 
 async function start(port: number, liveProvider: ModelProvider | null): Promise<void> {
   const app = await buildApp({
