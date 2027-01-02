@@ -22,6 +22,8 @@ export function QuestionForm({ onAsk, disabled }: QuestionFormProps) {
 
   function submit(event: SubmitEvent) {
     event.preventDefault()
+    // Enter submits the form even while its button is disabled.
+    if (disabled) return
     if (question.trim() === '') {
       setEmpty(true)
       field.current?.focus()

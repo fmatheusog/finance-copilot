@@ -1,6 +1,5 @@
 import type { ModelProvider } from '@finance-copilot/agent'
 import { describe, expect, it } from 'vitest'
-import { HttpError } from './errors.ts'
 import { type Limits, UsageLimits } from './usage-limits.ts'
 
 const limits: Limits = {
@@ -35,12 +34,14 @@ describe('questions per session', () => {
 })
 
 describe('answers at the same time', () => {
+  const busy = expect.objectContaining({ code: 'busy' })
+
   it('allows one per session and a few in total', () => {
     const { usage } = withClock()
     const releaseA = usage.start('a')
-    expect(() => usage.start('a')).toThrow(HttpError)
+    expect(() => usage.start('a')).toThrow(busy)
     usage.start('b')
-    expect(() => usage.start('c')).toThrow(HttpError)
+    expect(() => usage.start('c')).toThrow(busy)
     releaseA()
     expect(() => usage.start('c')).not.toThrow()
   })
@@ -52,7 +53,7 @@ describe('answers at the same time', () => {
     first()
     usage.start('a')
     first()
-    expect(() => usage.start('a')).toThrow(HttpError)
+    expect(() => usage.start('a')).toThrow(busy)
   })
 })
 

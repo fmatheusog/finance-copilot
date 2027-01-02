@@ -1,6 +1,6 @@
 /** One question and everything about its answer. */
 import { formatDay, type Store } from '@finance-copilot/contracts'
-import { useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Answer } from '../answer/answer-state.ts'
 import type { LinkedValue } from '../answer/opened-value.ts'
@@ -98,7 +98,6 @@ function AnswerBody({ answer }: { answer: Answer }) {
 
 /** The question, who answers it and the button to stop. */
 function SheetHeader({ answer, store, onStop }: AnswerSheetProps) {
-  const { texts } = useTexts()
   const { phase, question } = answer
   const title = useRef<HTMLHeadingElement>(null)
 
@@ -122,15 +121,40 @@ function SheetHeader({ answer, store, onStop }: AnswerSheetProps) {
       <p className="text-ink-soft md:col-start-1">
         <strong className="mr-2 text-ink">{store?.name}</strong> <Origin answer={answer} />
       </p>
-      {phase === 'running' ? (
-        <Button
-          onClick={onStop}
-          className="self-start justify-self-start md:col-start-2 md:row-span-2 md:row-start-1"
-        >
-          {texts.answer.stop}
-        </Button>
-      ) : null}
+      {phase === 'running' ? <StopButton onStop={onStop} title={title} /> : null}
     </header>
+  )
+}
+
+interface StopButtonProps {
+  onStop: () => void
+  title: RefObject<HTMLHeadingElement | null>
+}
+
+/**
+ * It disappears when the answer ends, also by itself. If it has the focus at that moment, the
+ * focus goes to the title: the browser would send it to the top of the page.
+ */
+function StopButton({ onStop, title }: StopButtonProps) {
+  const { texts } = useTexts()
+  const button = useRef<HTMLButtonElement>(null)
+
+  // Only the cleanup of a layout effect runs while the button is still on the page.
+  useLayoutEffect(() => {
+    const element = button.current
+    return () => {
+      if (document.activeElement === element) title.current?.focus({ preventScroll: true })
+    }
+  }, [title])
+
+  return (
+    <Button
+      ref={button}
+      onClick={onStop}
+      className="self-start justify-self-start md:col-start-2 md:row-span-2 md:row-start-1"
+    >
+      {texts.answer.stop}
+    </Button>
   )
 }
 

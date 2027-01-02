@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Failure } from './answer-source/answer-source.ts'
 import { AnswerSourceError } from './answer-source/answer-source.ts'
 import { App } from './app.tsx'
@@ -14,12 +14,14 @@ const QUESTION = 'Which payment methods drove the change in revenue in March 202
 async function open(options?: Parameters<typeof createFakeSource>[0]) {
   const fake = createFakeSource(options)
   const user = userEvent.setup()
-  render(<App source={fake.source} />)
+  const { unmount } = render(<App source={fake.source} />)
   await screen.findByRole('button', { name: QUESTION })
   return {
     ...fake,
     user,
+    unmount,
     send: (...events: Parameters<typeof fake.send>) => act(async () => fake.send(...events)),
+    sendTo: (...late: Parameters<typeof fake.sendTo>) => act(async () => fake.sendTo(...late)),
   }
 }
 
@@ -72,9 +74,33 @@ describe('asking a question', () => {
 
     expect(signals[0]?.aborted).toBe(true)
     expect(screen.getByRole('heading', { name: 'How much?' })).toHaveFocus()
-    await waitFor(() => expect(source.ask).toHaveBeenCalledOnce())
+    expect(source.ask).toHaveBeenCalledOnce()
     await send(...eventsOf('declined', null))
     expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+  })
+
+  it('asks again when the previous answer has not ended in the API yet', async () => {
+    const { user, source, send } = await openSample()
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await send({ code: 'busy' })
+    expect(screen.queryByText('Another answer is still in progress')).not.toBeInTheDocument()
+    await waitFor(() => expect(source.ask).toHaveBeenCalledTimes(2))
+    await send(...eventsOf('declined', null))
+    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+  })
+
+  it('selects the store again when the session expired, and only explains a second refusal', async () => {
+    const { user, source, send } = await open()
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await send({ code: 'no_session' })
+    expect(source.selectStore).toHaveBeenCalledTimes(2)
+    expect(source.selectStore).toHaveBeenLastCalledWith('aurora')
+    expect(source.ask).toHaveBeenCalledTimes(2)
+    expect(screen.getByText('The model is choosing the queries.')).toBeVisible()
+
+    await send({ code: 'no_session' })
+    expect(source.ask).toHaveBeenCalledTimes(2)
+    expect(screen.getAllByText('The store was not remembered')[0]).toBeVisible()
   })
 
   it('does not send an empty question', async () => {
@@ -83,6 +109,17 @@ describe('asking a question', () => {
     await user.click(screen.getByRole('button', { name: 'Ask' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Write a question first')
     expect(screen.getByLabelText('Your question')).toHaveFocus()
+    expect(source.ask).not.toHaveBeenCalled()
+  })
+
+  // The session still has the previous store, so the answer would be about the wrong one.
+  it('does not send a question while the store is changing', async () => {
+    const { user, source } = await open()
+    source.samples.mockReturnValueOnce(new Promise(() => {}))
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
+    expect(screen.getByLabelText('Your question')).toHaveValue('How much?')
     expect(source.ask).not.toHaveBeenCalled()
   })
 
@@ -100,6 +137,60 @@ describe('asking a question', () => {
     expect(signals[0]?.aborted).toBe(true)
     expect(screen.getByText(/You stopped this answer/)).toBeVisible()
     expect(screen.getByText('Not finished')).toBeVisible()
+    expect(screen.getByRole('heading', { name: QUESTION })).toHaveFocus()
+  })
+
+  it('does not lose the focus when "Stop" disappears by itself', async () => {
+    const { send } = await openSample()
+    screen.getByRole('button', { name: 'Stop' }).focus()
+    await send(...eventsOf('card-drop-en'))
+    expect(screen.getByRole('heading', { name: QUESTION })).toHaveFocus()
+  })
+})
+
+describe('what arrives late', () => {
+  it.each([
+    ['an event', eventsOf('number-check')],
+    ['a failure', [{ code: 'connection_lost' } as const]],
+  ])('ignores %s of an answer that another one replaced', async (_, late) => {
+    const { user, send, sendTo } = await openSample()
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await sendTo(0, ...late)
+    expect(screen.getByRole('heading', { name: 'How much?' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible()
+    // The late answer is about another store, which would also move the page to it.
+    expect(screen.getByRole('radio', { name: 'Aurora Livros' })).toBeChecked()
+
+    await send(...eventsOf('declined', null))
+    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+  })
+
+  it('ignores the events of an answer after its store was left', async () => {
+    const { user, sendTo } = await openSample()
+    await user.click(screen.getByRole('radio', { name: 'Cedro Aventura' }))
+    await sendTo(0, ...eventsOf('card-drop-en'))
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Cedro Aventura' })).toBeChecked()
+  })
+
+  it('ignores the samples of a store that was left', async () => {
+    const { user, source } = await open()
+    const aurora = await source.samples()
+    const slow = Promise.withResolvers<typeof aurora>()
+    source.samples.mockReturnValueOnce(slow.promise)
+    await user.click(screen.getByRole('radio', { name: 'Cedro Aventura' }))
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+    await screen.findByRole('button', { name: /sales go last month/ })
+    await act(async () => slow.resolve(aurora))
+    expect(screen.getByRole('button', { name: /sales go last month/ })).toBeVisible()
+    expect(screen.queryByRole('button', { name: QUESTION })).not.toBeInTheDocument()
+  })
+
+  it('cancels the answer when the page closes', async () => {
+    const { signals, unmount } = await openSample()
+    expect(signals[0]?.aborted).toBe(false)
+    unmount()
+    expect(signals[0]?.aborted).toBe(true)
   })
 })
 
@@ -167,11 +258,35 @@ describe('answers without a complete text', () => {
 })
 
 describe('failures', () => {
+  // A region that appears together with its text is not read by every screen reader.
+  it('announces a problem in a region that was already on the page', async () => {
+    const fake = createFakeSource()
+    fake.source.status.mockRejectedValueOnce(new AnswerSourceError({ code: 'connection_lost' }))
+    fake.source.samples.mockRejectedValueOnce(new AnswerSourceError({ code: 'internal' }))
+    const user = userEvent.setup()
+    render(<App source={fake.source} />)
+    const regions = screen.getAllByRole('status')
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(regions[0]).toBeEmptyDOMElement()
+
+    const region = (await screen.findByText('Something failed in the system')).closest(
+      '[role=status]',
+    )
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(await screen.findByRole('button', { name: QUESTION }))
+    expect(region).toBeInTheDocument()
+    expect(region).toBeEmptyDOMElement()
+
+    const before = screen.getAllByRole('status')
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+    const canceled = screen.getByText(/the answer that was running was canceled/)
+    expect(before).toContain(canceled.closest('[role=status]'))
+  })
+
   it.each<[Failure, string]>([
     [{ code: 'rate_limited', retryAfter: 29.2 }, 'Wait 30 seconds'],
     [{ code: 'live_unavailable' }, 'The live model is off'],
     [{ code: 'connection_lost' }, 'The connection was lost'],
-    [{ code: 'no_session' }, 'The store selection expired'],
     [{ code: 'recordings_missing' }, 'The recordings are not here'],
   ])('explains %o', async (failure, text) => {
     const { send } = await openSample()
@@ -199,6 +314,39 @@ describe('failures', () => {
     render(<App source={source} />)
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('radio', { name: 'Aurora Livros' })).toBeChecked()
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('keeps the page when a sheet cannot be drawn', async () => {
+    // React reports the error that the boundary catches, which is the point of this test.
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { user, send } = await openSample()
+    const [started, step] = eventsOf('card-drop-en')
+    if (!started || step?.type !== 'step_started') throw new Error('The answer has no step')
+    const broken = structuredClone(step)
+    Object.assign(broken.request.arguments, { metric: 'unknown' })
+    await send(started, broken)
+    expect(screen.getByRole('alert')).toHaveTextContent('The data could not be read')
+    expect(report).toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: QUESTION }))
+    await send(...eventsOf('card-drop-en'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('Numbers checked.')).toBeVisible()
+  })
+
+  it('reads only the samples again when they are what failed', async () => {
+    const { user, source } = await open()
+    source.samples.mockRejectedValueOnce(new AnswerSourceError({ code: 'connection_lost' }))
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+    await user.type(screen.getByLabelText('Your question'), 'How much?')
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('button', { name: /sales go last month/ })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Sample questions' })).toHaveFocus()
+    expect(screen.getByRole('radio', { name: 'Boreal Casa' })).toBeChecked()
+    expect(screen.getByLabelText('Your question')).toHaveValue('How much?')
+    expect(source.status).toHaveBeenCalledOnce()
   })
 })
 
@@ -227,6 +375,13 @@ it('keeps the sheet in the language of the answer', async () => {
   expect(screen.getByLabelText('Sua pergunta')).toBeVisible()
   expect(screen.getByText('Numbers checked.')).toBeVisible()
   expect(screen.getByRole('article')).toHaveAttribute('lang', 'en')
+})
+
+it('announces the progress in the language of the page', async () => {
+  const { user, send } = await openSample()
+  await user.click(screen.getByRole('button', { name: 'PT: Português' }))
+  await send(...eventsOf('card-drop-en').slice(0, 3))
+  expect(announcement()).toHaveTextContent('Consulta r1 pronta: Receita bruta.')
 })
 
 // Otherwise a character in the text could show the digits of a number in another order.

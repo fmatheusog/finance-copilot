@@ -17,7 +17,8 @@ export function createFakeSource(
   options: { kind?: AnswerSource['kind']; status?: Partial<Status> } = {},
 ) {
   let store: StoreId = 'aurora'
-  let deliver: (next: AnswerEvent | Failure) => void = () => {}
+  /** One for each answer asked for, in the same order as `signals`. */
+  const deliveries: ((next: AnswerEvent | Failure) => void)[] = []
   /** Signals of the answers asked for, in order. An aborted one was canceled by the page. */
   const signals: AbortSignal[] = []
 
@@ -25,10 +26,10 @@ export function createFakeSource(
     signals.push(signal)
     const waiting: (AnswerEvent | Failure)[] = []
     let wake = () => {}
-    deliver = (next) => {
+    deliveries.push((next) => {
       waiting.push(next)
       wake()
-    }
+    })
     while (true) {
       const next = waiting.shift()
       if (!next) {
@@ -63,7 +64,14 @@ export function createFakeSource(
     signals,
     /** Sends events, or a failure, to the answer that is on screen. */
     send(...events: (AnswerEvent | Failure)[]) {
-      for (const event of events) deliver(event)
+      for (const event of events) deliveries.at(-1)?.(event)
+    },
+    /**
+     * Sends events to one of the answers, counting from zero. A canceled answer also receives
+     * them, like the last events of a connection that is still closing.
+     */
+    sendTo(answer: number, ...events: (AnswerEvent | Failure)[]) {
+      for (const event of events) deliveries[answer]?.(event)
     },
   }
 }

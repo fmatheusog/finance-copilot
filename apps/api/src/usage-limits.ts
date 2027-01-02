@@ -51,7 +51,7 @@ export class UsageLimits {
     const inSession = this.#running.get(sessionId) ?? 0
     const total = [...this.#running.values()].reduce((sum, count) => sum + count, 0)
     if (inSession >= this.#limits.concurrentPerSession || total >= this.#limits.concurrentTotal) {
-      throw new HttpError('rate_limited', 'Another answer is still in progress', 5)
+      throw new HttpError('busy', 'Another answer is still in progress')
     }
     this.#running.set(sessionId, inSession + 1)
 

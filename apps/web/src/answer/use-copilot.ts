@@ -8,6 +8,7 @@ import type { AnswerEvent, Language, Sample, Status, StoreId } from '@finance-co
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { type AnswerSource, type Failure, toFailure } from '../answer-source/answer-source.ts'
 import { type Answer, answerReducer } from './answer-state.ts'
+import { openAnswer } from './open-answer.ts'
 
 /** Something that is read from the source before it can be shown. */
 export type Loadable<Value> =
@@ -19,12 +20,6 @@ export type StoreNotice =
   | { type: 'switched'; store: StoreId }
   /** The store changed while an answer was running. */
   | { type: 'canceled' }
-
-/**
- * Time for the API to notice that an answer was closed, in milliseconds. It accepts one answer
- * at a time from each visitor, and would refuse a question that replaces another at once.
- */
-const RELEASE_TIME = 250
 
 const LOADING = { state: 'loading' } as const
 
@@ -38,11 +33,14 @@ export interface Copilot {
   askSample: (sample: Sample) => void
   stop: () => void
   chooseStore: (store: StoreId) => void
+  /** Each one reads again only what failed, and keeps the rest of the page as it is. */
+  retryStatus: () => void
+  retrySamples: () => void
 }
 
 export function useCopilot(source: AnswerSource): Copilot {
   const [status, setStatus] = useState<Loadable<Status>>(LOADING)
-  const [store, setStore] = useState<StoreId | null>(null)
+  const [chosen, setChosen] = useState<{ id: StoreId } | null>(null)
   const [samples, setSamples] = useState<Loadable<Sample[]>>(LOADING)
   const [notice, setNotice] = useState<StoreNotice | null>(null)
   const [answer, dispatch] = useReducer(answerReducer, null)
@@ -50,16 +48,19 @@ export function useCopilot(source: AnswerSource): Copilot {
 
   useEffect(() => load(() => source.status(), setStatus), [source])
 
-  const firstStore = status.state === 'ready' ? status.value.stores[0]?.id : undefined
-  const current = store ?? firstStore ?? null
+  const firstStore = status.state === 'ready' ? status.value.stores[0] : undefined
+  const selection = chosen ?? firstStore ?? null
+  const current = selection?.id ?? null
 
+  // It depends on the object, and not on the identifier inside it. Choosing the same store
+  // again creates another object, and that is how the samples are read one more time.
   useEffect(() => {
-    if (!current) return
+    if (!selection) return
     return load(async () => {
-      await source.selectStore(current)
+      await source.selectStore(selection.id)
       return source.samples()
     }, setSamples)
-  }, [source, current])
+  }, [source, selection])
 
   // Leaving the page cancels the work in the API too.
   useEffect(() => () => running.current?.abort(), [])
@@ -70,19 +71,19 @@ export function useCopilot(source: AnswerSource): Copilot {
     language: Language,
     open: (signal: AbortSignal) => AsyncIterable<AnswerEvent>,
   ) {
-    const replaces = answer?.phase === 'running'
     running.current?.abort()
     const controller = new AbortController()
     running.current = controller
     setNotice(null)
     dispatch({ type: 'asked', question, language })
+    const renewSession = async () => {
+      if (current) await source.selectStore(current)
+    }
     try {
-      if (replaces) await new Promise((resolve) => setTimeout(resolve, RELEASE_TIME))
-      if (controller.signal.aborted) return
-      for await (const event of open(controller.signal)) {
+      for await (const event of openAnswer({ open, renewSession }, controller.signal)) {
         if (controller.signal.aborted) return
         if (event.type === 'started' && event.store !== current) {
-          setStore(event.store)
+          setChosen({ id: event.store })
           setNotice({ type: 'switched', store: event.store })
         }
         dispatch({ type: 'received', event })
@@ -116,7 +117,11 @@ export function useCopilot(source: AnswerSource): Copilot {
       running.current?.abort()
       setNotice(answer?.phase === 'running' ? { type: 'canceled' } : null)
       dispatch({ type: 'cleared' })
-      setStore(next)
+      setChosen({ id: next })
+    },
+    retryStatus: () => void load(() => source.status(), setStatus),
+    retrySamples() {
+      if (current) setChosen({ id: current })
     },
   }
 }

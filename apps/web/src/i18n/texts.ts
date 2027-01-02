@@ -151,16 +151,20 @@ const en = {
       text: 'It may be empty or longer than 500 characters.',
     },
     no_session: {
-      title: 'The store selection expired',
-      text: 'Choose the store again and repeat the question.',
+      title: 'The store was not remembered',
+      text: 'The page already tried to select it again. It uses a cookie for this, so check that the browser accepts cookies here.',
     },
     not_found: {
       title: 'This question has no recording',
       text: 'Choose another sample question.',
     },
+    busy: {
+      title: 'Another answer is still in progress',
+      text: 'The system answers few questions at a time. Ask again in a moment.',
+    },
     rate_limited: {
-      title: 'Too many questions at once',
-      text: 'Another answer may still be running, or there were many questions in the last minutes.',
+      title: 'Too many questions',
+      text: 'There is a limit of questions every few minutes. The sample questions still work.',
     },
     live_unavailable: {
       title: 'The live model is off',
@@ -176,7 +180,7 @@ const en = {
     },
     connection_lost: {
       title: 'The connection was lost',
-      text: 'This answer is incomplete. Nothing is repeated by itself, because it would ask the model again.',
+      text: 'The page cannot reach the system. Check that it is running and try again. An answer that had already started is incomplete.',
     },
     recordings_missing: {
       title: 'The recordings are not here',
@@ -356,16 +360,20 @@ const pt: Texts = {
       text: 'Ela pode estar vazia ou ter mais de 500 caracteres.',
     },
     no_session: {
-      title: 'A escolha da loja expirou',
-      text: 'Escolha a loja de novo e repita a pergunta.',
+      title: 'A loja não foi lembrada',
+      text: 'A página já tentou escolhê-la de novo. Ela usa um cookie para isso: confira se o navegador aceita cookies aqui.',
     },
     not_found: {
       title: 'Esta pergunta não tem gravação',
       text: 'Escolha outra pergunta de exemplo.',
     },
+    busy: {
+      title: 'Outra resposta ainda está em andamento',
+      text: 'O sistema responde a poucas perguntas por vez. Pergunte de novo daqui a pouco.',
+    },
     rate_limited: {
-      title: 'Perguntas demais ao mesmo tempo',
-      text: 'Outra resposta ainda pode estar em andamento, ou houve muitas perguntas nos últimos minutos.',
+      title: 'Perguntas demais',
+      text: 'Há um limite de perguntas a cada poucos minutos. As perguntas de exemplo continuam funcionando.',
     },
     live_unavailable: {
       title: 'O modelo ao vivo está desligado',
@@ -381,7 +389,7 @@ const pt: Texts = {
     },
     connection_lost: {
       title: 'A conexão caiu',
-      text: 'Esta resposta está incompleta. Nada é repetido sozinho, porque isso perguntaria ao modelo de novo.',
+      text: 'A página não consegue falar com o sistema. Confira se ele está rodando e tente de novo. Uma resposta que já tinha começado está incompleta.',
     },
     recordings_missing: {
       title: 'As gravações não estão aqui',
