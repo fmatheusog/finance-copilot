@@ -39,6 +39,8 @@ jobs:
       # Blocks a change of prompt, tools, catalog or model without an approved live evaluation
       # of that exact version. It reads the committed reports and calls no model (ADR 0006).
       - run: pnpm eval:gate
+      # The same build that is published after the merge.
+      - run: pnpm --filter @finance-copilot/web build:demo
 
   # Tests that need PostgreSQL, such as the isolation between stores. They use the same
   # container and the same role script as the local system.

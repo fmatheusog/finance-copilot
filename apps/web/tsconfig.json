@@ -9,5 +9,5 @@
     // Without the types of Node: using one of its globals in the browser is a type error.
     "types": ["vite/client"]
   },
-  "include": ["src", "*.config.ts"]
+  "include": ["src", "*.ts"]
 }
