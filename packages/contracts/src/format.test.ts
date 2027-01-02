@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest'
+import { formatChange, formatPeriod, formatSegment, formatValue } from './format.ts'
+import type { Change } from './metrics.ts'
+
+// Intl separates the currency symbol with a non-breaking space in Portuguese.
+const plain = (text: string) => text.replaceAll('\u00a0', ' ').replaceAll('\u2009', ' ')
+
+const change = (first: number, second: number, relative: number | null): Change => ({
+  first: { value: first, volume: null },
+  second: { value: second, volume: null },
+  difference: second - first,
+  relative_change: relative,
+})
+
+describe('formatValue', () => {
+  it('writes money and percentages in each language', () => {
+    expect(plain(formatValue('gross_revenue', 123_456_789, 'en'))).toBe('R$1,234,567.89')
+    expect(plain(formatValue('gross_revenue', 123_456_789, 'pt'))).toBe('R$ 1.234.567,89')
+    expect(formatValue('approval_rate', 0.8765, 'en')).toBe('87.7%')
+    expect(formatValue('approval_rate', 0.8765, 'pt')).toBe('87,7%')
+  })
+
+  // An average can end in half a cent. Requirements: halves are rounded away from zero.
+  it('rounds halves away from zero', () => {
+    expect(plain(formatValue('average_order_value', 5_000.5, 'en'))).toBe('R$50.01')
+    expect(plain(formatValue('net_revenue', -5_000.5, 'en'))).toBe('-R$50.01')
+  })
+
+  it('never writes a missing value as zero', () => {
+    expect(formatValue('approval_rate', null, 'en')).toBe('no data')
+    expect(formatValue('average_order_value', null, 'pt')).toBe('sem dados')
+  })
+})
+
+describe('formatChange', () => {
+  it('says the direction, so that the text cannot contradict the number', () => {
+    expect(plain(formatChange('gross_revenue', change(10_000, 8_800, -0.12), 'en'))).toBe(
+      'down R$12.00 (12.0%)',
+    )
+    expect(plain(formatChange('gross_revenue', change(10_000, 11_200, 0.12), 'pt'))).toBe(
+      'alta de R$ 12,00 (12,0%)',
+    )
+  })
+
+  it('uses percentage points for rates', () => {
+    expect(formatChange('approval_rate', change(0.9, 0.3, null), 'en')).toBe(
+      'down 60.0 percentage points',
+    )
+  })
+
+  it('does not call a change that rounds to zero a rise', () => {
+    expect(formatChange('approval_rate', change(0.9, 0.9001, null), 'en')).toBe('no change')
+    expect(formatChange('gross_revenue', change(100, 100, 0), 'pt')).toBe('sem variação')
+  })
+})
+
+describe('formatPeriod', () => {
+  it.each([
+    ['2026-01-01', '2026-12-31', '2026', '2026'],
+    ['2026-03-01', '2026-03-31', 'March 2026', 'março de 2026'],
+    ['2026-02-01', '2026-02-28', 'February 2026', 'fevereiro de 2026'],
+    ['2026-03-01', '2026-03-15', 'March 1 – 15, 2026', '1 – 15 de março de 2026'],
+  ])('%s to %s', (from, to, en, pt) => {
+    expect(plain(formatPeriod({ from, to }, 'en'))).toBe(en)
+    expect(plain(formatPeriod({ from, to }, 'pt'))).toBe(pt)
+  })
+})
+
+describe('formatSegment', () => {
+  it('writes values of dimensions and dates', () => {
+    expect(formatSegment('credit_card', 'pt')).toBe('Cartão de crédito')
+    expect(formatSegment('2026-11-01', 'en', 'month')).toBe('November 2026')
+    // Would be March 31 if the date were read in the time zone of São Paulo.
+    expect(formatSegment('2026-04-01', 'en', 'day')).toBe('Apr 1, 2026')
+  })
+})
