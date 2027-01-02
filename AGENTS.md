@@ -2,9 +2,17 @@
 
 Instructions for coding agents, and a quick guide for people.
 
-## Current state
+## Commands
 
-Planning. There is no application code yet, so there are no build or test commands. Add them to this file in the same change that introduces them.
+Requires Node 26 and pnpm.
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Install the dependencies |
+| `pnpm check` | Run lint, types and unit tests at the same time, as CI does |
+| `pnpm fix` | Format the code and apply safe lint fixes |
+
+Node runs the TypeScript files directly, so there is no build step outside the web app. Imports include the `.ts` extension.
 
 ## Read first
 

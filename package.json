@@ -1,0 +1,22 @@
+{
+  "name": "finance-copilot",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "check": "pnpm run \"/^check:/\"",
+    "check:lint": "biome check --error-on-warnings .",
+    "check:types": "pnpm -r --parallel run types",
+    "check:test": "vitest run --project unit",
+    "fix": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
