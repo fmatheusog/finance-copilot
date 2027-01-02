@@ -10,6 +10,7 @@
     "@finance-copilot/contracts": "workspace:*",
     "@finance-copilot/db": "workspace:*",
     "@finance-copilot/metrics": "workspace:*",
+    "@google/genai": "^3.12.0",
     "kysely": "^0.29.10",
     "typebox": "^1.4.13"
   }

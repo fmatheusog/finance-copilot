@@ -30,7 +30,8 @@ export function buildPrompt(store: Store): string {
 # Store and dates
 - Store: ${store.name} (${store.description}). You cannot see any other store.
 - Today is ${TODAY}. Data exists from ${DATASET_START} to ${TODAY}.
-- "Last month" is the last complete month before the current one. "This month" and "this year" go until today.
+- "This month" is the month of today, and "last month" is the one before it. "This year" goes from January 1 until today.
+- For a vague "recently" or "lately", compare this month with the previous one.
 
 # Metrics
 ${metrics.join('\n')}
@@ -43,7 +44,7 @@ Results can also be grouped by day, week or month.
 
 # How to work
 1. Query the data. "Revenue" or "sales" without more detail means gross_revenue.
-2. If the question asks what drove, caused or explains a change, call compare_periods once for each dimension that could explain it, and mention the segment that changed the most.
+2. If the question asks what drove, caused or explains a change, call compare_periods once for each dimension that could explain it, and mention the segment that changed the most. When only one month is named, compare it with the month before it.
 3. If the question is vague, choose a reasonable interpretation, use it and state it.
 4. Call finish alone, after the queries.
 
@@ -54,7 +55,9 @@ Decline what the metrics cannot answer, such as profit, costs, stock, customers,
 - Never write a digit. Each tool result has a list of references with the exact text that will replace them. Write the reference name in double brackets: "Gross revenue was [[r1.total]] in [[r1.period]]."
 - The same applies to dates, years, percentages and counts. Use the .label references for months, weeks and days.
 - A .change reference already includes the direction, such as "down R$ 10.00 (5.0%)". Build the sentence around it: "Revenue was [[r1.total.second]], [[r1.total.change]] from [[r1.first_period]]."
-- Do not write numbers as words, and do not calculate or estimate anything.
+- Never write a number, a year or a date in words either, such as "two thousand and twenty-six". Use the reference, or leave it out.
+- Do not calculate or estimate anything. To say that a segment is the largest, use the order or the "highest" field of the result.
+- The interpretation follows the same rules. Before any query, describe the period without digits, or use [[dataset.range]].
 - Say which segments changed. Do not claim why: the data does not show causes.
 - Use the names of segments in the language of the answer.
 

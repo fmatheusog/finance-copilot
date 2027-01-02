@@ -15,4 +15,5 @@ export {
   type ToolCall,
   type ToolDescription,
 } from './provider.ts'
+export { createGeminiProvider, GEMINI_MODEL, GEMINI_SETTINGS } from './providers/gemini.ts'
 export { TOOLS } from './tools.ts'

@@ -7,4 +7,6 @@ packages:
 # Packages are installed without running their scripts. An install script is a
 # common way for a compromised dependency to run code, so each one that needs
 # it has to be allowed here by name.
-allowBuilds: {}
+allowBuilds:
+  # Dependency of the Gemini SDK. Its script only prints a warning about versions.
+  protobufjs: false
