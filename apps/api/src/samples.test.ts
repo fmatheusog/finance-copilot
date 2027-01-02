@@ -11,6 +11,8 @@ const recording = {
   question: 'How much?',
   model: 'recorded-model',
   recorded_on: '2027-01-02',
+  report: 'test/run-1',
+  passed: true,
   turns: [{ toolCalls: [], usage: { inputTokens: 1, outputTokens: 1 } }],
 }
 
@@ -27,6 +29,11 @@ async function folderWith(files: Record<string, object>): Promise<string> {
 it('finds each recording by its identifier and ignores other files', async () => {
   const samples = await loadSamples(await folderWith({ 'a.json': recording, '.gitkeep': {} }))
   expect([...samples.keys()]).toEqual(['revenue'])
+})
+
+it('does not offer an answer that failed the evaluation', async () => {
+  const folder = await folderWith({ 'a.json': { ...recording, passed: false } })
+  expect((await loadSamples(folder)).size).toBe(0)
 })
 
 it.each([

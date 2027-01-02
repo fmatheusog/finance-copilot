@@ -39,6 +39,10 @@ export const RecordingSchema = Type.Object(
     model: Type.String(),
     /** Day of the live run, as `YYYY-MM-DD`. */
     recorded_on: Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' }),
+    /** Live report with the score of this answer, such as `4f1c0a9b2d3e/run-1`. */
+    report: Type.String(),
+    /** Wrong answers are kept to test the code around the model, and never offered. */
+    passed: Type.Boolean(),
     turns: Type.Array(ModelTurnSchema, { minItems: 1 }),
   },
   { additionalProperties: false },
