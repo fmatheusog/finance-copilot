@@ -186,6 +186,7 @@ describe('PostgreSQL catalog', () => {
       'audit.questions',
       'migrations.kysely_migration',
       'migrations.kysely_migration_lock',
+      'shop.dataset',
       'shop.stores',
     ])
   })

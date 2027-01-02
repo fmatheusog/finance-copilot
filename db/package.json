@@ -9,7 +9,8 @@
   },
   "scripts": {
     "types": "tsc -p .",
-    "migrate": "node src/commands/migrate.ts"
+    "migrate": "node src/commands/migrate.ts",
+    "seed": "node src/commands/seed.ts"
   },
   "dependencies": {
     "@finance-copilot/contracts": "workspace:*",
