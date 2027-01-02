@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { Failure } from './answer-source/answer-source.ts'
@@ -65,6 +65,18 @@ describe('asking a question', () => {
     await expectNoAccessibilityProblems()
   })
 
+  it('cancels the running answer when another question takes its place', async () => {
+    const { user, source, signals, send } = await openSample()
+    await send(...eventsOf('card-drop-en').slice(0, 2))
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+
+    expect(signals[0]?.aborted).toBe(true)
+    expect(screen.getByRole('heading', { name: 'How much?' })).toHaveFocus()
+    await waitFor(() => expect(source.ask).toHaveBeenCalledOnce())
+    await send(...eventsOf('declined', null))
+    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+  })
+
   it('does not send an empty question', async () => {
     const { user, source } = await open()
     await user.type(screen.getByLabelText('Your question'), '   ')
@@ -102,6 +114,13 @@ describe('stores', () => {
     expect(screen.getByText(/the answer that was running was canceled/)).toBeVisible()
     expect(screen.queryByRole('heading', { name: QUESTION })).not.toBeInTheDocument()
     expect(await screen.findByRole('button', { name: /sales go last month/ })).toBeVisible()
+  })
+
+  it('selects the store of a sample again, in case another tab changed it', async () => {
+    const { source } = await openSample()
+    expect(source.selectStore).toHaveBeenCalledTimes(2)
+    expect(source.selectStore).toHaveBeenLastCalledWith('aurora')
+    expect(source.askSample).toHaveBeenCalledWith('card-drop-en', expect.any(AbortSignal))
   })
 
   it('follows the store of the answer when another tab changed it', async () => {

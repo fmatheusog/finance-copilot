@@ -126,8 +126,8 @@ const en = {
       text: 'Choose another sample question.',
     },
     rate_limited: {
-      title: 'Too many questions in a short time',
-      text: 'The sample questions still work.',
+      title: 'Too many questions at once',
+      text: 'Another answer may still be running, or there were many questions in the last minutes.',
     },
     live_unavailable: {
       title: 'The live model is off',
@@ -300,8 +300,8 @@ const pt: Texts = {
       text: 'Escolha outra pergunta de exemplo.',
     },
     rate_limited: {
-      title: 'Muitas perguntas em pouco tempo',
-      text: 'As perguntas de exemplo continuam funcionando.',
+      title: 'Perguntas demais ao mesmo tempo',
+      text: 'Outra resposta ainda pode estar em andamento, ou houve muitas perguntas nos últimos minutos.',
     },
     live_unavailable: {
       title: 'O modelo ao vivo está desligado',

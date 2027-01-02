@@ -20,6 +20,12 @@ export type StoreNotice =
   /** The store changed while an answer was running. */
   | { type: 'canceled' }
 
+/**
+ * Time for the API to notice that an answer was closed, in milliseconds. It accepts one answer
+ * at a time from each visitor, and would refuse a question that replaces another at once.
+ */
+const RELEASE_TIME = 250
+
 const LOADING = { state: 'loading' } as const
 
 export interface Copilot {
@@ -64,12 +70,15 @@ export function useCopilot(source: AnswerSource): Copilot {
     language: Language,
     open: (signal: AbortSignal) => AsyncIterable<AnswerEvent>,
   ) {
+    const replaces = answer?.phase === 'running'
     running.current?.abort()
     const controller = new AbortController()
     running.current = controller
     setNotice(null)
     dispatch({ type: 'asked', question, language })
     try {
+      if (replaces) await new Promise((resolve) => setTimeout(resolve, RELEASE_TIME))
+      if (controller.signal.aborted) return
       for await (const event of open(controller.signal)) {
         if (controller.signal.aborted) return
         if (event.type === 'started' && event.store !== current) {
@@ -92,8 +101,13 @@ export function useCopilot(source: AnswerSource): Copilot {
     notice,
     ask: (question, language) =>
       void play(question, language, (signal) => source.ask({ question, language }, signal)),
-    askSample: ({ id, question, language }) =>
-      void play(question, language, (signal) => source.askSample(id, signal)),
+    askSample: (sample) =>
+      void play(sample.question, sample.language, async function* (signal) {
+        // Another tab may have changed the store of the session, which would not have this
+        // sample. A free question follows the session, but a sample belongs to one store.
+        await source.selectStore(sample.store)
+        yield* source.askSample(sample.id, signal)
+      }),
     stop() {
       running.current?.abort()
       dispatch({ type: 'stopped' })
