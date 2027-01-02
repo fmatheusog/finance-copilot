@@ -52,7 +52,7 @@ A metric query can be wrong even when the model chose it correctly. That is cove
 | **Replay** | Every pull request | No, recorded responses | Bugs in the agent, catalog, validation, isolation and number check |
 | **Live** | When something in the fingerprint changes, and before a release | Yes, free quota | Worse answers after a change in prompt, tools or model |
 
-A well-behaved model never attacks the system, so recordings alone do not prove isolation. Replay also uses hand-written responses, marked as synthetic: a store among the arguments, an unknown metric, an invented number, an endless sequence of tool calls. A partly answered question is covered the same way.
+A well-behaved model never attacks the system, so recordings alone do not prove isolation. The tests of the agent use hand-written responses for that: a store among the arguments, an unknown metric, an invented number, an endless sequence of tool calls. A partly answered question is covered the same way.
 
 ## Live runs
 
@@ -60,6 +60,19 @@ A well-behaved model never attacks the system, so recordings alone do not prove 
 - Quota, network and server errors are retried. A question that never got a response is marked "not run", and a report with any of those is incomplete.
 - Wrong answers are never retried.
 - Every completed run is committed, including the ones that failed.
+
+The fingerprint covers the prompt, the tools, the catalog, the limits, the model, the dataset, the questions and the format of a result. It does not cover the messages that ask for a correction, which only matter after a mistake.
+
+## What reading the answers found
+
+The scorer checks facts that code can check. Reading the 40 answers of the first run, which passed with 28 of 30 and 10 of 10, showed mistakes that it does not see. Each one was solved by giving the model less to write:
+
+| Found | Solution |
+|---|---|
+| The total of the store presented as the value of one payment method (the scorer saw this one) | Each result says what its total covers |
+| "1,557 approved attempts", when the number counts all attempts | The value includes its noun: "1,557 payment attempts" |
+| `mobile_app` in the middle of a sentence | The result has the name of each segment in the language of the answer |
+| "two thousand and twenty-six", to get around the rule against digits | Years in words are refused like digits |
 
 ## Merge criteria
 
