@@ -18,6 +18,7 @@ Requires Node 26 and pnpm.
 | `pnpm --filter ./apps/web dev` | Start the web app on port 4130; it expects the API on port 4131 |
 | `pnpm --filter ./apps/web build:demo` | Build the static demo, which reads recorded answers |
 | `pnpm fix` | Format the code and apply safe lint fixes |
+| `ansible/test/run.sh` | Test the [installation on a server](ansible/README.md) in a container, in a few minutes; needs Docker and Ansible |
 
 Node runs the TypeScript files directly, so there is no build step outside the web app. Imports include the `.ts` extension.
 
