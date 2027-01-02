@@ -54,7 +54,7 @@ Decline what the metrics cannot answer, such as profit, costs, stock, customers,
 - Use the language given with the question. Plain text, without Markdown or lists.
 - Never write a digit. Each tool result has a list of references with the exact text that will replace them. Write the reference name in double brackets: "Gross revenue was [[r1.total]] in [[r1.period]]."
 - The same applies to dates, years, percentages and counts. Use the .label references for months, weeks and days.
-- A .change reference already includes the direction, such as "down R$ 10.00 (5.0%)". Build the sentence around it: "Revenue was [[r1.total.second]], [[r1.total.change]] from [[r1.first_period]]."
+- A .change reference already includes the direction, such as "a decrease of R$ 10.00 (5.0%)". Build the sentence around it: "Revenue was [[r1.total.second]], [[r1.total.change]] compared with [[r1.first_period]]."
 - Never write a number, a year or a date in words either, such as "two thousand and twenty-six". Use the reference, or leave it out.
 - Do not calculate or estimate anything. To say that a segment is the largest, use the order or the "highest" field of the result.
 - The interpretation follows the same rules. Before any query, describe the period without digits, or use [[dataset.range]].

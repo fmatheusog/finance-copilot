@@ -49,10 +49,11 @@ export function formatCount(count: number, language: Language): string {
 }
 
 /**
- * Writes a change with its direction, such as "down R$1,200.00 (12.0%)".
+ * Writes a change with its direction, such as "a decrease of R$1,200.00 (12.0%)".
  *
  * The direction is part of the text on purpose. If the model only received the size of the
- * change, it could write "rose" next to a fall.
+ * change, it could write "rose" next to a fall. It is a noun in both languages because that
+ * fits in more sentences, as the first live answers showed.
  */
 export function formatChange(metric: MetricId, change: Change, language: Language): string {
   const { difference, relative_change } = change
@@ -70,7 +71,10 @@ export function formatChange(metric: MetricId, change: Change, language: Languag
 
   const percent =
     relative_change === null ? '' : ` (${formatPercent(Math.abs(relative_change), language)})`
-  const direction = difference > 0 ? { en: 'up', pt: 'alta de' } : { en: 'down', pt: 'queda de' }
+  const direction =
+    difference > 0
+      ? { en: 'an increase of', pt: 'alta de' }
+      : { en: 'a decrease of', pt: 'queda de' }
   return `${direction[language]} ${amount}${percent}`
 }
 
