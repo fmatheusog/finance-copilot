@@ -3,9 +3,71 @@
 # The passwords here are only for local use. They can be in the repository because
 # the database accepts connections only from this machine and has fictional data.
 # The Ansible playbook does not use them.
+#
+# `docker compose up --build --wait` starts everything at http://localhost:4131.
 name: finance-copilot
 
 services:
+  # The page and the API.
+  app:
+    image: finance-copilot
+    build: &build
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      QUERY_PASSWORD: ${QUERY_PASSWORD:-local-query}
+      AUDIT_PASSWORD: ${AUDIT_PASSWORD:-local-audit}
+      # Both are optional. Without the key, only the samples can be asked.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    ports:
+      # Only this machine can connect, because there is no login (ADR 0001).
+      - 127.0.0.1:${APP_PORT:-4131}:4131
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - --eval
+        - "fetch('http://127.0.0.1:4131/api/v1/health').then((r) => process.exit(r.ok ? 0 : 1))"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    # Longer than the limit of a call to the model, so that an answer in progress can end.
+    stop_grace_period: 35s
+    # The process needs none of these, so an attacker who controls it does not get them.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  # Prepares the database and ends. Running it again changes nothing that is already there.
+  # It is the only service with the password of the owner.
+  setup:
+    image: finance-copilot
+    build: *build
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - >-
+        node db/src/commands/migrate.ts &&
+        node db/src/commands/seed.ts &&
+        node db/src/commands/purge-audit.ts
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-local-owner}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
   db:
     # Pinned by digest, so that the same commit always runs the same image.
     image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
