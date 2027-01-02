@@ -18,6 +18,7 @@
   --desk: light-dark(#dfe9e2, #0b1210);
   --sheet: light-dark(#fcfdfb, #141e1a);
   --bar: light-dark(#e7f1e9, #1c2a25);
+  --tab: light-dark(#e7f1e9, #101916);
   --ink: light-dark(#12211b, #e7efea);
   --ink-soft: light-dark(#475950, #a6b7ae);
   --rule: light-dark(#c3d1c8, #30403a);
@@ -64,6 +65,7 @@
   --color-desk: var(--desk);
   --color-sheet: var(--sheet);
   --color-bar: var(--bar);
+  --color-tab: var(--tab);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-rule: var(--rule);

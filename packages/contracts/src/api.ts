@@ -43,6 +43,8 @@ export const ApiErrorSchema = Type.Object({
       'invalid_request',
       'no_session',
       'not_found',
+      // Another answer is still in progress. Unlike `rate_limited`, it ends by itself soon.
+      'busy',
       'rate_limited',
       'live_unavailable',
       'internal',

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --mode demo",
     "build": "vite build",
     "build:demo": "vite build --mode demo",
     "types": "tsc -p ."
@@ -13,7 +14,8 @@
     "@fontsource-variable/archivo": "^6.0.2",
     "@fontsource-variable/commit-mono": "^6.0.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "typebox": "^1.4.13"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

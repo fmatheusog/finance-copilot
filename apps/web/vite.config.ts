@@ -7,11 +7,12 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { serveSyntheticAnswers } from './src/testing/serve-synthetic-answers.ts'
 
 export default defineConfig(({ command, mode }) => ({
   // GitHub Pages serves the demo in a folder with the name of the repository.
   base: command === 'build' && mode === 'demo' ? '/finance-copilot/' : '/',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), ...(mode === 'demo' ? [serveSyntheticAnswers()] : [])],
   server: {
     host: '127.0.0.1',
     port: 4130,
