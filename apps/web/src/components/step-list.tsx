@@ -10,7 +10,7 @@ export function StepList({ answer }: { answer: Answer }) {
       <h3 id="steps-title" className="text-ui font-bold">
         {texts.answer.steps}
       </h3>
-      <ol className="mt-2">
+      <ol className="@container mt-2">
         {answer.steps.map((step) => (
           <StepRow key={step.id} step={step} ended={answer.phase !== 'running'} />
         ))}
@@ -29,7 +29,8 @@ function StepRow({ step, ended }: { step: Step; ended: boolean }) {
   // A query that was running when the answer ended will never finish.
   const status = step.status === 'running' && ended ? 'unfinished' : step.status
   return (
-    <li className="grid grid-cols-[2.5rem_1fr_auto] gap-x-2 px-3 py-2.5 odd:bg-bar">
+    // With enlarged text, the status goes below the description in a narrow column.
+    <li className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-2 px-3 py-2.5 odd:bg-bar @xs:grid-cols-[2.5rem_minmax(0,1fr)_auto]">
       <span className="font-mono font-bold">{step.id}</span>
       <div>
         <p className="font-bold">{description?.metric ?? texts.step.unknownRequest}</p>
@@ -41,7 +42,7 @@ function StepRow({ step, ended }: { step: Step; ended: boolean }) {
         ) : null}
       </div>
       <p
-        className={`flex h-[1.45em] items-center gap-2 text-note ${problem ? 'font-bold text-alert' : 'text-ink-soft'}`}
+        className={`col-start-2 flex min-h-[1.45em] items-center gap-2 text-note wrap-anywhere @xs:col-start-auto ${problem ? 'font-bold text-alert' : 'text-ink-soft'}`}
       >
         {status === 'running' ? (
           <span aria-hidden="true" className="size-2 bg-pine motion-safe:animate-pulse" />

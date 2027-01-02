@@ -8,7 +8,12 @@ import type { ComponentProps } from 'react'
 export const Tabs = TabsPrimitive.Root
 
 export function TabsList(props: ComponentProps<typeof TabsPrimitive.List>) {
-  return <TabsPrimitive.List className="flex gap-5 border-b border-rule" {...props} />
+  return (
+    <TabsPrimitive.List
+      className="flex flex-wrap gap-x-5 gap-y-1 border-b border-rule"
+      {...props}
+    />
+  )
 }
 
 export function TabsTrigger(props: ComponentProps<typeof TabsPrimitive.Trigger>) {
