@@ -271,6 +271,27 @@ importers:
         specifier: ^1.4.13
         version: 1.4.13
 
+  packages/evals:
+    dependencies:
+      '@finance-copilot/agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@finance-copilot/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@finance-copilot/db':
+        specifier: workspace:*
+        version: link:../../db
+      '@finance-copilot/metrics':
+        specifier: workspace:*
+        version: link:../metrics
+      kysely:
+        specifier: ^0.29.10
+        version: 0.29.10
+      typebox:
+        specifier: ^1.4.13
+        version: 1.4.13
+
   packages/metrics:
     dependencies:
       '@finance-copilot/contracts':

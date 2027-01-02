@@ -37,7 +37,9 @@ The checks:
 3. **Outcome:** the agent ends by calling a tool that states the outcome: answered, partly answered or declined. Nothing depends on recognizing phrases in two languages.
 4. **Language:** the answer is in the language of the question.
 
-Approval rate and average order value have no contribution by segment. For these, the question names the expected segment, and the answer must refer to its value in both periods.
+Approval rate and average order value have no contribution by segment. For these, the question names the expected segment, and the answer must refer to its value in both periods or to the change that the application calculated from them.
+
+A grouping is right when the expected reference exists, because `r1.pix` is only there in a result grouped by payment method. A segment found by a filter instead of a grouping is also right. The language is detected by counting common words of each language in the text that the model wrote.
 
 This does not measure style, or whether the text describes a correct number badly. Those are read by a person before each release.
 
