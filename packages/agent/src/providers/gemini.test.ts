@@ -3,7 +3,7 @@
  *
  * Whether the real service accepts these requests is checked by the live evaluation.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ModelRequest } from '../provider.ts'
 import { TOOLS } from '../tools.ts'
 import { createGeminiProvider, GEMINI_MODEL } from './gemini.ts'
@@ -82,6 +82,27 @@ describe('Gemini provider', () => {
     const { provider, sent } = fakeNetwork(failure(503), success)
     expect((await provider.next(request)).toolCalls).toHaveLength(1)
     expect(sent).toHaveLength(2)
+  })
+
+  it('keeps the code of a network failure, which says what to fix', async () => {
+    const fetch = async () => {
+      const cause = Object.assign(new Error('getaddrinfo'), { code: 'ENOTFOUND' })
+      throw new TypeError('fetch failed', { cause })
+    }
+    await expect(createGeminiProvider(KEY, { fetch }).next(request)).rejects.toMatchObject({
+      code: 'model_unavailable',
+      message: 'Gemini could not be reached: ENOTFOUND',
+    })
+  })
+
+  // Vertex AI is a paid service, and this variable may exist for another project.
+  it('never uses Vertex AI, whatever the environment says', async () => {
+    vi.stubEnv('GOOGLE_GENAI_USE_VERTEXAI', 'true')
+    vi.stubEnv('GOOGLE_GENAI_USE_ENTERPRISE', 'true')
+    const { provider, sent } = fakeNetwork(success)
+    await provider.next(request)
+    vi.unstubAllEnvs()
+    expect(new URL(sent[0]?.url ?? '').hostname).toBe('generativelanguage.googleapis.com')
   })
 
   it('reports an answer blocked by a filter', async () => {

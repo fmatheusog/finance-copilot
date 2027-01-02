@@ -35,7 +35,7 @@ export const GEMINI_SETTINGS = {
   thinkingLevel: ThinkingLevel.LOW,
 } as const
 
-/** Time for one call to the model, including the retries of the SDK. */
+/** Longest time for one call to the model, with its retries. */
 const TIMEOUT_MS = 30_000
 
 /** Replaced only in tests, and to try another model before adopting it. */
@@ -50,11 +50,13 @@ export function createGeminiProvider(
 ): ModelProvider {
   const client = new GoogleGenAI({
     apiKey,
+    // Without this, a variable in the environment could send the calls to Vertex AI, which is
+    // a paid service.
+    vertexai: false,
     httpOptions: {
-      timeout: TIMEOUT_MS,
+      ...(fetch && { fetch }),
       // Only failures of the server are repeated. Repeating a 429 would spend the quota that
       // has just ended.
-      ...(fetch && { fetch }),
       retryOptions: { attempts: 3, httpStatusCodes: [500, 502, 503, 504] },
     },
   })
@@ -62,29 +64,33 @@ export function createGeminiProvider(
   return {
     model,
     async next(request, signal) {
-      try {
-        const response = await client.models.generateContent({
-          model,
-          contents: request.history.map(toContent),
-          config: toConfig(request, signal),
-        })
-        const content = response.candidates?.[0]?.content
-        // Happens when a filter blocks the answer. There is nothing to show or to continue.
-        if (!content) {
-          const reason =
-            response.promptFeedback?.blockReason ?? response.candidates?.[0]?.finishReason
-          throw new ProviderError('model_unavailable', `Gemini gave no content: ${reason}`)
-        }
-        return toTurn(content, response.usageMetadata)
-      } catch (error) {
-        signal?.throwIfAborted()
-        throw toProviderError(error)
+      // The time limit of the SDK starts again in each retry. This one covers all of them.
+      const timeLimit = AbortSignal.timeout(TIMEOUT_MS)
+      const parameters = {
+        model,
+        contents: request.history.map(toContent),
+        config: toConfig(request, signal ? AbortSignal.any([signal, timeLimit]) : timeLimit),
       }
+      // Only the call is inside. A mistake in our own conversion must not look like an outage.
+      const response = await client.models.generateContent(parameters).catch((error: unknown) => {
+        signal?.throwIfAborted()
+        throw timeLimit.aborted
+          ? new ProviderError('model_unavailable', 'Gemini took too long to answer')
+          : toProviderError(error)
+      })
+
+      const [candidate] = response.candidates ?? []
+      // Happens when a filter blocks the answer. There is nothing to show or to continue.
+      if (!candidate?.content) {
+        const reason = response.promptFeedback?.blockReason ?? candidate?.finishReason
+        throw new ProviderError('model_unavailable', `Gemini gave no content: ${reason}`)
+      }
+      return toTurn(candidate.content, response.usageMetadata)
     },
   }
 }
 
-function toConfig(request: ModelRequest, signal: AbortSignal | undefined): GenerateContentConfig {
+function toConfig(request: ModelRequest, signal: AbortSignal): GenerateContentConfig {
   return {
     systemInstruction: request.system,
     temperature: GEMINI_SETTINGS.temperature,
@@ -101,7 +107,7 @@ function toConfig(request: ModelRequest, signal: AbortSignal | undefined): Gener
     ],
     // ANY makes the model always call a tool, so an answer can only end through `finish`.
     toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.ANY } },
-    ...(signal && { abortSignal: signal }),
+    abortSignal: signal,
   }
 }
 
@@ -150,16 +156,21 @@ function toTurn(
 /**
  * Turns any failure into one of the two that the visitor can understand.
  *
- * The original message is kept only as a status code. Messages of HTTP libraries can
- * include headers and addresses, and this error ends up in the logs.
+ * The original message is not kept, only a status or a code such as ENOTFOUND. Messages of
+ * HTTP libraries can include headers and addresses, and this error ends up in the logs.
  */
 function toProviderError(error: unknown): ProviderError {
-  if (error instanceof ProviderError) return error
   if (error instanceof ApiError) {
     return error.status === 429
       ? new ProviderError('quota_exhausted', 'Gemini refused the request: quota exhausted (429)')
       : new ProviderError('model_unavailable', `Gemini failed with status ${error.status}`)
   }
-  const name = error instanceof Error ? error.name : 'unknown error'
-  return new ProviderError('model_unavailable', `Gemini could not be reached: ${name}`)
+  return new ProviderError('model_unavailable', `Gemini could not be reached: ${codeOf(error)}`)
+}
+
+/** Finds the code of a network failure, which `fetch` hides inside the cause of its error. */
+function codeOf(error: unknown): string {
+  if (!(error instanceof Error)) return 'unknown error'
+  const { cause } = error
+  return cause instanceof Error && 'code' in cause ? String(cause.code) : error.name
 }
