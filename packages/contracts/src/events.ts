@@ -22,7 +22,12 @@ export const MAX_QUESTION_LENGTH = 500
 /** Body of a question. The store is not here: it comes from the session (ADR 0009). */
 export const QuestionSchema = Type.Object(
   {
-    question: Type.String({ minLength: 1, maxLength: MAX_QUESTION_LENGTH, pattern: '\\S' }),
+    question: Type.String({
+      maxLength: MAX_QUESTION_LENGTH,
+      // Something besides spaces, and never the NUL character. PostgreSQL cannot store it, so
+      // the question would be answered without leaving an audit entry.
+      pattern: '^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$',
+    }),
     language: Type.Enum(LANGUAGES),
   },
   { additionalProperties: false },

@@ -3,6 +3,7 @@
  *
  * | Request | Answer |
  * |---|---|
+ * | `GET /api/v1/health` | 200 when the API and its database work |
  * | `GET /api/v1/status` | `StatusSchema` |
  * | `POST /api/v1/session` with `SessionSchema` | 204, and a cookie that keeps the store |
  * | `GET /api/v1/samples` | List of `SampleSchema` of the store in the session |
