@@ -11,7 +11,12 @@
   vars:
     home: /opt/finance-copilot
     # There are no defaults for these: compose.yaml has some, and they are public (ADR 0011).
-    required_secrets: [superuser_password, owner_password, query_password, audit_password, session_secret]
+    required_secrets:
+      - superuser_password
+      - owner_password
+      - query_password
+      - audit_password
+      - session_secret
 
   tasks:
     # The API needs 32 characters to sign the session. The passwords follow the same rule, to
