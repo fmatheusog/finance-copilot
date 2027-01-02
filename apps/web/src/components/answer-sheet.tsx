@@ -13,6 +13,7 @@ interface AnswerSheetProps {
   answer: Answer
   store: Store | undefined
   onStop: () => void
+  onRepeat: () => void
 }
 
 /**
@@ -22,7 +23,7 @@ interface AnswerSheetProps {
  * Everything inside uses the language of the answer, including the labels. If the visitor
  * changes the language of the page later, the sheet stays a document in one language.
  */
-export function AnswerSheet({ answer, store, onStop }: AnswerSheetProps) {
+export function AnswerSheet({ answer, store, onStop, onRepeat }: AnswerSheetProps) {
   return (
     <LanguageProvider language={answer.language}>
       <article
@@ -35,7 +36,7 @@ export function AnswerSheet({ answer, store, onStop }: AnswerSheetProps) {
           {answer.steps.length > 0 || answer.phase === 'running' ? (
             <StepList answer={answer} />
           ) : null}
-          <Outcome answer={answer} />
+          <Outcome answer={answer} onRepeat={onRepeat} />
         </div>
       </article>
     </LanguageProvider>
@@ -43,7 +44,7 @@ export function AnswerSheet({ answer, store, onStop }: AnswerSheetProps) {
 }
 
 /** The question, who answers it and the button to stop. */
-function SheetHeader({ answer, store, onStop }: AnswerSheetProps) {
+function SheetHeader({ answer, store, onStop }: Omit<AnswerSheetProps, 'onRepeat'>) {
   const { phase, question } = answer
   const title = useRef<HTMLHeadingElement>(null)
 
@@ -120,8 +121,16 @@ const NEEDS_LIVE_MODEL: ReadonlySet<FailureCode> = new Set([
   'rate_limited',
 ])
 
+/** Failures that can end by themselves. The others need time or another question. */
+const MAY_WORK_NOW: ReadonlySet<FailureCode> = new Set([
+  'busy',
+  'connection_lost',
+  'internal',
+  'model_unavailable',
+])
+
 /** The text, or the reason why there is none. */
-function Outcome({ answer }: { answer: Answer }) {
+function Outcome({ answer, onRepeat }: Pick<AnswerSheetProps, 'answer' | 'onRepeat'>) {
   const { texts } = useTexts()
   const { phase, sample, text, noText, failure, origin } = answer
   return (
@@ -142,6 +151,7 @@ function Outcome({ answer }: { answer: Answer }) {
           <FailureNotice
             failure={failure}
             offerSamples={!sample && NEEDS_LIVE_MODEL.has(failure.code)}
+            onRetry={MAY_WORK_NOW.has(failure.code) ? onRepeat : undefined}
           />
           {origin ? (
             <p className="mt-2 text-note text-ink-soft">

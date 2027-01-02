@@ -307,6 +307,42 @@ describe('failures', () => {
     await expectNoAccessibilityProblems()
   })
 
+  it('repeats the same question when the visitor tries again', async () => {
+    const { user, source, send } = await open()
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await user.clear(screen.getByLabelText('Your question'))
+    await send({ code: 'connection_lost' })
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(source.ask).toHaveBeenCalledTimes(2)
+    expect(source.ask).toHaveBeenLastCalledWith(
+      { question: 'How much?', language: 'en' },
+      expect.any(AbortSignal),
+    )
+    expect(screen.getByRole('heading', { name: 'How much?' })).toHaveFocus()
+    await send(...eventsOf('declined', null))
+    expect(screen.getByText(/January 1, 2025/)).toBeVisible()
+  })
+
+  it('repeats a sample as a sample', async () => {
+    const { user, source, send } = await openSample()
+    await send({ type: 'error', code: 'internal' })
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(source.askSample).toHaveBeenCalledTimes(2)
+    expect(source.askSample).toHaveBeenLastCalledWith('card-drop-en', expect.any(AbortSignal))
+    expect(source.ask).not.toHaveBeenCalled()
+  })
+
+  // Asking at once would fail again, and count one more question.
+  it.each<Failure>([{ code: 'quota_exhausted' }, { code: 'rate_limited', retryAfter: 30 }])(
+    'does not offer to repeat after %o',
+    async (failure) => {
+      const { send } = await openSample()
+      await send(failure)
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+    },
+  )
+
   it('suggests the samples only after a question that needed the live model', async () => {
     const { user, send } = await openSample()
     const suggestion = /sample questions still work/

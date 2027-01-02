@@ -81,6 +81,7 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
                       answer={answer}
                       store={storeOf(answer.origin?.store ?? copilot.store ?? undefined)}
                       onStop={copilot.stop}
+                      onRepeat={copilot.repeat}
                     />
                   </SheetBoundary>
                 ) : (

@@ -38,6 +38,8 @@ export interface Copilot {
   notice: StoreNotice | null
   ask: (question: string, language: Language) => void
   askSample: (sample: Sample) => void
+  /** Asks again what is on screen, when it failed. */
+  repeat: () => void
   stop: () => void
   chooseStore: (store: StoreId) => void
   /** Each one reads again only what failed, and keeps the rest of the page as it is. */
@@ -101,23 +103,29 @@ export function useCopilot(source: AnswerSource): Copilot {
     }
   }
 
+  const ask = (question: string, language: Language) =>
+    void play({ question, language }, null, (signal) => source.ask({ question, language }, signal))
+
+  const askSample = (sample: Sample) =>
+    void play(sample, sample, async function* (signal) {
+      // Another tab may have changed the store of the session, which would not have this
+      // sample. A free question follows the session, but a sample belongs to one store.
+      await source.selectStore(sample.store)
+      yield* source.askSample(sample.id, signal)
+    })
+
   return {
     status,
     store: current,
     samples,
     answer,
     notice,
-    ask: (question, language) =>
-      void play({ question, language }, null, (signal) =>
-        source.ask({ question, language }, signal),
-      ),
-    askSample: (sample) =>
-      void play(sample, sample, async function* (signal) {
-        // Another tab may have changed the store of the session, which would not have this
-        // sample. A free question follows the session, but a sample belongs to one store.
-        await source.selectStore(sample.store)
-        yield* source.askSample(sample.id, signal)
-      }),
+    ask,
+    askSample,
+    repeat() {
+      if (answer?.sample) askSample(answer.sample)
+      else if (answer) ask(answer.question, answer.language)
+    },
     stop() {
       running.current?.abort()
       dispatch({ type: 'stopped' })
