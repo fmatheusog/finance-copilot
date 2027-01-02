@@ -62,5 +62,9 @@ export function connect(url: string, options: { maxConnections?: number } = {}):
     connectionTimeoutMillis: 5_000,
     types,
   })
+  // The pool keeps idle connections open. If the database restarts, the error of an idle
+  // connection belongs to no query, and without a listener it would stop the process. The
+  // pool replaces the connection by itself.
+  pool.on('error', (error) => console.error('Idle database connection lost:', error.message))
   return new Kysely<Database>({ dialect: new PostgresDialect({ pool }) })
 }

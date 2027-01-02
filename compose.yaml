@@ -23,7 +23,8 @@ services:
       - ./db/docker/create-roles.sh:/docker-entrypoint-initdb.d/create-roles.sh:ro
       - db-data:/var/lib/postgresql
     healthcheck:
-      # Checks the application database, which exists only after the script above.
+      # The address matters: while the script above runs, PostgreSQL only answers on a
+      # local socket. Checking over the network waits for the script to finish.
       test: [CMD, pg_isready, --username, copilot_owner, --dbname, copilot, --host, 127.0.0.1]
       interval: 2s
       timeout: 3s
