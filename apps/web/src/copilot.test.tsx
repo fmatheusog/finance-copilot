@@ -86,6 +86,17 @@ describe('asking a question', () => {
     expect(source.ask).not.toHaveBeenCalled()
   })
 
+  // The session still has the previous store, so the answer would be about the wrong one.
+  it('does not send a question while the store is changing', async () => {
+    const { user, source } = await open()
+    source.samples.mockReturnValueOnce(new Promise(() => {}))
+    await user.click(screen.getByRole('radio', { name: 'Boreal Casa' }))
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
+    expect(screen.getByLabelText('Your question')).toHaveValue('How much?')
+    expect(source.ask).not.toHaveBeenCalled()
+  })
+
   it('warns about personal data next to the field', async () => {
     await open()
     expect(screen.getByLabelText('Your question')).toHaveAccessibleDescription(
