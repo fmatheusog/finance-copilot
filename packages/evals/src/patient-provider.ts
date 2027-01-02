@@ -51,6 +51,7 @@ export function patientProvider(
         } catch (error) {
           const next = retryPauses[attempt]
           if (!(error instanceof ProviderError) || next === undefined) throw error
+          console.log(`     ${error.message}. Trying again in ${next / 1000} s`)
           await pause(next)
         }
       }
