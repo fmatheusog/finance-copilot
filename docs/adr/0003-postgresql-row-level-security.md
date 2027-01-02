@@ -20,7 +20,7 @@ Use PostgreSQL and enforce isolation in the database itself:
 
 - **Filtering only in application code:** simpler, but a single mistake exposes data.
 - **One database or schema per store:** stronger separation, but migrations and connections multiply with each store.
-- **SQL Server:** also supports row-level security, but its container requires at least 2 GB of memory, too much for the target server.
+- **SQL Server:** also supports row-level security, but its container needs at least 2 GB of memory, a lot to ask of anyone who wants to try the project locally.
 - **A full ORM:** convenient for writing entities. This project mostly runs aggregations, where staying close to SQL is clearer.
 
 ## Consequences

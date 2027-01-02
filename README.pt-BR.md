@@ -2,20 +2,21 @@
 
 [English](README.md) | **Português**
 
-Um assistente de IA que responde perguntas sobre dados financeiros em linguagem natural e mostra de onde veio cada número.
+Um assistente de IA que responde a perguntas sobre as finanças de uma loja on-line em linguagem natural e mostra de onde veio cada número.
 
-> **Status:** em planejamento. Nada foi implementado ainda; este README descreve o desenho pretendido.
+> **Status:** em planejamento. Nada foi implementado ainda; este README descreve o que será construído.
 
 ## Problema
 
-Dashboards respondem às perguntas que alguém previu. Uma pergunta nova, como "por que a receita caiu em março?", geralmente significa esperar por um analista. Um modelo de linguagem pode encurtar essa espera, mas só se as respostas puderem ser conferidas e se ele nunca conseguir acessar os dados de outro cliente.
+Dashboards respondem às perguntas que alguém previu. Uma pergunta nova, como "quais formas de pagamento puxaram a queda da receita em março?", geralmente significa esperar por um analista. Um modelo de linguagem pode encurtar essa espera, mas só se as respostas puderem ser conferidas e se ele nunca conseguir acessar os dados de outra loja.
 
 ## Princípios
 
 1. **Respostas verificáveis.** Todo número aponta para a consulta que o gerou.
-2. **Segurança fora do prompt.** O acesso só de leitura e o isolamento entre clientes são garantidos pelo banco de dados, não por instruções ao modelo.
-3. **Qualidade medida.** Um conjunto de perguntas com resposta conhecida protege cada mudança, e uma queda de qualidade bloqueia o merge.
-4. **Custo zero como premissa.** A demo pública usa o plano gratuito de um modelo, sem cobrança habilitada, limita o uso por visitante e recorre a respostas gravadas para as perguntas de exemplo.
+2. **O modelo nunca escreve SQL.** Ele escolhe em um catálogo de métricas definidas, e a aplicação monta a consulta ([por quê](docs/adr/0004-metric-catalog.md)).
+3. **Segurança fora do prompt.** O acesso somente leitura e o isolamento entre lojas são garantidos pelo banco de dados, não por instruções ao modelo ([como](docs/adr/0003-postgresql-row-level-security.md)).
+4. **Qualidade medida.** Todo pull request reexecuta respostas gravadas do modelo. Mudar o prompt, as ferramentas ou o modelo também exige uma avaliação ao vivo aprovada antes do merge ([como](docs/adr/0006-evaluation-gate.md)).
+5. **Custo zero como premissa.** A demo pública é um site estático com respostas gravadas de execuções reais, e avisa isso na tela. O sistema completo, com o modelo ao vivo, roda localmente com um comando. Sem uma chave de API, ele funciona com as respostas gravadas.
 
 ## Documentação
 
@@ -34,16 +35,16 @@ flowchart LR
     W -->|streaming| A[API e agente]
     A --> M[Modelo de linguagem]
     A --> T[Ferramentas de consulta]
-    T -->|só leitura, por cliente| D[(PostgreSQL)]
+    T -->|somente leitura, por loja| D[(PostgreSQL)]
     A --> L[Auditoria e métricas]
     E[Avaliações no CI] --> A
 ```
 
 ## Escopo planejado
 
-- **Front-end:** chat com streaming, gráficos dentro da conversa, visualização de cada passo do agente
-- **Back-end:** agente com ferramentas, validação de consultas, isolamento entre clientes, histórico e auditoria
-- **Infraestrutura:** contêineres, infraestrutura como código, CI/CD, monitoramento de cota e latência
+- **Front-end:** chat com os passos ao vivo, gráficos dentro da conversa, a consulta por trás de cada número
+- **Back-end:** agente com ferramentas, catálogo de métricas, isolamento entre lojas, auditoria
+- **Infraestrutura:** contêineres, CI, playbook Ansible testado no CI, logs estruturados e métricas
 
 **Fora do escopo:** alterar dados financeiros, dar conselhos financeiros e usar dados reais de clientes. Todos os dados serão fictícios.
 
@@ -55,7 +56,7 @@ flowchart LR
 | Back-end | Node.js, TypeScript, Fastify |
 | Banco de dados | PostgreSQL |
 | Modelo de linguagem | Plano gratuito do Gemini, atrás de uma interface que permite trocar de provedor |
-| Infraestrutura | Docker Compose em uma única VPS, provisionada com Ansible |
+| Infraestrutura | Docker Compose, GitHub Actions, GitHub Pages para a demo, playbook Ansible testado no CI contra um contêiner (não há servidor no ar) |
 
 ## Roadmap
 
@@ -63,7 +64,7 @@ flowchart LR
 - [ ] **Fundação:** estrutura do repositório, CI, banco de dados, base fictícia e isolamento entre lojas
 - [ ] **Métricas:** catálogo e API de consulta
 - [ ] **Agente:** ferramentas, streaming e conferência dos números
-- [ ] **Avaliação:** conjunto de perguntas, execução gravada e ao vivo, bloqueio de merge
 - [ ] **Aplicação web:** chat, gráficos, passos e consultas visíveis
-- [ ] **Robustez:** limites de uso, monitoramento e revisão de acessibilidade
-- [ ] **Deploy:** configuração do servidor e demo pública
+- [ ] **Avaliação:** conjunto de perguntas, execuções gravadas e ao vivo, bloqueio de merge
+- [ ] **Robustez:** limites de uso, monitoramento, revisão de segurança e de acessibilidade
+- [ ] **Entrega:** ambiente local com um comando, playbook Ansible testado no CI, demo estática
