@@ -37,7 +37,7 @@ export function TextColumn({ children }: { children: ReactNode }) {
       {...reachable}
       className="self-start lg:sticky lg:top-4 lg:-m-4 lg:max-h-[calc(100svh-2rem)] lg:overflow-y-auto lg:p-4"
     >
-      <div ref={content} className="grid content-start gap-6">
+      <div ref={content} className="grid grid-cols-1 content-start gap-6">
         {children}
       </div>
     </div>
