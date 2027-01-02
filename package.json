@@ -15,6 +15,7 @@
     "db:up": "docker compose up --detach --wait db",
     "db:migrate": "pnpm --filter @finance-copilot/db run migrate",
     "db:seed": "pnpm --filter @finance-copilot/db run seed",
+    "db:purge-audit": "pnpm --filter @finance-copilot/db run purge-audit",
     "benchmark": "pnpm --filter @finance-copilot/metrics run benchmark",
     "fix": "biome check --write ."
   },
