@@ -8,7 +8,9 @@ import {
   type AnswerEvent,
   ComparisonRequestSchema,
   type ComparisonResult,
+  DIMENSIONS,
   type Filters,
+  formatSegment,
   type Language,
   MetricRequestSchema,
   type MetricResult,
@@ -163,7 +165,7 @@ export async function* answerQuestion(
         hasData = true
         const added = resultReferences(step, result, input.language)
         for (const [name, text] of added) references.set(name, text)
-        reply(describeForModel(result, added))
+        reply(describeForModel(result, added, input.language))
       } catch (error) {
         const failure = expectedFailure(error)
         if (!failure) throw error
@@ -232,13 +234,22 @@ function expectedFailure(
 export function describeForModel(
   result: MetricResult | ComparisonResult,
   added: References,
+  language: Language,
 ): object {
-  const references = Object.fromEntries(added)
-  const total_covers = describeTotal(result.request.filters)
+  const { group_by, filters } = result.request
+  const shared = {
+    total_covers: describeTotal(filters),
+    references: Object.fromEntries(added),
+    // Without these, the identifiers ended up in the text. Dates have their own references.
+    ...(DIMENSIONS.some((dimension) => dimension === group_by) && {
+      names: Object.fromEntries(
+        result.segments.map(({ key }) => [key, formatSegment(key, language)]),
+      ),
+    }),
+  }
   if (result.kind === 'comparison') {
     return {
-      total_covers,
-      references,
+      ...shared,
       // Already in this order for sums. For rates it means nothing, so it is not said.
       segments_order: 'Sums are ordered from the largest change to the smallest.',
       ...(!result.same_length && {
@@ -246,7 +257,7 @@ export function describeForModel(
       }),
     }
   }
-  return { total_covers, references, ...extremes(result.segments) }
+  return { ...shared, ...extremes(result.segments) }
 }
 
 /**

@@ -81,7 +81,7 @@ function exampleResults(): object[] {
   }
   return LANGUAGES.flatMap((language) =>
     [metric, comparison].map((result) =>
-      describeForModel(result, resultReferences('r1', result, language)),
+      describeForModel(result, resultReferences('r1', result, language), language),
     ),
   )
 }

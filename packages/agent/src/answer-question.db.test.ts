@@ -178,6 +178,18 @@ describe('what the total is about', () => {
   })
 })
 
+describe('the names of the segments', () => {
+  // Otherwise "mobile_app" appears in the middle of a sentence.
+  it('are given in the language of the answer, except for dates', async () => {
+    const { received } = await run([
+      [query({ group_by: 'sales_channel' }), query({ group_by: 'month' })],
+      [finish('Done.')],
+    ])
+    expect(received).toContain('"mobile_app":"Mobile app"')
+    expect(received.match(/"names"/g)).toHaveLength(1)
+  })
+})
+
 describe('the highest and the lowest segment', () => {
   // In March, aurora sold R$ 70.01 by boleto, R$ 30.00 by Pix and nothing by card.
   it('are told to the model, which must not compare numbers by itself', async () => {
