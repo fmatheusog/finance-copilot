@@ -41,7 +41,7 @@ Approval rate and average order value have no contribution by segment. For these
 
 A grouping is right when the expected reference exists, because `r1.pix` is only there in a result grouped by payment method. A segment found by a filter instead of a grouping is also right. The language is detected by counting common words of each language in the text that the model wrote.
 
-This does not measure style, or whether the text describes a correct number badly. Those are read by a person before each release.
+This does not measure style, or whether the text describes a correct number badly. Those only appear when the answers are read, which is part of each release.
 
 A metric query can be wrong even when the model chose it correctly. That is covered by separate tests, which compare each metric with values calculated by hand.
 

@@ -103,7 +103,7 @@ export type CheckedText = { ok: true; inlines: Inline[] } | { ok: false; problem
  *
  * Digits are refused even when they come from the question. Otherwise "was revenue 5
  * million?" could get "yes, 5 million" past the check. Of the numbers written as words, only
- * years are detected. A person looks for the others when reading an evaluation.
+ * years are detected. The others only appear when the answers of an evaluation are read.
  */
 export function checkText(text: string, references: References): CheckedText {
   const inlines: Inline[] = []
