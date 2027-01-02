@@ -76,7 +76,7 @@ describe('asking a question', () => {
     expect(screen.getByRole('heading', { name: 'How much?' })).toHaveFocus()
     expect(source.ask).toHaveBeenCalledOnce()
     await send(...eventsOf('declined', null))
-    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'This data cannot answer that' })).toBeVisible()
   })
 
   it('asks again when the previous answer has not ended in the API yet', async () => {
@@ -86,7 +86,7 @@ describe('asking a question', () => {
     expect(screen.queryByText('Another answer is still in progress')).not.toBeInTheDocument()
     await waitFor(() => expect(source.ask).toHaveBeenCalledTimes(2))
     await send(...eventsOf('declined', null))
-    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'This data cannot answer that' })).toBeVisible()
   })
 
   it('selects the store again when the session expired, and only explains a second refusal', async () => {
@@ -162,7 +162,7 @@ describe('what arrives late', () => {
     expect(screen.getByRole('radio', { name: 'Aurora Livros' })).toBeChecked()
 
     await send(...eventsOf('declined', null))
-    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'This data cannot answer that' })).toBeVisible()
   })
 
   it('ignores the events of an answer after its store was left', async () => {
@@ -227,7 +227,7 @@ describe('answers without a complete text', () => {
   it('declines and suggests what can be asked', async () => {
     const { send } = await openSample()
     await send(...eventsOf('declined'))
-    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'This data cannot answer that' })).toBeVisible()
     const suggestions = within(screen.getByRole('region', { name: 'You can ask about' }))
     expect(suggestions.getByText('Net revenue')).toBeVisible()
     expect(screen.queryByText('Numbers checked.')).not.toBeInTheDocument()

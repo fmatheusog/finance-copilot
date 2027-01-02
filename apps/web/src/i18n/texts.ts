@@ -82,14 +82,14 @@ const en = {
     understoodAs: 'Understood as:',
     checked: 'Numbers checked',
     checkedNote:
-      'The application wrote each highlighted number from the query beside it. The model wrote the words, which can still be wrong.',
+      'The application wrote each highlighted number from the result of its query. The model wrote the words, which can still be wrong.',
     partly: 'Part of the question is outside the catalog and was not answered.',
-    declined: 'The catalog cannot answer this',
+    declined: 'This data cannot answer that',
     suggestions: 'You can ask about',
     noText: {
       number_check_failed: {
         title: 'The text was discarded',
-        text: 'Twice, the model wrote a number that did not come from a query. The results below come from the database and are still valid.',
+        text: 'Twice, the model wrote a number that did not come from a query. The results come from the database and are still valid.',
       },
       step_limit: {
         title: 'No conclusion',
@@ -269,14 +269,14 @@ const pt: Texts = {
     understoodAs: 'Entendida como:',
     checked: 'Números conferidos',
     checkedNote:
-      'A aplicação escreveu cada número destacado a partir da consulta ao lado. As palavras são do modelo e ainda podem estar erradas.',
+      'A aplicação escreveu cada número destacado a partir do resultado da sua consulta. As palavras são do modelo e ainda podem estar erradas.',
     partly: 'Parte da pergunta está fora do catálogo e não foi respondida.',
-    declined: 'O catálogo não responde a isto',
+    declined: 'Estes dados não respondem a isso',
     suggestions: 'Você pode perguntar sobre',
     noText: {
       number_check_failed: {
         title: 'O texto foi descartado',
-        text: 'Por duas vezes, o modelo escreveu um número que não veio de uma consulta. Os resultados abaixo vêm do banco de dados e continuam válidos.',
+        text: 'Por duas vezes, o modelo escreveu um número que não veio de uma consulta. Os resultados vêm do banco de dados e continuam válidos.',
       },
       step_limit: {
         title: 'Sem conclusão',
