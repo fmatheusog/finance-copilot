@@ -39,13 +39,18 @@ try {
   console.log(`Commit: ${commit}. ${RUNS} runs per query, after ${WARM_UP} to warm up.\n`)
   console.log('| Metric | Grouped by | p50 (ms) | p95 (ms) |\n|---|---|---|---|')
 
+  // An empty database would be very fast and look like a good result.
+  const period = { from: DATASET_START, to: TODAY }
+  const { total } = await queryMetric(db, 'aurora', { metric: 'gross_revenue', period })
+  if (!total.value) throw new Error('The dataset is not loaded. Run pnpm db:seed first.')
+
   let worst = 0
   for (const metric of METRIC_IDS) {
     // The three dimensions run the same query with another column, so one represents them.
-    for (const group_by of [undefined, 'product_category', 'month'] as const) {
+    for (const group_by of [undefined, 'product_category', 'week', 'month'] as const) {
       const times = await measureRequest({
         metric,
-        period: { from: DATASET_START, to: TODAY },
+        period,
         ...(group_by && { group_by }),
       })
       const p95 = percentile(times, 95)

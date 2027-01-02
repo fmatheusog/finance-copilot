@@ -47,7 +47,7 @@ describe('sums', () => {
     }
   })
 
-  // From -2050 to 10000 would be "-588%", which reads as a fall.
+  // From -2050 to 15050 would be "-834%", which reads as a fall.
   it('gives no percentage when the first value is negative', async () => {
     const { total } = await comparePeriods(db, 'aurora', {
       metric: 'net_revenue',
@@ -62,6 +62,20 @@ describe('sums', () => {
 })
 
 describe('rates', () => {
+  // An average is money, so it has a percentage, but its segments do not add up.
+  it('compares averages with their volume and percentage', async () => {
+    const { total } = await comparePeriods(db, 'aurora', {
+      metric: 'average_order_value',
+      ...periods,
+    })
+    expect(total).toEqual({
+      first: { value: 7_525, volume: 2 },
+      second: { value: 5_000.5, volume: 2 },
+      difference: -2_524.5,
+      relative_change: -2_524.5 / 7_525,
+    })
+  })
+
   it('shows both values and volumes in the usual order, without ranking', async () => {
     const { total, segments } = await comparePeriods(db, 'aurora', {
       metric: 'approval_rate',
