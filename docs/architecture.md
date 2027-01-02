@@ -40,7 +40,8 @@ The audit log lives in the same PostgreSQL instance, in a separate schema and be
 | `packages/metrics` | Metric catalog, query building and the only access to store data; does not know about HTTP or the model |
 | `packages/evals` | Evaluation questions, runner, recordings and reports |
 | `db` | Migrations, roles, policies and the dataset generator |
-| `infra` | Docker Compose files and the Ansible playbook |
+| `compose.yaml` | The local system |
+| `infra` | Ansible playbook |
 
 The agent is a package, and not part of the API, because the evaluation runs it without HTTP.
 
