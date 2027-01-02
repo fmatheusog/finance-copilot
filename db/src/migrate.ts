@@ -4,6 +4,7 @@ import { type Migration, Migrator } from 'kysely/migration'
 import * as storeTables from '../migrations/0001_store_tables.ts'
 import * as isolation from '../migrations/0002_store_isolation.ts'
 import * as auditLog from '../migrations/0003_audit_log.ts'
+import * as datasetVersion from '../migrations/0004_dataset_version.ts'
 import type { Database } from './schema.ts'
 
 /**
@@ -14,6 +15,7 @@ const migrations: Record<string, Migration> = {
   '0001_store_tables': storeTables,
   '0002_store_isolation': isolation,
   '0003_audit_log': auditLog,
+  '0004_dataset_version': datasetVersion,
 }
 
 /**

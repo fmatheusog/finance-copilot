@@ -14,8 +14,8 @@ services:
       OWNER_PASSWORD: ${OWNER_PASSWORD:-local-owner}
       QUERY_PASSWORD: ${QUERY_PASSWORD:-local-query}
       AUDIT_PASSWORD: ${AUDIT_PASSWORD:-local-audit}
-      # The second database is for tests, so that they never touch the dataset.
-      APP_DATABASES: ${APP_DATABASES:-copilot copilot_test}
+      # The last two are for tests, so that they never touch the dataset.
+      APP_DATABASES: ${APP_DATABASES:-copilot copilot_test copilot_load_test}
     ports:
       # Only this machine can connect.
       - 127.0.0.1:${DB_PORT:-4132}:5432

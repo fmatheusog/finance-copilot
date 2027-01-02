@@ -43,6 +43,11 @@ interface RefundsTable {
   amount_cents: number
 }
 
+/** The version of the dataset that is loaded. Has one row at most. */
+interface DatasetTable {
+  version: string
+}
+
 /** One row for each question, written when it ends. */
 export interface AuditTable {
   id: string
@@ -64,5 +69,6 @@ export interface Database {
   'shop.orders': OrdersTable
   'shop.payments': PaymentsTable
   'shop.refunds': RefundsTable
+  'shop.dataset': DatasetTable
   'audit.questions': AuditTable
 }

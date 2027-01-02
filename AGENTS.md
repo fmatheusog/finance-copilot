@@ -12,6 +12,7 @@ Requires Node 26 and pnpm.
 | `pnpm check` | Run lint, types and unit tests at the same time, as CI does |
 | `pnpm db:up` | Start PostgreSQL in a container, on port 4132 of this machine |
 | `pnpm db:migrate` | Apply the missing migrations |
+| `pnpm db:seed` | Load the fictional dataset, if this version is not there yet |
 | `pnpm test:db` | Run the tests that need PostgreSQL, in files ending with `.db.test.ts` |
 | `pnpm fix` | Format the code and apply safe lint fixes |
 
