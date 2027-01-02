@@ -25,5 +25,5 @@ A test needs an expected value that a person can calculate. "Revenue last month 
 ## Consequences
 
 - For revenue and refunds, the segments of any dimension add up to the total. A test checks it.
-- A small table with about 20 hand-calculated payments proves each metric. The large dataset is used for performance and for the demo.
+- A small table of payments, short enough to calculate by hand, proves each metric. The large dataset is used for performance and for the demo.
 - The data is simpler than that of a real store, and the README says so.

@@ -10,7 +10,7 @@ The assistant must turn a question into a database query. The common approach is
 
 The model does not write SQL. It chooses from a catalog of metrics, dimensions, periods and filters, and the application builds the parameterized query.
 
-Each catalog entry contains the definition in plain language, the allowed dimensions and the query. The interface shows that definition along with the executed query.
+The catalog has the name of each metric, its definition in plain language and its unit, and every metric accepts the same dimensions. It is shared by the model, the validation and the interface, which shows the definition along with the executed query. The code that builds each query is separate, in `packages/metrics`.
 
 ## Alternatives
 

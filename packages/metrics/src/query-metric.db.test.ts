@@ -58,6 +58,19 @@ describe('totals of March', () => {
 })
 
 describe('segments', () => {
+  // 25051 / 4 orders. The average of the three channels would be 5842, and would give one
+  // order of the marketplace the same weight as two of the website.
+  it('do not become an average of averages in the total', async () => {
+    const period = { from: '2026-02-01', to: '2026-03-31' }
+    const request = { metric: 'average_order_value', group_by: 'sales_channel', period } as const
+    expect((await ask(request)).total).toEqual({ value: 6_262.75, volume: 4 })
+    expect(await valuesOf(request)).toEqual({
+      website: 7_525,
+      mobile_app: 3_000,
+      marketplace: 7_001,
+    })
+  })
+
   it('shows a method without approved payments as zero, instead of leaving it out', async () => {
     expect(await valuesOf({ metric: 'gross_revenue', group_by: 'payment_method' })).toEqual({
       credit_card: 0,
