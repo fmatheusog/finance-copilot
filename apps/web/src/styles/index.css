@@ -116,6 +116,25 @@
   }
 }
 
+/* Use the system palette for bar fills and their legends in forced colors. */
+@utility chart-current {
+  background: var(--pine);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+@utility chart-prior {
+  background: var(--prior);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
 /*
  * A sheet of continuous printer paper. The holes need room, so small screens get a plain
  * sheet.

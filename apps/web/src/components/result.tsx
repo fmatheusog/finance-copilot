@@ -226,10 +226,10 @@ function ComparisonChart({ result, opened }: ResultChartProps & { result: Compar
       legend={
         <p aria-hidden="true" className="mb-4 flex flex-wrap gap-x-5 text-note">
           <span className="flex items-center gap-2">
-            <span className="size-3 bg-prior" /> {names.prior}
+            <span className="size-3 chart-prior" /> {names.prior}
           </span>
           <span className="flex items-center gap-2">
-            <span className="size-3 bg-pine" /> {names.current}
+            <span className="size-3 chart-current" /> {names.current}
           </span>
         </p>
       }

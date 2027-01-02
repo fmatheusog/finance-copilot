@@ -38,7 +38,10 @@ function Today() {
   return (
     <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui md:mt-5">
       {texts.intro.today}
-      <time dateTime={TODAY} className="border-2 border-pine px-2 font-bold">
+      <time
+        dateTime={TODAY}
+        className="min-w-0 wrap-break-word border-2 border-pine px-2 font-bold"
+      >
         {formatDay(TODAY, language)}
       </time>
       {/* On a phone it would push the questions off the first screen. */}
