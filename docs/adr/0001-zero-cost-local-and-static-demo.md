@@ -13,7 +13,7 @@ A public demo of the full system would need a server and would expose a limited 
 - Use only services that cannot charge for usage: no billing enabled, no card on file, no free trials.
 - The full system runs locally with one Docker Compose command. Without a model key, it starts with recorded answers.
 - The public demo is a static site on GitHub Pages. It plays answers recorded from real runs, makes no request to an API or a model, and says so on screen.
-- An Ansible playbook installs the same containers on a server. CI runs it twice against a container: the first run must produce a healthy system, the second must change nothing.
+- An Ansible playbook installs the same containers on a server. CI runs it twice against a container: the first run must produce a healthy system, the second must change nothing. Ports stay open only on the server itself, reachable through an SSH tunnel, because the system has no login.
 - CI uses standard GitHub-hosted runners, which are free for public repositories.
 
 ## Alternatives

@@ -44,7 +44,7 @@ flowchart LR
 - **Back end:** agent with tools, metric catalog, isolation between stores, audit log
 - **Infrastructure:** containers, CI, Ansible playbook tested in CI, structured logs and metrics
 
-**Out of scope:** changing financial data, financial advice, and real customer data. All data will be fictional.
+**Out of scope:** changing financial data, financial advice, and real customer data. All data will be fictional, and simpler than that of a real store: for example, each order has a single product category.
 
 ## Stack
 

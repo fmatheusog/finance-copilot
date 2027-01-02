@@ -47,7 +47,7 @@ Each question is independent: the assistant does not remember the previous one.
 | Approval rate | Approved payment attempts divided by all payment attempts, by count, not amount |
 | Average order value | Gross revenue divided by the number of orders with an approved payment |
 
-Every metric can be grouped and filtered by the three dimensions below and by time.
+Every metric can be filtered by period and by the three dimensions below. It can be grouped by one of them, or by day, week (starting on Monday) or month.
 
 | Dimension | Values |
 |---|---|
@@ -59,6 +59,7 @@ These rules make every result possible to calculate by hand ([ADR 0008](adr/0008
 
 - An order belongs to one category and one channel. It can have several payment attempts, but at most one approved.
 - Each attempt has one date. It is approved or declined on the same day; there are no pending payments.
+- A refund has the payment method, channel and category of the order it returns.
 - Amounts are whole cents in Brazilian reais. Rounding happens only for display: two decimals for money, one for percentages, half away from zero.
 - Periods are calendar dates in the America/Sao_Paulo time zone.
 - "Today" is a fixed date at the end of the dataset, shown on screen. It does not follow the clock.
@@ -66,7 +67,8 @@ These rules make every result possible to calculate by hand ([ADR 0008](adr/0008
 
 ### Comparing periods
 
-- For gross revenue, refunds and net revenue, the contribution of a segment is its difference between the two periods. Segments are ordered by the size of that difference.
+- For gross revenue, refunds and net revenue, the contribution of a segment is its difference between the two periods. Segments are ordered by the size of that difference, ignoring the sign.
+- Percentage change is the difference divided by the value of the first period. When that value is zero or negative, it is shown as "no data".
 - For approval rate and average order value, each segment shows both values and its volume, without a contribution, because the segments do not add up to the total.
 - Changes in approval rate are given in percentage points.
 - Periods of different lengths can be compared, and the answer warns about it.
@@ -113,6 +115,6 @@ There is no login, so choosing a store is not access control: any visitor can op
 | The free model tier shrinks or ends | Replaceable provider and recorded answers ([ADR 0005](adr/0005-model-provider.md)) |
 | The model presents a correlation as a cause | Answers describe which segments changed and do not claim why |
 | The model writes a number that no query returned | The model writes references and the application fills in the values ([ADR 0010](adr/0010-number-references.md)) |
-| Someone types personal information | A notice next to the input explains that questions go to Google, which may use and review them |
+| Someone types personal information | A notice next to the input explains that questions go to Google, which may use and review them, and stay in the local audit log for about 30 days |
 | A recording goes stale | Recordings carry a fingerprint that CI compares with the current code ([ADR 0007](adr/0007-recordings.md)) |
 | Scope grows | Anything outside the first version becomes an issue, not a change to the current milestone |

@@ -46,7 +46,7 @@ flowchart LR
 - **Back-end:** agente com ferramentas, catálogo de métricas, isolamento entre lojas, auditoria
 - **Infraestrutura:** contêineres, CI, playbook Ansible testado no CI, logs estruturados e métricas
 
-**Fora do escopo:** alterar dados financeiros, dar conselhos financeiros e usar dados reais de clientes. Todos os dados serão fictícios.
+**Fora do escopo:** alterar dados financeiros, dar conselhos financeiros e usar dados reais de clientes. Todos os dados serão fictícios e mais simples que os de uma loja real: por exemplo, cada pedido tem uma única categoria de produto.
 
 ## Stack
 

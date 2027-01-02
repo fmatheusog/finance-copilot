@@ -20,7 +20,7 @@ Planning. There is no application code yet, so there are no build or test comman
 4. **The model never calculates or writes numbers.** Tools return the values, and the text refers to them.
 5. **No service that can charge for usage.** Do not add one, even with a free trial.
 6. **Only fictional data.** No real names, documents or accounts, including in tests.
-7. **No secrets in the repository.** Use environment variables and keep an example file without values.
+7. **No secrets in the repository.** Use environment variables and keep an example file without values. The only exception is the set of local defaults in Docker Compose, which the playbook never uses.
 8. **CI never receives the model key.** Do not use `pull_request_target`, and review code before running it with a key.
 
 ## Boundaries

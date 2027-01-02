@@ -13,6 +13,7 @@ A test needs an expected value that a person can calculate. "Revenue last month 
 - Dates use the America/Sao_Paulo time zone. Periods include the first day and exclude the day after the last.
 - Each order has exactly one product category.
 - A payment attempt is approved or declined on the day it was made.
+- A refund has the payment method of the approved payment it returns.
 - The dataset contains planted events, such as a drop in card approvals in March, described in one file that the evaluation also reads.
 
 ## Alternatives

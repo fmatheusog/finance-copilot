@@ -98,7 +98,7 @@ Everything the model produces is treated as untrusted input. So is text that com
 | Expensive queries | Statement timeout, limited period and limited number of groups |
 | Invented numbers | The model writes references, and the application fills in the values |
 | Script, link or image in the model's text | The text is rendered as plain paragraphs, without HTML, links or images |
-| Another site or device using the local API and its quota | Ports open only on the local machine; requests with an unknown `Host` or `Origin` are refused |
+| Another site or device using the local API and its quota | Ports open only on the machine itself, also when installed with Ansible; requests with an unknown `Host` or `Origin` are refused |
 | Quota exhaustion | Limits for question length, questions per session, answers at the same time and model calls per day |
 | Error messages that reveal internals | The browser receives a code and a question identifier; details stay in the logs |
 | Key or personal text in a published recording | Only questions from the evaluation set are recorded, with an allowed list of fields, and CI scans for secrets |
@@ -121,4 +121,4 @@ Choosing a store is not access control, because there is no login. See [ADR 0009
 
 Each question has an identifier that appears in logs, in the audit log and in the interface. The main measurements are time per step, tool calls per question, tokens used, provider errors and rate of failed number checks.
 
-Each question creates one audit entry when it ends, also when it is canceled, with the question, tool calls and outcome. A command run by the owner role deletes entries older than 30 days. Application logs do not contain the text of questions.
+Each question creates one audit entry when it ends, also when it is canceled, with the question, tool calls and outcome. A command run by the owner role deletes entries older than 30 days. Docker Compose runs it at every start, and the Ansible playbook also schedules it daily. The API never receives the owner password. Application logs do not contain the text of questions.
