@@ -60,6 +60,8 @@ jobs:
           pnpm db:migrate
           pnpm db:seed
           pnpm db:seed | grep "already loaded"
+      # Uses the dataset, so it comes after loading it.
+      - run: pnpm test:eval
       # Without this, a container that does not start leaves no clue.
       - name: Show the database log
         if: failure()

@@ -1,0 +1,17 @@
+{
+  "name": "@finance-copilot/evals",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "types": "tsc -p ."
+  },
+  "dependencies": {
+    "@finance-copilot/agent": "workspace:*",
+    "@finance-copilot/contracts": "workspace:*",
+    "@finance-copilot/db": "workspace:*",
+    "@finance-copilot/metrics": "workspace:*",
+    "kysely": "^0.29.10",
+    "typebox": "^1.4.13"
+  }
+}
