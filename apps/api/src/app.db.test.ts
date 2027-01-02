@@ -149,7 +149,14 @@ describe('asking a question', () => {
         outcome: 'answered',
         input_tokens: 300,
         output_tokens: 30,
-        tool_calls: [{ step: 'r1', tool: 'query_metric' }],
+        tool_calls: [
+          {
+            step: 'r1',
+            request: { tool: 'query_metric' },
+            outcome: 'finished',
+            duration_ms: expect.any(Number),
+          },
+        ],
       })
   })
 
@@ -424,6 +431,79 @@ describe('stopping the server', () => {
     const before = performance.now()
     await app.close()
     expect(performance.now() - before).toBeLessThan(2_000)
+  })
+})
+
+describe('logs and measurements', () => {
+  it('audits the answer even if the model sends unusable token counts', async () => {
+    const app = await start({
+      liveProvider: {
+        model: goodModel.model,
+        async next(...parameters) {
+          const turn = await goodModel.next(...parameters)
+          return { ...turn, usage: { inputTokens: -5, outputTokens: 3_000_000_000 } }
+        },
+      },
+    })
+    const events = readEvents((await ask(app, await signIn(app))).body)
+    await expect
+      .poll(() => findEntry(startedId(events)))
+      .toMatchObject({
+        outcome: 'answered',
+        input_tokens: 0,
+        output_tokens: 0,
+      })
+    await expect
+      .poll(async () => (await app.inject('/metrics')).body)
+      .toContain('copilot_question_duration_seconds_count{source="live",outcome="answered"} 1')
+  })
+
+  it('describe a question by its identifier, without its text', async () => {
+    const lines: string[] = []
+    const app = await start({ logger: { stream: { write: (line: string) => lines.push(line) } } })
+    const question = 'Is my friend Maria a customer?'
+    const events = readEvents((await ask(app, await signIn(app), { question })).body)
+    await app.close()
+
+    const finished = lines.map((line) => JSON.parse(line)).find(({ msg }) => /finished/.test(msg))
+    expect(finished).toMatchObject({
+      question_id: startedId(events),
+      outcome: 'answered',
+      steps: [{ step: 'r1', tool: 'query_metric', outcome: 'finished' }],
+      model_calls: [{ outcome: 'answered' }, { outcome: 'answered' }],
+    })
+    expect(lines.join()).not.toContain('Maria')
+  })
+
+  it('count outcomes, steps, tokens and errors of the model', async () => {
+    const answers = [goodModel, goodModel, failingModel(new ProviderError('model_unavailable', ''))]
+    const app = await start({
+      liveProvider: {
+        model: 'scripted',
+        next: (...parameters) => (answers.shift() ?? goodModel).next(...parameters),
+      },
+    })
+    const cookie = await signIn(app)
+    await ask(app, cookie)
+    await ask(app, cookie)
+    await app.inject({
+      method: 'POST',
+      url: `/api/v1/samples/${sample.id}/answers`,
+      headers: { cookie },
+    })
+
+    const question = 'copilot_question_duration_seconds_count'
+    const readAll = async () => (await app.inject('/metrics')).body
+    // Each answer is added just after its response ends.
+    await expect.poll(readAll).toContain(`${question}{source="sample",outcome="answered"} 1`)
+    const lines = (await readAll()).split('\n')
+    const read = (name: string) => lines.find((line) => line.startsWith(name))
+    expect(read(`${question}{source="live",outcome="answered"}`)).toMatch(/ 1$/)
+    expect(read(`${question}{source="live",outcome="model_unavailable"}`)).toMatch(/ 1$/)
+    expect(read('copilot_step_duration_seconds_count')).toMatch(/query_metric.* 2$/)
+    // The sample has tokens in its recording, but nothing was spent now.
+    expect(read('copilot_model_tokens_total{direction="input"}')).toMatch(/ 300$/)
+    expect(read('copilot_refused_texts_total')).toMatch(/ 0$/)
   })
 })
 

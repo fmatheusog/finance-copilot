@@ -55,10 +55,14 @@ export function databaseUrl(
 }
 
 /** Opens a pool of connections. The caller must close it with `destroy()`. */
-export function connect(url: string, options: { maxConnections?: number } = {}): Kysely<Database> {
+export function connect(
+  url: string,
+  options: { maxConnections?: number; idleTimeoutMillis?: number } = {},
+): Kysely<Database> {
   const pool = new pg.Pool({
     connectionString: url,
     max: options.maxConnections ?? 10,
+    idleTimeoutMillis: options.idleTimeoutMillis,
     connectionTimeoutMillis: 5_000,
     types,
   })

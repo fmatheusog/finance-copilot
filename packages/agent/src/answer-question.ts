@@ -56,6 +56,8 @@ export interface AgentContext {
    * message, so without this nobody could tell a wrong key from an outage.
    */
   onProviderError?: (error: ProviderError) => void
+  /** Called for each text with a number that no query returned. The visitor never sees it. */
+  onRefusedText?: () => void
 }
 
 export interface AgentInput {
@@ -140,6 +142,7 @@ export async function* answerQuestion(
           yield { type: 'done' }
           return
         }
+        if (finish.wrongNumbers) context.onRefusedText?.()
         if (finish.wrongNumbers && corrections++ >= LIMITS.textCorrections) {
           yield { type: 'no_answer', reason: 'number_check_failed' }
           yield { type: 'done' }
