@@ -6,7 +6,7 @@ Auditors write their conclusions on working papers: each number carries a small 
 
 Three things carry the identity:
 
-- **The highlighter.** Yellow means one thing in the whole interface: this number leads to its query. It appears in the text, and in the result when the number is opened. Nothing else is yellow, except the promise in the title.
+- **The highlighter.** Yellow means one thing in the whole interface: this number leads to its query. It appears in the text, and in the result when the number is opened. Nothing else is yellow, except the promise in the title and the example that proves it.
 - **The code.** Each query has a code, `r1`, `r2` and so on. The same code is beside the number, in the list of steps and at the top of the result.
 - **The continuous paper.** The sheet has the holes and the pale green bars of accounting printouts. The bars have a job: they guide the eye along the rows of steps and tables.
 
@@ -19,6 +19,7 @@ They are in [`apps/web/src/styles/index.css`](../apps/web/src/styles/index.css).
 | `desk` | `#dfe9e2` | `#0b1210` | Page, behind the sheet |
 | `sheet` | `#fcfdfb` | `#141e1a` | Paper |
 | `bar` | `#e7f1e9` | `#1c2a25` | Alternate rows |
+| `tab` | `#e7f1e9` | `#101916` | Stores behind the selected one |
 | `ink` | `#12211b` | `#e7efea` | Text |
 | `ink-soft` | `#475950` | `#a6b7ae` | Secondary text |
 | `control` | `#6b7d74` | `#74877e` | Borders of fields and buttons |
@@ -46,9 +47,15 @@ Both have the SIL Open Font License and come from npm, so the page makes no requ
 | 768 px | The question and the samples are side by side |
 | 1440 px | The text stays in place on the left while the results scroll on the right, so a number and its evidence are on screen together. A text taller than the window scrolls inside its own column |
 
-The stores are tabs on top of the desk, like dividers in a folder: everything below belongs to one store, and there is never a doubt about which.
+The first screen says what the product is and shows it: a real number beside a part of its query. On large screens this example is next to the title, and on the others it is in the reading guide, so that on a phone the questions come first. The date that the data treats as today takes one line for the same reason.
+
+The stores are tabs on top of the desk, like dividers in a folder: everything below belongs to one store, and there is never a doubt about which. The selected one has the color of the paper and a green edge, which also stays in high contrast.
 
 Selecting a number opens the query inside its own result, and not in a window over the page. The reader sees the number in the text, the chart and the SQL as parts of one document, and a link leads back to the same place in the text.
+
+While an answer is running, the sheet is as tall as the window. When it ends, the sheet shrinks to what it says, and the page keeps its length, so that nothing moves under the eyes of the reader. It ends with a way to the next question, because the field is far above.
+
+A failure that can end by itself has a button to repeat the question. The others, such as the end of the quota, say what still works.
 
 The steps come before the text because they happen first. The space for the text is reserved, with a line that says why it is not there yet.
 
@@ -71,4 +78,5 @@ The interface never calculates. It shows only the values that the tools returned
 - **A dashboard of cards.** It suggests that the numbers are always there, when each one answers a question.
 - **Green for up and red for down.** See above.
 - **A charting library.** Two simple forms do not pay for its size, and its accessibility would have to be written anyway.
+- **An example with blank spaces.** The first version avoided numbers, to not show a result that no run produced. It also showed nothing. The example now is the answer of a sample.
 - **Cream paper and a serif font.** It says "old document", but not accounting, and many products already look like that.

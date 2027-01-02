@@ -13,33 +13,35 @@ interface HeaderProps {
 export function Header({ onLanguageChange }: HeaderProps) {
   const { texts, language } = useTexts()
   return (
-    <header className="flex items-center gap-3 py-4">
-      <p className="mr-auto flex items-center gap-2.5 text-body font-bold">
+    <header className="flex flex-wrap items-center gap-x-3 py-4">
+      <p className="flex flex-1 basis-32 items-center gap-2.5 text-body leading-tight font-bold">
         <Mark />
         Finance Copilot
       </p>
-      <a
-        href={REPOSITORY_URL}
-        className="hidden min-h-11 items-center px-2 underline underline-offset-4 md:flex"
-      >
-        {texts.header.source}
-      </a>
-      <fieldset className="flex" aria-label={texts.header.language}>
-        {LANGUAGES.map((code) => (
-          <button
-            key={code}
-            type="button"
-            lang={code}
-            aria-pressed={code === language}
-            onClick={() => onLanguageChange(code)}
-            className="size-11 rounded font-medium text-ink-soft hover:bg-bar aria-pressed:font-bold aria-pressed:text-ink aria-pressed:underline aria-pressed:decoration-2 aria-pressed:underline-offset-[6px]"
-          >
-            {code.toUpperCase()}
-            <span className="sr-only">: {LANGUAGE_NAMES[code]}</span>
-          </button>
-        ))}
-      </fieldset>
-      <ThemeButton />
+      <div className="flex items-center gap-3">
+        <a
+          href={REPOSITORY_URL}
+          className="hidden min-h-11 items-center px-2 underline underline-offset-4 md:flex"
+        >
+          {texts.header.source}
+        </a>
+        <fieldset className="flex" aria-label={texts.header.language}>
+          {LANGUAGES.map((code) => (
+            <button
+              key={code}
+              type="button"
+              lang={code}
+              aria-pressed={code === language}
+              onClick={() => onLanguageChange(code)}
+              className="size-11 rounded font-medium text-ink-soft hover:bg-bar aria-pressed:font-bold aria-pressed:text-ink aria-pressed:underline aria-pressed:decoration-2 aria-pressed:underline-offset-[6px]"
+            >
+              {code.toUpperCase()}
+              <span className="sr-only">: {LANGUAGE_NAMES[code]}</span>
+            </button>
+          ))}
+        </fieldset>
+        <ThemeButton />
+      </div>
     </header>
   )
 }

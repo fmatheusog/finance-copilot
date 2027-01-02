@@ -21,9 +21,19 @@ const en = {
   intro: {
     title: 'Ask about a store’s money. Check ',
     titleMark: 'every number.',
-    lead: 'Finance Copilot answers questions about three fictional online stores. Each number in an answer leads to the database query that produced it.',
+    lead: 'An AI model answers questions about three fictional online stores. Each number in an answer leads to the database query that produced it.',
     today: 'Today in this data',
-    todayNote: 'The data ends here. “Last month” counts from this date, not from your calendar.',
+    todayNote: '“Last month” counts from this date, not from your calendar.',
+  },
+  example: {
+    before: 'Gross revenue was',
+    after: (period: string) => `in ${period}.`,
+    caption: 'An answer about the store Aurora Livros, and part of its query.',
+  },
+  footer: {
+    author: 'Portfolio project by Felipe Mori.',
+    stack: 'Built with TypeScript, React, Fastify, PostgreSQL and Google Gemini.',
+    source: 'Source code on GitHub',
   },
   demo: {
     notice: 'Recorded demo. Every answer here was recorded from a real run of the system.',
@@ -73,14 +83,15 @@ const en = {
     understoodAs: 'Understood as:',
     checked: 'Numbers checked',
     checkedNote:
-      'The application wrote each highlighted number from the query beside it. The model wrote the words, which can still be wrong.',
+      'The application wrote each highlighted number from the result of its query. The model wrote the words, which can still be wrong.',
     partly: 'Part of the question is outside the catalog and was not answered.',
-    declined: 'The catalog cannot answer this',
+    declined: 'This data cannot answer that',
     suggestions: 'You can ask about',
+    another: 'Ask another question',
     noText: {
       number_check_failed: {
         title: 'The text was discarded',
-        text: 'Twice, the model wrote a number that did not come from a query. The results below come from the database and are still valid.',
+        text: 'Twice, the model wrote a number that did not come from a query. The results come from the database and are still valid.',
       },
       step_limit: {
         title: 'No conclusion',
@@ -165,19 +176,19 @@ const en = {
     },
     rate_limited: {
       title: 'Too many questions',
-      text: 'There is a limit of questions every few minutes. The sample questions still work.',
+      text: 'There is a limit of questions every few minutes.',
     },
     live_unavailable: {
       title: 'The live model is off',
-      text: 'Free questions are paused. The sample questions still work.',
+      text: 'Free questions are paused.',
     },
     quota_exhausted: {
       title: 'The free quota of the model is over for today',
-      text: 'Free questions come back when it renews. The sample questions still work.',
+      text: 'Free questions come back when it renews.',
     },
     model_unavailable: {
       title: 'The model did not answer',
-      text: 'The provider has a problem. Try again later, or use a sample question.',
+      text: 'Its provider has a problem, which usually ends in a few minutes.',
     },
     connection_lost: {
       title: 'The connection was lost',
@@ -198,6 +209,7 @@ const en = {
   } satisfies FailureTexts as FailureTexts,
   failure: {
     retry: 'Try again',
+    samples: 'The sample questions still work.',
     wait: (seconds: number) => `Wait ${seconds} seconds before the next question.`,
     id: 'Question identifier:',
   },
@@ -232,10 +244,19 @@ const pt: Texts = {
   intro: {
     title: 'Pergunte sobre o dinheiro da loja. Confira ',
     titleMark: 'cada número.',
-    lead: 'O Finance Copilot responde a perguntas sobre três lojas on-line fictícias. Cada número da resposta leva à consulta no banco de dados que o gerou.',
+    lead: 'Um modelo de IA responde a perguntas sobre três lojas online fictícias. Cada número da resposta leva à consulta no banco de dados que o gerou.',
     today: 'Hoje, nestes dados',
-    todayNote:
-      'Os dados terminam aqui. “Mês passado” conta a partir desta data, e não do seu calendário.',
+    todayNote: '“Mês passado” conta a partir desta data, e não do seu calendário.',
+  },
+  example: {
+    before: 'A receita bruta foi de',
+    after: (period) => `em ${period}.`,
+    caption: 'Resposta sobre a loja Aurora Livros, e parte da consulta.',
+  },
+  footer: {
+    author: 'Projeto de portfólio de Felipe Mori.',
+    stack: 'Feito com TypeScript, React, Fastify, PostgreSQL e Google Gemini.',
+    source: 'Código-fonte no GitHub',
   },
   demo: {
     notice: 'Demo gravada. Cada resposta aqui foi gravada de uma execução real do sistema.',
@@ -285,14 +306,15 @@ const pt: Texts = {
     understoodAs: 'Entendida como:',
     checked: 'Números conferidos',
     checkedNote:
-      'A aplicação escreveu cada número destacado a partir da consulta ao lado. As palavras são do modelo e ainda podem estar erradas.',
+      'A aplicação escreveu cada número destacado a partir do resultado da sua consulta. As palavras são do modelo e ainda podem estar erradas.',
     partly: 'Parte da pergunta está fora do catálogo e não foi respondida.',
-    declined: 'O catálogo não responde a isto',
+    declined: 'Estes dados não respondem a isso',
     suggestions: 'Você pode perguntar sobre',
+    another: 'Fazer outra pergunta',
     noText: {
       number_check_failed: {
         title: 'O texto foi descartado',
-        text: 'Por duas vezes, o modelo escreveu um número que não veio de uma consulta. Os resultados abaixo vêm do banco de dados e continuam válidos.',
+        text: 'Por duas vezes, o modelo escreveu um número que não veio de uma consulta. Os resultados vêm do banco de dados e continuam válidos.',
       },
       step_limit: {
         title: 'Sem conclusão',
@@ -375,19 +397,19 @@ const pt: Texts = {
     },
     rate_limited: {
       title: 'Perguntas demais',
-      text: 'Há um limite de perguntas a cada poucos minutos. As perguntas de exemplo continuam funcionando.',
+      text: 'Há um limite de perguntas a cada poucos minutos.',
     },
     live_unavailable: {
       title: 'O modelo ao vivo está desligado',
-      text: 'As perguntas livres estão pausadas. As perguntas de exemplo continuam funcionando.',
+      text: 'As perguntas livres estão pausadas.',
     },
     quota_exhausted: {
       title: 'A cota gratuita do modelo acabou por hoje',
-      text: 'As perguntas livres voltam quando ela for renovada. As perguntas de exemplo continuam funcionando.',
+      text: 'As perguntas livres voltam quando ela for renovada.',
     },
     model_unavailable: {
       title: 'O modelo não respondeu',
-      text: 'O provedor está com um problema. Tente mais tarde ou use uma pergunta de exemplo.',
+      text: 'O provedor dele está com um problema, que costuma passar em poucos minutos.',
     },
     connection_lost: {
       title: 'A conexão caiu',
@@ -408,6 +430,7 @@ const pt: Texts = {
   },
   failure: {
     retry: 'Tentar de novo',
+    samples: 'As perguntas de exemplo continuam funcionando.',
     wait: (seconds) => `Espere ${seconds} segundos antes da próxima pergunta.`,
     id: 'Identificador da pergunta:',
   },

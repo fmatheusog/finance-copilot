@@ -9,6 +9,7 @@ import type {
   ComparisonResult,
   Language,
   MetricResult,
+  Sample,
   StepRequest,
 } from '@finance-copilot/contracts'
 import type { Failure } from '../answer-source/answer-source.ts'
@@ -29,6 +30,8 @@ export interface Answer {
   phase: 'running' | 'done' | 'stopped' | 'failed'
   question: string
   language: Language
+  /** The sample that the visitor picked, or null when they wrote the question. */
+  sample: Sample | null
   /** Who answers, and when it was recorded. Null until the answer starts. */
   origin: EventOf<'started'> | null
   steps: Step[]
@@ -39,7 +42,7 @@ export interface Answer {
 }
 
 export type AnswerAction =
-  | { type: 'asked'; question: string; language: Language }
+  | { type: 'asked'; question: string; language: Language; sample: Sample | null }
   | { type: 'received'; event: AnswerEvent }
   | { type: 'failed'; failure: Failure }
   | { type: 'stopped' }
@@ -53,6 +56,7 @@ export function answerReducer(answer: Answer | null, action: AnswerAction): Answ
       phase: 'running',
       question: action.question,
       language: action.language,
+      sample: action.sample,
       origin: null,
       steps: [],
       text: null,

@@ -1,16 +1,12 @@
 /** The whole page: the preferences, the store, the question and the sheet with the answer. */
-import {
-  formatSegment,
-  type Language,
-  PRODUCT_CATEGORIES,
-  type Store,
-} from '@finance-copilot/contracts'
+import { type Language, PRODUCT_CATEGORIES, type Store } from '@finance-copilot/contracts'
 import { useRef } from 'react'
 import { type Copilot, type StoreNotice, useCopilot } from './answer/use-copilot.ts'
 import type { AnswerSource } from './answer-source/answer-source.ts'
 import { Announcer } from './components/announcer.tsx'
 import { AnswerSheet } from './components/answer-sheet.tsx'
 import { DemoNotice } from './components/demo-notice.tsx'
+import { Footer } from './components/footer.tsx'
 import { FreeQuestionsOff } from './components/free-questions-off.tsx'
 import { Header } from './components/header.tsx'
 import { Intro } from './components/intro.tsx'
@@ -21,6 +17,7 @@ import { Samples } from './components/samples.tsx'
 import { SheetBoundary } from './components/sheet-boundary.tsx'
 import { StorePicker, StorePickerPlaceholder } from './components/store-picker.tsx'
 import { useTexts } from './i18n/language.tsx'
+import { segmentInSentence } from './i18n/sentence.ts'
 
 interface CopilotPageProps {
   source: AnswerSource
@@ -84,6 +81,8 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
                       answer={answer}
                       store={storeOf(answer.origin?.store ?? copilot.store ?? undefined)}
                       onStop={copilot.stop}
+                      onRepeat={copilot.repeat}
+                      onAskAnother={goToQuestions}
                     />
                   </SheetBoundary>
                 ) : (
@@ -94,9 +93,20 @@ export function CopilotPage({ source, onLanguageChange }: CopilotPageProps) {
           )}
           <Announcer answer={answer} />
         </main>
+        <Footer />
       </div>
     </>
   )
+}
+
+/** Takes the focus to the field or, without a model, to the samples. */
+function goToQuestions() {
+  const field = document.querySelector<HTMLTextAreaElement>('#question')
+  const start = field ?? document.getElementById('samples-title')
+  start?.focus({ preventScroll: true })
+  start?.scrollIntoView({ block: 'center' })
+  // The previous question is still there. Selected, it gives its place to what is typed.
+  field?.select()
 }
 
 /** Says that the store changed without a direct request from the visitor. */
@@ -119,7 +129,7 @@ function Products({ store }: { store: Store | undefined }) {
   const { texts, language } = useTexts()
   if (!store) return null
   const categories = PRODUCT_CATEGORIES[store.id].map((category) =>
-    formatSegment(category, language).toLowerCase(),
+    segmentInSentence(category, language),
   )
   const list = new Intl.ListFormat(language).format(categories)
   return <p className="px-5 pt-7 font-medium md:px-8">{texts.stores.categories(list)}</p>

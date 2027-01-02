@@ -76,7 +76,7 @@ describe('asking a question', () => {
     expect(screen.getByRole('heading', { name: 'How much?' })).toHaveFocus()
     expect(source.ask).toHaveBeenCalledOnce()
     await send(...eventsOf('declined', null))
-    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'This data cannot answer that' })).toBeVisible()
   })
 
   it('asks again when the previous answer has not ended in the API yet', async () => {
@@ -86,7 +86,7 @@ describe('asking a question', () => {
     expect(screen.queryByText('Another answer is still in progress')).not.toBeInTheDocument()
     await waitFor(() => expect(source.ask).toHaveBeenCalledTimes(2))
     await send(...eventsOf('declined', null))
-    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'This data cannot answer that' })).toBeVisible()
   })
 
   it('selects the store again when the session expired, and only explains a second refusal', async () => {
@@ -148,6 +148,30 @@ describe('asking a question', () => {
   })
 })
 
+describe('the next question', () => {
+  it('starts in the field, ready to replace the previous one', async () => {
+    const { user, source, send } = await open()
+    const field = screen.getByLabelText('Your question')
+    await user.type(field, 'How much?{Enter}')
+    expect(screen.queryByRole('button', { name: 'Ask another question' })).not.toBeInTheDocument()
+    await send(...eventsOf('declined', null))
+    await user.click(screen.getByRole('button', { name: 'Ask another question' }))
+    expect(field).toHaveFocus()
+    await user.keyboard('And in May?{Enter}')
+    expect(source.ask).toHaveBeenLastCalledWith(
+      { question: 'And in May?', language: 'en' },
+      expect.any(AbortSignal),
+    )
+  })
+
+  it('starts in the samples when there is no field', async () => {
+    const { user, send } = await openSample({ kind: 'recorded' })
+    await send(...eventsOf('declined'))
+    await user.click(screen.getByRole('button', { name: 'Ask another question' }))
+    expect(screen.getByRole('heading', { name: 'Sample questions' })).toHaveFocus()
+  })
+})
+
 describe('what arrives late', () => {
   it.each([
     ['an event', eventsOf('number-check')],
@@ -162,7 +186,7 @@ describe('what arrives late', () => {
     expect(screen.getByRole('radio', { name: 'Aurora Livros' })).toBeChecked()
 
     await send(...eventsOf('declined', null))
-    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'This data cannot answer that' })).toBeVisible()
   })
 
   it('ignores the events of an answer after its store was left', async () => {
@@ -227,7 +251,7 @@ describe('answers without a complete text', () => {
   it('declines and suggests what can be asked', async () => {
     const { send } = await openSample()
     await send(...eventsOf('declined'))
-    expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'This data cannot answer that' })).toBeVisible()
     const suggestions = within(screen.getByRole('region', { name: 'You can ask about' }))
     expect(suggestions.getByText('Net revenue')).toBeVisible()
     expect(screen.queryByText('Numbers checked.')).not.toBeInTheDocument()
@@ -305,6 +329,53 @@ describe('failures', () => {
     expect(announcement()).toHaveTextContent(title)
     expect(screen.getByText('synthetic-question')).toBeVisible()
     await expectNoAccessibilityProblems()
+  })
+
+  it('repeats the same question when the visitor tries again', async () => {
+    const { user, source, send } = await open()
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await user.clear(screen.getByLabelText('Your question'))
+    await send({ code: 'connection_lost' })
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(source.ask).toHaveBeenCalledTimes(2)
+    expect(source.ask).toHaveBeenLastCalledWith(
+      { question: 'How much?', language: 'en' },
+      expect.any(AbortSignal),
+    )
+    expect(screen.getByRole('heading', { name: 'How much?' })).toHaveFocus()
+    await send(...eventsOf('declined', null))
+    expect(screen.getByText(/January 1, 2025/)).toBeVisible()
+  })
+
+  it('repeats a sample as a sample', async () => {
+    const { user, source, send } = await openSample()
+    await send({ type: 'error', code: 'internal' })
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(source.askSample).toHaveBeenCalledTimes(2)
+    expect(source.askSample).toHaveBeenLastCalledWith('card-drop-en', expect.any(AbortSignal))
+    expect(source.ask).not.toHaveBeenCalled()
+  })
+
+  // Asking at once would fail again, and count one more question.
+  it.each<Failure>([{ code: 'quota_exhausted' }, { code: 'rate_limited', retryAfter: 30 }])(
+    'does not offer to repeat after %o',
+    async (failure) => {
+      const { send } = await openSample()
+      await send(failure)
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+    },
+  )
+
+  it('suggests the samples only after a question that needed the live model', async () => {
+    const { user, send } = await openSample()
+    const suggestion = /sample questions still work/
+    await send({ type: 'error', code: 'model_unavailable' })
+    expect(screen.queryByText(suggestion)).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await send({ type: 'error', code: 'model_unavailable' })
+    expect(screen.getByText(suggestion)).toBeVisible()
   })
 
   it('tries again when the page cannot load', async () => {

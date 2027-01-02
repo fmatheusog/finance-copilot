@@ -1,11 +1,11 @@
 import {
   formatPeriod,
-  formatSegment,
   GROUPING_LABELS,
   type Language,
   METRICS,
   type StepRequest,
 } from '@finance-copilot/contracts'
+import { segmentInSentence, startSentence } from './sentence.ts'
 import { TEXTS } from './texts.ts'
 
 /**
@@ -28,7 +28,7 @@ export function describeRequest(
   const details = [
     period,
     ...(group_by ? [texts.by(GROUPING_LABELS[group_by][language].toLowerCase())] : []),
-    ...Object.values(filters ?? {}).map((value) => texts.only(formatSegment(value, language))),
+    ...Object.values(filters ?? {}).map((value) => texts.only(segmentInSentence(value, language))),
   ]
-  return { metric: METRICS[metric].name[language], details: details.join(', ') }
+  return { metric: METRICS[metric].name[language], details: startSentence(details.join(', ')) }
 }

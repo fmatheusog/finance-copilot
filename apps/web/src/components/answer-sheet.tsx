@@ -4,6 +4,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 import { flushSync } from 'react-dom'
 import type { Answer } from '../answer/answer-state.ts'
 import type { LinkedValue } from '../answer/opened-value.ts'
+import type { FailureCode } from '../answer-source/answer-source.ts'
 import { LanguageProvider, useTexts } from '../i18n/language.tsx'
 import { AnswerText } from './answer-text.tsx'
 import { Button } from './button.tsx'
@@ -17,32 +18,39 @@ interface AnswerSheetProps {
   answer: Answer
   store: Store | undefined
   onStop: () => void
+  onRepeat: () => void
+  /** Takes the visitor back to where a question starts. */
+  onAskAnother: () => void
 }
 
 /**
- * The sheet is at least as tall as the window: it does not jump while the answer grows, and
- * there is room to bring its title to the top.
+ * The sheet is at least as tall as the window while the answer is running, so that its end does
+ * not move with each step. Then it is as tall as what it says.
  *
  * Everything inside uses the language of the answer, including the labels. If the visitor
  * changes the language of the page later, the sheet stays a document in one language.
  */
-export function AnswerSheet({ answer, store, onStop }: AnswerSheetProps) {
+export function AnswerSheet({ answer, store, onStop, onRepeat, onAskAnother }: AnswerSheetProps) {
   return (
     <LanguageProvider language={answer.language}>
       <article
         lang={answer.language}
         aria-labelledby="answer-title"
-        className="grid min-h-svh content-start gap-6 px-5 py-8 md:px-8 md:py-10"
+        className={`relative grid content-start gap-6 px-5 py-8 md:px-8 md:py-10 ${answer.phase === 'running' ? 'min-h-svh' : ''}`}
       >
+        {/* It takes no space, and only makes the page long enough to keep the title at the top
+            of the window. Without it, a short answer would move down when the sheet shrinks. */}
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 h-svh w-px" />
         <SheetHeader answer={answer} store={store} onStop={onStop} />
-        <AnswerBody answer={answer} />
+        <AnswerBody answer={answer} onRepeat={onRepeat} />
+        {answer.phase === 'running' ? null : <AskAnother onSelect={onAskAnother} />}
       </article>
     </LanguageProvider>
   )
 }
 
 /** The text on one side and the results on the other, or below it on small screens. */
-function AnswerBody({ answer }: { answer: Answer }) {
+function AnswerBody({ answer, onRepeat }: Pick<AnswerSheetProps, 'answer' | 'onRepeat'>) {
   const [views, setViews] = useState<Record<string, ResultView>>({})
   const [opened, setOpened] = useState<LinkedValue | null>(null)
   const openedLink = useRef<HTMLElement>(null)
@@ -75,7 +83,7 @@ function AnswerBody({ answer }: { answer: Answer }) {
         {answer.steps.length > 0 || answer.phase === 'running' ? (
           <StepList answer={answer} />
         ) : null}
-        <Outcome answer={answer} onOpen={openValue} />
+        <Outcome answer={answer} onRepeat={onRepeat} onOpen={openValue} />
       </TextColumn>
       <div className="grid content-start gap-12">
         {answer.steps.filter(isFinished).map((step) => (
@@ -94,8 +102,22 @@ function AnswerBody({ answer }: { answer: Answer }) {
   )
 }
 
+/** The last thing in the sheet, because the field is above it and out of sight by then. */
+function AskAnother({ onSelect }: { onSelect: () => void }) {
+  const { texts } = useTexts()
+  return (
+    <div className="border-t border-rule pt-6">
+      <Button onClick={onSelect}>{texts.answer.another}</Button>
+    </div>
+  )
+}
+
 /** The question, who answers it and the button to stop. */
-function SheetHeader({ answer, store, onStop }: AnswerSheetProps) {
+function SheetHeader({
+  answer,
+  store,
+  onStop,
+}: Pick<AnswerSheetProps, 'answer' | 'store' | 'onStop'>) {
   const { phase, question } = answer
   const title = useRef<HTMLHeadingElement>(null)
 
@@ -164,15 +186,32 @@ function Origin({ answer: { origin, phase } }: { answer: Answer }) {
   return texts.answer.recorded(origin.model, formatDay(origin.recorded_on, language))
 }
 
+/** Failures of free questions only. To suggest a sample after a sample failed would not help. */
+const NEEDS_LIVE_MODEL: ReadonlySet<FailureCode> = new Set([
+  'live_unavailable',
+  'model_unavailable',
+  'quota_exhausted',
+  'rate_limited',
+])
+
+/** Failures that can end by themselves. The others need time or another question. */
+const MAY_WORK_NOW: ReadonlySet<FailureCode> = new Set([
+  'busy',
+  'connection_lost',
+  'internal',
+  'model_unavailable',
+])
+
 interface OutcomeProps {
   answer: Answer
+  onRepeat: () => void
   onOpen: (value: LinkedValue, link: HTMLElement) => void
 }
 
 /** The text, or the reason why there is none. */
-function Outcome({ answer, onOpen }: OutcomeProps) {
+function Outcome({ answer, onRepeat, onOpen }: OutcomeProps) {
   const { texts } = useTexts()
-  const { phase, text, noText, failure, origin } = answer
+  const { phase, sample, text, noText, failure, origin } = answer
   return (
     // The space is reserved, so that the text does not push the rest when it arrives.
     <div className="grid min-h-28 content-start gap-4">
@@ -188,7 +227,11 @@ function Outcome({ answer, onOpen }: OutcomeProps) {
       {phase === 'stopped' ? <Notice tone="info">{texts.answer.stopped}</Notice> : null}
       {failure ? (
         <div>
-          <FailureNotice failure={failure} />
+          <FailureNotice
+            failure={failure}
+            offerSamples={!sample && NEEDS_LIVE_MODEL.has(failure.code)}
+            onRetry={MAY_WORK_NOW.has(failure.code) ? onRepeat : undefined}
+          />
           {origin ? (
             <p className="mt-2 text-note text-ink-soft">
               {texts.failure.id} <span className="font-mono">{origin.question_id}</span>
