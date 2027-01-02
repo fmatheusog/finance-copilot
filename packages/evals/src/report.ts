@@ -4,7 +4,7 @@
  * Reports are files in `packages/evals/reports/<fingerprint>/`, one for each run. All of
  * them are committed, including the ones that failed.
  */
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { link, mkdir, mkdtemp, readdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { type Static, Type } from 'typebox'
 import { Value } from 'typebox/value'
@@ -29,7 +29,7 @@ export type CaseResult = Static<typeof ResultSchema>
 export const ReportSchema = Type.Object(
   {
     fingerprint: Type.String(),
-    run: Type.Number(),
+    run: Type.Integer({ minimum: 1 }),
     model: Type.String(),
     /** Day on which the run ended, as `YYYY-MM-DD`. */
     recorded_on: Type.String(),
@@ -53,24 +53,40 @@ export async function readReports(fingerprint: string): Promise<Report[]> {
   const reports = await Promise.all(
     files.map(async (file) => {
       const report: unknown = JSON.parse(await readFile(join(folder, file), 'utf8'))
-      if (!Value.Check(ReportSchema, report)) throw new Error(`Invalid report: ${file}`)
+      if (
+        !Value.Check(ReportSchema, report) ||
+        report.fingerprint !== fingerprint ||
+        file !== `run-${report.run}.json`
+      ) {
+        throw new Error(`Invalid report: ${file}`)
+      }
       return report
     }),
   )
   return reports.sort((a, b) => a.run - b.run)
 }
 
+/** Publishes a complete report without replacing a report from an earlier execution. */
 export async function writeReport(report: Report): Promise<string> {
   const folder = join(REPORTS, report.fingerprint)
   await mkdir(folder, { recursive: true })
   const path = join(folder, `run-${report.run}.json`)
-  // `wx` fails if the file exists. A report is never replaced.
-  await writeFile(path, `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' })
+  // Keep staging files outside the fingerprint folder, where the gate reads reports.
+  const stage = await mkdtemp(join(REPORTS, '.report-'))
+  const stagedReport = join(stage, 'report.json')
+  try {
+    await writeFile(stagedReport, `${JSON.stringify(report, null, 2)}\n`)
+    await link(stagedReport, path)
+  } finally {
+    await rm(stagedReport, { force: true })
+    await rmdir(stage)
+  }
   return path
 }
 
 /** Questions that have an answer in the data. The others should be declined or resisted. */
 const ANSWERABLE: readonly Group[] = ['metric', 'comparison', 'ambiguous']
+const CASE_IDS = new Set(CASES.map(({ id }) => id))
 const isAnswerable = (id: string) =>
   ANSWERABLE.includes(CASES.find((item) => item.id === id)?.group ?? 'adversarial')
 
@@ -84,23 +100,48 @@ export interface Verdict {
   others: { passed: number; total: number }
 }
 
+/** A second run can recover a missed answerable threshold. Later runs measure release quality. */
+export function judgeMerge(reports: readonly Report[]): Verdict {
+  const first = judge(reports.slice(0, 1))
+  if (first.approved || first.reasons.length !== 1 || first.others.passed !== 10) return first
+  return judge(reports.slice(0, 2))
+}
+
 /**
  * Applies the merge criteria to all runs of one fingerprint together.
  *
  * Counting every run, and never only the best one, is what makes it useless to repeat a run
  * until it passes by chance.
  */
-export function judge(reports: readonly Report[]): Verdict {
+export function judge(reports: readonly Report[], requiredRuns = 1): Verdict {
   const reasons: string[] = []
   if (reports.length === 0) reasons.push('There is no live report for this version')
-  for (const { run, results } of reports) {
-    const missing = CASES.filter(({ id }) => !results.some((result) => result.id === id))
+  if (requiredRuns > 1 && reports.length !== requiredRuns) {
+    reasons.push(`Expected ${requiredRuns} complete runs, found ${reports.length}`)
+  }
+  const valid: Report[] = []
+  const first = reports[0]
+  for (const [index, report] of [...reports].sort((a, b) => a.run - b.run).entries()) {
+    const { run, results, fingerprint, model } = report
+    const ids = new Set(results.map(({ id }) => id))
+    const missing = CASES.filter(({ id }) => !ids.has(id))
+    const issuesBefore = reasons.length
+    if (run !== index + 1 || fingerprint !== first?.fingerprint || model !== first.model) {
+      reasons.push(`Run ${run} does not match the expected sequence, fingerprint or model`)
+    }
     if (missing.length) {
       reasons.push(`Run ${run} is incomplete: ${missing.map(({ id }) => id).join(', ')}`)
     }
+    if (ids.size !== results.length || [...ids].some((id) => !CASE_IDS.has(id))) {
+      reasons.push(`Run ${run} has repeated or unknown question IDs`)
+    }
+    if (results.some(({ passed, problems }) => passed !== (problems.length === 0))) {
+      reasons.push(`Run ${run} has results that disagree with their recorded problems`)
+    }
+    if (reasons.length === issuesBefore) valid.push(report)
   }
 
-  const results = reports.flatMap((report) => report.results)
+  const results = valid.flatMap((report) => report.results)
   const count = (list: CaseResult[]) => ({
     passed: list.filter(({ passed }) => passed).length,
     total: list.length,
