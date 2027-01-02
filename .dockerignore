@@ -1,6 +1,7 @@
 # What the image does not need, or must not have.
 **/node_modules
 **/dist
+**/dist-demo
 **/.env
 **/.env.*
 .git

@@ -9,9 +9,11 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { demoFiles } from './demo-files.ts'
 
-export default defineConfig(({ command, mode }) => ({
+export default defineConfig(({ command, mode, isPreview }) => ({
   // GitHub Pages serves the demo in a folder with the name of the repository.
-  base: command === 'build' && mode === 'demo' ? '/finance-copilot/' : '/',
+  base: mode === 'demo' && (command === 'build' || isPreview) ? '/finance-copilot/' : '/',
+  // Each version has its folder, so that both can exist at the same time.
+  build: { outDir: mode === 'demo' ? 'dist-demo' : 'dist' },
   plugins: [react(), tailwindcss(), ...(mode === 'demo' ? [demoFiles()] : [])],
   server: {
     host: '127.0.0.1',
