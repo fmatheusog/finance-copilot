@@ -1,0 +1,10 @@
+# Packages of the monorepo and the versions they share.
+packages:
+  - apps/*
+  - packages/*
+  - db
+
+# Packages are installed without running their scripts. An install script is a
+# common way for a compromised dependency to run code, so each one that needs
+# it has to be allowed here by name.
+allowBuilds: {}
