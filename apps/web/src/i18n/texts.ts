@@ -125,11 +125,6 @@ const en = {
     total: 'Total',
     change: 'Change',
     value: 'Value',
-    /** What the volume of each ratio counts. */
-    volume: {
-      approval_rate: (count: string) => `${count} attempts`,
-      average_order_value: (count: string) => `${count} orders`,
-    },
     from: (first: string, second: string) => `from ${first} to ${second}`,
     differentLengths:
       'One of the periods has more days than the other, which also changes the amounts.',
@@ -348,10 +343,6 @@ const pt: Texts = {
     total: 'Total',
     change: 'Variação',
     value: 'Valor',
-    volume: {
-      approval_rate: (count) => `${count} tentativas`,
-      average_order_value: (count) => `${count} pedidos`,
-    },
     from: (first, second) => `de ${first} para ${second}`,
     differentLengths: 'Um dos períodos tem mais dias do que o outro, o que também muda os valores.',
     point: 'Ponto no tempo',

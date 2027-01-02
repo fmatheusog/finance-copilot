@@ -135,10 +135,10 @@ describe('charts and tables', () => {
   it('reads the line with the arrow keys, including a day without data', async () => {
     await openAnswer('charts')
     const point = result(/r2 Approval rate/).getByRole('slider', { name: 'Point in time' })
-    expect(point).toHaveAttribute('aria-valuetext', 'June 7, 2026, 72.7%, 11 attempts')
+    expect(point).toHaveAttribute('aria-valuetext', 'June 7, 2026, 72.7%, 11 payment attempts')
     // The simulated browser does not move a slider with the keyboard.
     fireEvent.change(point, { target: { value: '3' } })
-    expect(point).toHaveAttribute('aria-valuetext', 'June 4, 2026, no data, 0 attempts')
+    expect(point).toHaveAttribute('aria-valuetext', 'June 4, 2026, no data, 0 payment attempts')
   })
 
   it('names a month by the days that the question covers', async () => {
