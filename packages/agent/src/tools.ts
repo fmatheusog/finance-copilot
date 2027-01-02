@@ -21,12 +21,13 @@ export const FinishSchema = Type.Object(
         'answered: the data answers the whole question. partly_answered: only part of it. declined: the question cannot be answered with these tools.',
     }),
     interpretation: Type.String({
+      pattern: '\\S',
       maxLength: 400,
       description:
         'One sentence that says how the question was understood: metric, period and filters. Same rules as the answer.',
     }),
     answer: Type.String({
-      minLength: 1,
+      pattern: '\\S',
       maxLength: 2000,
       description:
         'The answer in plain text, in the language of the question, with one to three short paragraphs separated by an empty line. Every number and date is a reference.',

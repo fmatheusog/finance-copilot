@@ -81,6 +81,10 @@ describe('checkText', () => {
     ['a digit next to a reference', '[[r1.total]]0', '"0" has a digit'],
     ['a digit of another alphabet', 'It was ٥٠.', 'has a digit'],
     ['a fraction character', 'It fell by ½.', 'has a digit'],
+    ['a digit joined to a letter', 'On ㏠ it fell.', 'has a digit'],
+    ['an emoji that is a number', 'Sales were 💯.', 'emoji or an invisible'],
+    // It would show the digits of the value in the opposite order.
+    ['a change of direction', 'It was \u202e[[r1.total]].', 'emoji or an invisible'],
     ['a reference that does not exist', 'It was [[r9.total]].', '[[r9.total]] does not exist'],
     ['a reference of the prototype', 'It was [[constructor]].', 'does not exist'],
     ['a reference that is not closed', 'It was [[r.total.', 'incomplete reference'],

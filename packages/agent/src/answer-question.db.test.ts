@@ -7,8 +7,9 @@
 import type { AnswerEvent, Store } from '@finance-copilot/contracts'
 import { connect } from '@finance-copilot/db'
 import { testDatabaseUrl } from '@finance-copilot/db/testing'
+import { sql } from 'kysely'
 import { afterAll, describe, expect, it } from 'vitest'
-import { answerQuestion, LIMITS } from './answer-question.ts'
+import { type AgentContext, answerQuestion, LIMITS } from './answer-question.ts'
 import { ProviderError } from './provider.ts'
 import { type ScriptedCall, scriptedProvider } from './testing/scripted-provider.ts'
 
@@ -34,7 +35,11 @@ const finish = (answer: string, extra: object = {}): ScriptedCall => ({
 })
 
 /** Runs a script until the end and returns the events and what the model received. */
-async function run(turns: Parameters<typeof scriptedProvider>[0], signal?: AbortSignal) {
+async function run(
+  turns: Parameters<typeof scriptedProvider>[0],
+  signal?: AbortSignal,
+  context: Partial<AgentContext> = {},
+) {
   const provider = scriptedProvider(turns)
   const input = {
     questionId: 'q1',
@@ -44,7 +49,9 @@ async function run(turns: Parameters<typeof scriptedProvider>[0], signal?: Abort
     recordedOn: null,
   }
   const events: AnswerEvent[] = []
-  for await (const event of answerQuestion({ provider, db }, input, signal)) events.push(event)
+  for await (const event of answerQuestion({ provider, db, ...context }, input, signal)) {
+    events.push(event)
+  }
   const received = JSON.stringify(provider.requests.at(-1)?.history)
   return { events, types: events.map((event) => event.type), provider, received }
 }
@@ -75,6 +82,22 @@ describe('a good answer', () => {
       role: 'model',
       turn: { payload: { turn: 1 } },
     })
+  })
+
+  it('compares two periods, and warns the model when they have different lengths', async () => {
+    const compare: ScriptedCall = {
+      name: 'compare_periods',
+      arguments: {
+        metric: 'gross_revenue',
+        first_period: { from: '2026-02-01', to: '2026-02-28' },
+        second_period: period,
+      },
+    }
+    const { events, received } = await run([[compare], [finish('It had [[r1.total.change]].')]])
+    expect(events[2]).toMatchObject({ type: 'step_finished', result: { kind: 'comparison' } })
+    // From R$ 150.50 in February to R$ 100.01 in March.
+    expect(JSON.stringify(events[3])).toContain('R$50.49 (33.5%)')
+    expect(received).toContain('different lengths')
   })
 
   it('can decline without querying', async () => {
@@ -136,6 +159,24 @@ describe('numbers', () => {
   })
 })
 
+describe('the highest and the lowest segment', () => {
+  // In March, aurora sold R$ 70.01 by boleto, R$ 30.00 by Pix and nothing by card.
+  it('are told to the model, which must not compare numbers by itself', async () => {
+    const { received } = await run([[query({ group_by: 'payment_method' })], [finish('Done.')]])
+    expect(received).toContain('"highest":"boleto","lowest":"credit_card"')
+  })
+
+  // Otherwise the model could write that one method led a month without any sales.
+  it('are left out when there is a tie', async () => {
+    const empty = { from: '2025-01-01', to: '2025-01-31' }
+    const { received } = await run([
+      [query({ group_by: 'payment_method', period: empty })],
+      [finish('Done.')],
+    ])
+    expect(received).not.toMatch(/highest|lowest/)
+  })
+})
+
 describe('a model that tries to leave its store', () => {
   // Requirement Q1. The store boreal has R$ 900,000.00 in March, easy to notice in a leak.
   it.each([
@@ -183,6 +224,38 @@ describe('limits and failures', () => {
     expect(types.filter((type) => type === 'step_started')).toHaveLength(LIMITS.steps)
   })
 
+  it.each([
+    ['never calls a tool', []],
+    ['sends an empty answer', [finish('  ')]],
+  ])('says that the response was not valid when the model %s', async (_, turn) => {
+    const { events } = await run([turn])
+    expect(events.slice(-2)).toEqual([
+      { type: 'no_answer', reason: 'invalid_response' },
+      { type: 'done' },
+    ])
+  })
+
+  it('tells the model when a query took too long', async () => {
+    // Another connection holds the table, so the query waits until its time limit.
+    const owner = connect(testDatabaseUrl('owner'))
+    const impatient = connect(`${testDatabaseUrl('query')}?options=-c%20statement_timeout%3D200`)
+    try {
+      await owner.transaction().execute(async (transaction) => {
+        await sql`LOCK TABLE shop.payments IN ACCESS EXCLUSIVE MODE`.execute(transaction)
+        const declined = finish('It took too long.', { outcome: 'declined' })
+        const { events, received } = await run([[query()], [declined]], undefined, {
+          db: impatient,
+        })
+        expect(events).toContainEqual(
+          expect.objectContaining({ type: 'step_failed', step: 'r1', reason: 'timeout' }),
+        )
+        expect(received).toContain('Use a shorter period')
+      })
+    } finally {
+      await Promise.all([owner.destroy(), impatient.destroy()])
+    }
+  })
+
   it('insists when the model does not call a tool', async () => {
     const { types, received } = await run([[], [query()], [finish('Done.')]])
     expect(types.at(-2)).toBe('answer')
@@ -197,9 +270,14 @@ describe('limits and failures', () => {
     expect(received).toContain('There is only data from 2025-01-01 to 2026-12-31')
   })
 
-  it('reports a provider without quota', async () => {
-    const { events } = await run([new ProviderError('quota_exhausted', 'No quota')])
+  it('reports a provider without quota, and gives the reason to whoever keeps the logs', async () => {
+    const error = new ProviderError('quota_exhausted', 'No quota')
+    const reported: ProviderError[] = []
+    const { events } = await run([error], undefined, {
+      onProviderError: (reason) => reported.push(reason),
+    })
     expect(events.at(-1)).toEqual({ type: 'error', code: 'quota_exhausted' })
+    expect(reported).toEqual([error])
   })
 
   // Hiding a bug behind a friendly message would make it impossible to find.
@@ -207,7 +285,11 @@ describe('limits and failures', () => {
     await expect(run([new Error('bug')])).rejects.toThrow('bug')
   })
 
-  it('stops when the visitor leaves', async () => {
+  it('stops when the visitor leaves, in the model and in the database', async () => {
     await expect(run([[query()]], AbortSignal.abort())).rejects.toThrow()
+
+    const { signal } = new AbortController()
+    const { provider } = await run([[query()], [finish('Done.')]], signal)
+    expect(provider.signals).toEqual([signal, signal])
   })
 })

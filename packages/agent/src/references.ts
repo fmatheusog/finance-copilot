@@ -11,8 +11,9 @@ import {
   DATASET_START,
   formatChange,
   formatCount,
+  formatDay,
   formatPeriod,
-  formatSegment,
+  formatTimeSegment,
   formatValue,
   type Inline,
   type Language,
@@ -31,7 +32,7 @@ export type References = Map<string, string>
 export function datasetReferences(language: Language): References {
   return new Map([
     ['dataset.range', formatPeriod({ from: DATASET_START, to: TODAY }, language)],
-    ['dataset.today', formatSegment(TODAY, language, 'day')],
+    ['dataset.today', formatDay(TODAY, language)],
   ])
 }
 
@@ -51,7 +52,10 @@ export function resultReferences(
     for (const { key, measure } of result.segments) {
       // Names of months and days have digits, so they also need a reference.
       if (timeGroup) {
-        references.set(`${step}.${key}.label`, formatSegment(key, language, timeGroup))
+        references.set(
+          `${step}.${key}.label`,
+          formatTimeSegment(key, timeGroup, result.request.period, language),
+        )
       }
       addMeasure(references, `${step}.${key}`, metric, measure, language)
     }
@@ -110,6 +114,9 @@ export function checkText(text: string, references: References): CheckedText {
     const isReference = index % 2 === 1
     if (!isReference) {
       problems.push(...looseDigits(part))
+      if (HIDDEN_OR_PICTURE.test(part)) {
+        problems.push('There is an emoji or an invisible character. Use plain text only.')
+      }
       if (part.includes('[[') || part.includes(']]')) {
         problems.push('There is an incomplete reference. Write it as [[name]].')
       }
@@ -129,10 +136,19 @@ export function checkText(text: string, references: References): CheckedText {
 }
 
 /**
+ * Characters that could show a number without having a digit.
+ *
+ * Some emoji are numbers, such as "💯". Invisible characters can change the direction of the
+ * text, and the value next to them would appear with its digits reversed.
+ */
+const HIDDEN_OR_PICTURE = /\p{Extended_Pictographic}|(?![\n\r\t])[\p{Cc}\p{Cf}]/u
+
+/**
  * Finds words with digits. `\p{N}` covers digits of every alphabet and characters such as
- * "½", which `\d` would let through.
+ * "½", which `\d` would let through. NFKC separates the ones that are joined to a letter in
+ * a single character, such as "㏠".
  */
 function looseDigits(text: string): string[] {
-  const words = text.match(/\S*\p{N}\S*/gu) ?? []
+  const words = text.normalize('NFKC').match(/\S*\p{N}\S*/gu) ?? []
   return words.map((word) => `"${word}" has a digit. Use a reference instead.`)
 }
