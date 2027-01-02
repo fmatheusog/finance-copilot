@@ -60,6 +60,16 @@ flowchart LR
 | Modelo de linguagem | Plano gratuito do Gemini, atrás de uma interface que permite trocar de provedor |
 | Infraestrutura | Docker Compose, GitHub Actions, GitHub Pages para a demo, playbook Ansible testado no CI contra um contêiner (não há servidor no ar) |
 
+## Execução local
+
+Com Docker e Compose instalados, inicie o aplicativo e a base fictícia do PostgreSQL a partir da raiz do repositório.
+
+```sh
+docker compose up --build --wait
+```
+
+Abra <http://localhost:4131> e selecione uma pergunta gravada. O sistema local reproduz as amostras sem uma chave do Gemini.
+
 ## Roadmap
 
 - [x] **Planejamento:** requisitos, arquitetura e primeiros registros de decisão

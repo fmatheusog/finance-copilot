@@ -8,6 +8,8 @@ export interface Config {
   geminiApiKey: string | undefined
   /** Names that a browser can use to reach this server. See `local-only.ts`. */
   allowedHosts: readonly string[]
+  /** Folder of the built web app. During development, Vite serves it instead. */
+  webDirectory: string | undefined
 }
 
 /** Only for local use. The Ansible playbook always sets its own. */
@@ -27,5 +29,6 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
     sessionSecret,
     geminiApiKey: env.GEMINI_API_KEY || undefined,
     allowedHosts: ['localhost', '127.0.0.1'],
+    webDirectory: env.WEB_DIRECTORY || undefined,
   }
 }

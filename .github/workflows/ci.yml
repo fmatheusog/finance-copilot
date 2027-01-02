@@ -70,6 +70,38 @@ jobs:
         if: failure()
         run: docker compose logs db
 
+  # Starts everything with the command of the README, on a machine that has nothing but the
+  # code, and without a model key.
+  system:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --wait
+      - name: Open the page and replay a sample with real queries
+        run: |
+          url=http://localhost:4131
+          session=$(mktemp)
+          trap 'rm -f "$session"' EXIT
+          curl -fsS "$url/" | grep -F '<title>Finance Copilot</title>'
+          curl -fsS "$url/api/v1/status" | jq -e \
+            '.live_model == null and ([.stores[].id] | sort) == ["aurora", "boreal", "cedro"]'
+          curl -fsS --cookie-jar "$session" --json '{"store":"aurora"}' "$url/api/v1/session"
+          curl -fsS --cookie "$session" -X POST "$url/api/v1/samples/aurora-revenue-may/answers" \
+            | sed -n 's/^data: //p' \
+            | jq -s -e 'any(.[]; .type == "answer" and .outcome == "answered")'
+      # The data stays between runs, so the second start must accept what it finds.
+      - name: Start again
+        run: |
+          docker compose down
+          docker compose up --wait
+          docker compose logs setup | grep "already loaded"
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs
+
   # Known vulnerabilities, leaked secrets and mistakes in the workflows.
   security:
     runs-on: ubuntu-latest
@@ -97,7 +129,7 @@ jobs:
   # so the protection rule does not have to change with them.
   ci:
     if: always()
-    needs: [checks, database, security]
+    needs: [checks, database, system, security]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
