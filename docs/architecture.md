@@ -41,7 +41,7 @@ The audit log lives in the same PostgreSQL instance, in a separate schema and be
 | `packages/evals` | Evaluation questions, runner, recordings and reports |
 | `db` | Migrations, roles, policies and the dataset generator |
 | `compose.yaml` | The local system |
-| `infra` | Ansible playbook |
+| `ansible` | Installation on a server, and its test |
 
 The agent is a package, and not part of the API, because the evaluation runs it without HTTP.
 
@@ -107,6 +107,8 @@ Everything the model produces is treated as untrusted input. So is text that com
 | Compromised dependency or action | Frozen lockfile, no install scripts by default, actions pinned by commit, dependency and secret scanning | `allowBuilds` in [pnpm-workspace.yaml](../pnpm-workspace.yaml), jobs `checks` and `security` in [CI](../.github/workflows/ci.yml) |
 
 Choosing a store is not access control, because there is no login. See [ADR 0009](adr/0009-store-session.md).
+
+On a server with Docker older than version 28, as in Debian 13, a machine on the same network segment can still reach the containers by adding a route to their internal addresses. The [limits of the installation](../ansible/README.md#limits) say what to do.
 
 ## When something fails
 

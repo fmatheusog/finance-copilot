@@ -1,0 +1,18 @@
+# Deletes the audit entries that are older than allowed. Started by the timer of the same name.
+[Unit]
+Description=Delete old audit entries of Finance Copilot
+Requires=docker.service
+After=docker.service
+# Gives up after five attempts. The timer tries again the next day.
+StartLimitIntervalSec=10min
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+WorkingDirectory={{ home }}/current
+# In the setup service, the only one with the password of the owner. Without the dependencies,
+# so that a cleanup never starts or replaces the database.
+ExecStart=/usr/bin/docker compose run --rm --no-deps setup node db/src/commands/purge-audit.ts
+# After a restart of the server, the database may not be ready yet.
+Restart=on-failure
+RestartSec=30

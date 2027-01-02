@@ -6,6 +6,7 @@
 **/.env.*
 .git
 docs
+ansible
 **/.progress
 **/*.test.ts
 **/*.test.tsx
