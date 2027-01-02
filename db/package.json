@@ -10,7 +10,8 @@
   "scripts": {
     "types": "tsc -p .",
     "migrate": "node src/commands/migrate.ts",
-    "seed": "node src/commands/seed.ts"
+    "seed": "node src/commands/seed.ts",
+    "purge-audit": "node src/commands/purge-audit.ts"
   },
   "dependencies": {
     "@finance-copilot/contracts": "workspace:*",

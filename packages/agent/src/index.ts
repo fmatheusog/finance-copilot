@@ -16,4 +16,10 @@ export {
   type ToolDescription,
 } from './provider.ts'
 export { createGeminiProvider, GEMINI_MODEL, GEMINI_SETTINGS } from './providers/gemini.ts'
+export {
+  createRecordedProvider,
+  parseRecording,
+  type Recording,
+  RecordingSchema,
+} from './providers/recorded.ts'
 export { TOOLS } from './tools.ts'
