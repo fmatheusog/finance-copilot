@@ -14,6 +14,7 @@ Requires Node 26 and pnpm.
 | `pnpm db:migrate` | Apply the missing migrations |
 | `pnpm db:seed` | Load the fictional dataset, if this version is not there yet |
 | `pnpm test:db` | Run the tests that need PostgreSQL, in files ending with `.db.test.ts` |
+| `pnpm benchmark` | Measure the latency of the metrics on the full dataset, in about a minute |
 | `pnpm fix` | Format the code and apply safe lint fixes |
 
 Node runs the TypeScript files directly, so there is no build step outside the web app. Imports include the `.ts` extension.

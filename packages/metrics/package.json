@@ -4,7 +4,8 @@
   "type": "module",
   "exports": "./src/index.ts",
   "scripts": {
-    "types": "tsc -p ."
+    "types": "tsc -p .",
+    "benchmark": "node src/commands/benchmark.ts"
   },
   "dependencies": {
     "@finance-copilot/contracts": "workspace:*",
