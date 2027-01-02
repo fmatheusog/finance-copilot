@@ -329,6 +329,13 @@ it('keeps the sheet in the language of the answer', async () => {
   expect(screen.getByRole('article')).toHaveAttribute('lang', 'en')
 })
 
+it('announces the progress in the language of the page', async () => {
+  const { user, send } = await openSample()
+  await user.click(screen.getByRole('button', { name: 'PT: Português' }))
+  await send(...eventsOf('card-drop-en').slice(0, 3))
+  expect(announcement()).toHaveTextContent('Consulta r1 pronta: Receita bruta.')
+})
+
 // Otherwise a character in the text could show the digits of a number in another order.
 it('isolates the writing direction of every value', async () => {
   const { send } = await openSample()
