@@ -1,0 +1,43 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { App } from './app.tsx'
+import { expectNoAccessibilityProblems } from './testing/accessibility.ts'
+
+describe('preferences', () => {
+  it('starts in the language of the browser', () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fr-FR', 'pt-BR', 'en'])
+    render(<App />)
+    expect(screen.getByRole('group', { name: 'Idioma' })).toBeVisible()
+    expect(document.documentElement).toHaveAttribute('lang', 'pt-BR')
+  })
+
+  it('remembers the chosen language', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+    await user.click(screen.getByRole('button', { name: 'PT: Português' }))
+    unmount()
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'PT: Português' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('switches the theme, and follows the system again when switched back', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Switch to the dark theme' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(localStorage.getItem('finance-copilot.theme')).toBe('dark')
+
+    await user.click(screen.getByRole('button', { name: 'Switch to the light theme' }))
+    expect(document.documentElement).not.toHaveAttribute('data-theme')
+    expect(localStorage.getItem('finance-copilot.theme')).toBeNull()
+  })
+})
+
+it('has no accessibility problems', async () => {
+  render(<App />)
+  await expectNoAccessibilityProblems()
+})
