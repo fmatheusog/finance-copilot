@@ -89,10 +89,19 @@ describe('checkText', () => {
     ['a year in Portuguese words', 'Em dois mil e vinte e seis.', 'date in words'],
     ['a reference that does not exist', 'It was [[r9.total]].', '[[r9.total]] does not exist'],
     ['a reference of the prototype', 'It was [[constructor]].', 'does not exist'],
+    [
+      'a value in the place of a name',
+      'First was [[r1.total]] with [[r1.total]].',
+      'twice in a row',
+    ],
     ['a reference that is not closed', 'It was [[r.total.', 'incomplete reference'],
   ])('refuses %s', (_, text, problem) => {
     const checked = checkText(text, references)
     expect(checked.ok ? [] : checked.problems.join()).toContain(problem)
+  })
+
+  it('accepts the same value in two sentences', () => {
+    expect(checkText('It was [[r1.total]]. Yes, [[r1.total]].', references).ok).toBe(true)
   })
 
   it('accepts a text without numbers', () => {

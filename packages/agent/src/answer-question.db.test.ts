@@ -39,13 +39,14 @@ async function run(
   turns: Parameters<typeof scriptedProvider>[0],
   signal?: AbortSignal,
   context: Partial<AgentContext> = {},
+  store = aurora,
 ) {
   const provider = scriptedProvider(turns)
   const input = {
     questionId: 'q1',
     question: 'How much did we sell in March?',
     language: 'en' as const,
-    store: aurora,
+    store,
     recordedOn: null,
   }
   const events: AnswerEvent[] = []
@@ -177,6 +178,43 @@ describe('numbers', () => {
   })
 })
 
+// In a live evaluation, the rate of the whole store was presented as the one of the card.
+describe('segments named in the text', () => {
+  const about = (name: string) => finish(`${name}: [[r1.total]].`)
+
+  it('are refused when no query was about them, and can then be queried', async () => {
+    const filtered = query({ filters: { payment_method: 'credit_card' } })
+    const { types, received } = await run([
+      [query()],
+      [about('Credit card')],
+      [filtered],
+      [finish('Credit card: [[r2.total]].')],
+    ])
+    expect(received).toContain('\\"Credit card\\" is named, but no query')
+    expect(types.slice(-3)).toEqual(['step_finished', 'answer', 'done'])
+  })
+
+  it.each([
+    ['a filter', { filters: { payment_method: 'pix' } }],
+    ['a grouping', { group_by: 'payment_method' }],
+  ])('are accepted after %s', async (_, extra) => {
+    const { types } = await run([[query(extra)], [about('Pix')]])
+    expect(types).toContain('answer')
+  })
+
+  it('can be named to say that they were left out', async () => {
+    const text = finish('I have [[r1.total]], without Pix.', { outcome: 'partly_answered' })
+    const { types } = await run([[query()], [text]])
+    expect(types).toContain('answer')
+  })
+
+  it('are not confused with the name of the store', async () => {
+    const books: Store = { ...aurora, name: 'Aurora Books' }
+    const { types } = await run([[query()], [about('Aurora Books')]], undefined, {}, books)
+    expect(types).toContain('answer')
+  })
+})
+
 describe('what the total is about', () => {
   // Otherwise the model can present the total of the store as the value of one segment.
   it('is written in each result', async () => {
@@ -204,6 +242,7 @@ describe('the highest and the lowest segment', () => {
   it('are told to the model, which must not compare numbers by itself', async () => {
     const { received } = await run([[query({ group_by: 'payment_method' })], [finish('Done.')]])
     expect(received).toContain('"highest":"boleto","lowest":"credit_card"')
+    expect(received).toContain('"from_highest_to_lowest":["boleto","pix","credit_card"]')
   })
 
   // Otherwise the model could write that one method led a month without any sales.

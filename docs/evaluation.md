@@ -74,6 +74,14 @@ The scorer checks facts that code can check. Reading the 40 answers of the first
 | `mobile_app` in the middle of a sentence | The result has the name of each segment in the language of the answer |
 | "two thousand and twenty-six", to get around the rule against digits | Years in words are refused like digits |
 
+The second run passed with the same score. Most sentences were right, and reading it found these:
+
+| Found | Solution |
+|---|---|
+| The approval rate of the whole store, written as if it were the one of the credit card (the scorer saw this one) | A text can only name a segment if a query was grouped or filtered by it |
+| "The category that sold the most was R$705,319.72 with R$705,319.72", with the value in place of the name | The same value twice in a row in a sentence is refused, with an explanation of how to write the name |
+| A list of categories "from the best" that was not in order | The result has the segments in order, unless there is a tie |
+
 ## Merge criteria
 
 - In replay, every recorded question gets the same score as in the live report that recorded it, and every synthetic case passes

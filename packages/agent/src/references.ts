@@ -108,6 +108,7 @@ export type CheckedText = { ok: true; inlines: Inline[] } | { ok: false; problem
 export function checkText(text: string, references: References): CheckedText {
   const inlines: Inline[] = []
   const problems: string[] = []
+  let previous = ''
 
   // With a capturing group, `split` returns texts and references alternately.
   for (const [index, part] of text.split(/\[\[([^[\]]*)\]\]/).entries()) {
@@ -123,6 +124,7 @@ export function checkText(text: string, references: References): CheckedText {
         problems.push('There is an incomplete reference. Write it as [[name]].')
       }
       if (part) inlines.push({ type: 'text', text: part })
+      if (/[.!?]\s/.test(part)) previous = ''
       continue
     }
     const name = part.trim()
@@ -131,6 +133,13 @@ export function checkText(text: string, references: References): CheckedText {
       problems.push(`The reference [[${name}]] does not exist.`)
       continue
     }
+    // "The category that sold the most was R$ 50.00 with R$ 50.00", in a live evaluation.
+    if (name === previous) {
+      problems.push(
+        `[[${name}]] is twice in a row in a sentence. It is a value: to name the segment, write its name as in "names", without brackets.`,
+      )
+    }
+    previous = name
     const step = name.startsWith('dataset.') ? null : (name.split('.')[0] ?? null)
     inlines.push({ type: 'value', text: value, reference: name, step })
   }
