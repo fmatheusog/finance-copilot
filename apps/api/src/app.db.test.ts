@@ -4,11 +4,13 @@
  *
  * In the fixture, aurora had R$ 100.01 of revenue in March 2026 and boreal R$ 900,000.00.
  */
+import { randomUUID } from 'node:crypto'
 import type { ModelProvider, ModelTurn, Recording } from '@finance-copilot/agent'
 import { ProviderError } from '@finance-copilot/agent'
 import type { AnswerEvent, StoreId } from '@finance-copilot/contracts'
 import { connect } from '@finance-copilot/db'
 import { testDatabaseUrl } from '@finance-copilot/db/testing'
+import { sql } from 'kysely'
 import { afterAll, describe, expect, it, onTestFinished } from 'vitest'
 import { type App, buildApp, type Dependencies } from './app.ts'
 import { DEFAULT_LIMITS, UsageLimits } from './usage-limits.ts'
@@ -137,15 +139,25 @@ describe('asking a question', () => {
       'answer',
       'done',
     ])
-    expect(await findEntry(startedId(events))).toMatchObject({
-      store_id: 'aurora',
-      question: 'How much?',
-      outcome: 'answered',
-      input_tokens: 300,
-      output_tokens: 30,
-      tool_calls: [{ step: 'r1', tool: 'query_metric' }],
-    })
+    await expect
+      .poll(() => findEntry(startedId(events)))
+      .toMatchObject({
+        store_id: 'aurora',
+        question: 'How much?',
+        outcome: 'answered',
+        input_tokens: 300,
+        output_tokens: 30,
+        tool_calls: [{ step: 'r1', tool: 'query_metric' }],
+      })
   })
+
+  it.each([['   '], ['how much\u0000'], ['\u0000'], ['x'.repeat(501)]])(
+    'refuses %j, which cannot be answered or stored',
+    async (question) => {
+      const app = await start()
+      expect((await ask(app, await signIn(app), { question })).statusCode).toBe(400)
+    },
+  )
 
   it('explains when there is no key', async () => {
     const app = await start({ liveProvider: null })
@@ -160,7 +172,9 @@ describe('asking a question', () => {
     })
     const events = readEvents((await ask(app, await signIn(app))).body)
     expect(events.at(-1)).toEqual({ type: 'error', code: 'quota_exhausted' })
-    expect(await findEntry(startedId(events))).toMatchObject({ outcome: 'quota_exhausted' })
+    await expect
+      .poll(() => findEntry(startedId(events)))
+      .toMatchObject({ outcome: 'quota_exhausted' })
   })
 
   it('never shows the details of an unexpected error', async () => {
@@ -258,6 +272,12 @@ describe('limits', () => {
     expect(played.statusCode).toBe(200)
   })
 
+  it('stop the calls to the model for the day', async () => {
+    const app = await start({ limits: new UsageLimits({ ...DEFAULT_LIMITS, modelCallsPerDay: 0 }) })
+    const events = readEvents((await ask(app, await signIn(app))).body)
+    expect(events.at(-1)).toEqual({ type: 'error', code: 'quota_exhausted' })
+  })
+
   // Otherwise, changing the store would be a way to get more questions.
   it('stay the same when the visitor changes the store', async () => {
     const app = await start({
@@ -269,42 +289,137 @@ describe('limits', () => {
   })
 })
 
+/** A model that only ends when it is canceled. `called` has the signal of its first call. */
+function slowModel() {
+  const { promise: called, resolve } = Promise.withResolvers<AbortSignal | undefined>()
+  const provider: ModelProvider = {
+    model: 'slow',
+    next: (_, signal) => {
+      resolve(signal)
+      return new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(signal.reason))
+      })
+    },
+  }
+  return { provider, called }
+}
+
+/** Asks through a real connection, which the test can cut. */
+async function askFromBrowser(app: App) {
+  const cookie = await signIn(app)
+  const address = await app.listen({ host: '127.0.0.1', port: 0 })
+  const browser = new AbortController()
+  // Finds the audit entry, also when the identifier never reached the browser.
+  const question = `How much? ${randomUUID()}`
+  const response = fetch(`${address}/api/v1/questions`, {
+    method: 'POST',
+    headers: { cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ question, language: 'en' }),
+    signal: browser.signal,
+  })
+  // Leaving makes this promise fail, which is expected.
+  response.catch(() => {})
+  return {
+    cookie,
+    response,
+    leave: () => browser.abort(),
+    entry: () =>
+      owner
+        .selectFrom('audit.questions')
+        .selectAll()
+        .where('question', '=', question)
+        .executeTakeFirst(),
+  }
+}
+
+/** Runs a test while every query to a table has to wait. */
+async function whileLocked(table: 'shop.stores' | 'shop.payments', run: () => Promise<void>) {
+  await owner.transaction().execute(async (transaction) => {
+    await sql`LOCK TABLE ${sql.table(table)} IN ACCESS EXCLUSIVE MODE`.execute(transaction)
+    await run()
+  })
+}
+// Files of tests run at the same time in this database, so these connections have a name.
+const named = connect(`${testDatabaseUrl('query')}?application_name=leaving`)
+afterAll(() => named.destroy())
+const waitingQueries = async () => {
+  const { rows } = await sql`
+    SELECT 1 FROM pg_locks JOIN pg_stat_activity USING (pid)
+    WHERE NOT granted AND application_name = 'leaving'
+  `.execute(owner)
+  return rows.length
+}
+
 describe('a visitor who leaves', () => {
   it('cancels the model call, frees the place and leaves an audit entry', async () => {
-    const waiting = Promise.withResolvers<AbortSignal | undefined>()
-    const slowModel: ModelProvider = {
-      model: 'slow',
-      next: (_, signal) => {
-        waiting.resolve(signal)
-        return new Promise((_resolve, reject) => {
-          signal?.addEventListener('abort', () => reject(signal.reason))
-        })
-      },
-    }
-    const app = await start({ liveProvider: slowModel })
-    const cookie = await signIn(app)
-    // Cutting a connection needs a real one.
-    const address = await app.listen({ host: '127.0.0.1', port: 0 })
-    const browser = new AbortController()
-    const response = await fetch(`${address}/api/v1/questions`, {
-      method: 'POST',
-      headers: { cookie, 'content-type': 'application/json' },
-      body: JSON.stringify({ question: 'How much?', language: 'en' }),
-      signal: browser.signal,
-    })
-    const first = await response.body?.getReader().read()
-    const id = startedId(readEvents(new TextDecoder().decode(first?.value)))
+    const { provider, called } = slowModel()
+    const app = await start({ liveProvider: provider })
+    const { leave, entry, cookie } = await askFromBrowser(app)
 
-    const signal = await waiting.promise
+    const signal = await called
     expect(signal?.aborted).toBe(false)
-    browser.abort()
-    await expect.poll(() => signal?.aborted).toBe(true)
-    await expect.poll(() => findEntry(id)).toMatchObject({ outcome: 'canceled' })
+    // While the answer is open, the same session cannot start another one.
+    expect((await ask(app, cookie)).statusCode).toBe(429)
 
-    // The session can only have one answer at a time, so this proves it was released.
+    leave()
+    await expect.poll(entry).toMatchObject({ outcome: 'canceled' })
+    expect(signal?.aborted).toBe(true)
     const url = `/api/v1/samples/${sample.id}/answers`
     const played = await app.inject({ method: 'POST', url, headers: { cookie } })
     expect(played.statusCode).toBe(200)
+  })
+
+  it('cancels a query that is running, without reporting a problem', async () => {
+    const problems: string[] = []
+    const logger = { level: 'warn', stream: { write: (line: string) => problems.push(line) } }
+    const app = await start({ db: named, logger })
+    await whileLocked('shop.payments', async () => {
+      const { leave, entry } = await askFromBrowser(app)
+      await expect.poll(waitingQueries).toBe(1)
+      leave()
+      await expect.poll(entry).toMatchObject({ outcome: 'canceled' })
+      expect(await waitingQueries()).toBe(0)
+    })
+    expect(problems).toEqual([])
+  })
+
+  it('leaves an entry even before the first event', async () => {
+    const app = await start({ db: named })
+    let question: Awaited<ReturnType<typeof askFromBrowser>> | undefined
+    await whileLocked('shop.stores', async () => {
+      question = await askFromBrowser(app)
+      await expect.poll(waitingQueries).toBe(1)
+      question.leave()
+      // The server must notice it before the list of stores arrives.
+      const connections = () =>
+        new Promise((resolve) => app.server.getConnections((_, count) => resolve(count)))
+      await expect.poll(connections).toBe(0)
+    })
+    await expect.poll(() => question?.entry()).toMatchObject({ outcome: 'canceled' })
+  })
+})
+
+describe('stopping the server', () => {
+  it('waits for the audit entry of a visitor who has just left', async () => {
+    const { provider, called } = slowModel()
+    const app = await start({ liveProvider: provider })
+    const { leave, entry } = await askFromBrowser(app)
+    await called
+    leave()
+    await app.close()
+    // Without waiting: after this moment the connections to the database are closed.
+    expect(await entry()).toMatchObject({ outcome: 'canceled' })
+  })
+
+  // A connection kept open by the browser would hold the shutdown for more than a minute.
+  it('does not wait for the connection of an answer that has ended', async () => {
+    const app = await start()
+    const { response } = await askFromBrowser(app)
+    expect((await response).headers.get('connection')).toBe('close')
+    await (await response).text()
+    const before = performance.now()
+    await app.close()
+    expect(performance.now() - before).toBeLessThan(2_000)
   })
 })
 

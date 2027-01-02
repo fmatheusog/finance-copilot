@@ -1,7 +1,7 @@
 import { type Kysely, sql } from 'kysely'
 import type { Database } from './schema.ts'
 
-/** How long a question stays in the audit log. The page tells visitors the same number. */
+/** How long a question stays in the audit log. The page must tell visitors the same number. */
 export const AUDIT_DAYS = 30
 
 /**

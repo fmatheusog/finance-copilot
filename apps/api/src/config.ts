@@ -18,13 +18,13 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
   if (!Number.isInteger(port) || port < 1 || port > 65_535) {
     throw new Error(`PORT must be a port number, but it is "${env.PORT}"`)
   }
-  const sessionSecret = env.SESSION_SECRET ?? LOCAL_SECRET
+  // An empty value is common in .env and Compose files, and means the same as no value.
+  const sessionSecret = env.SESSION_SECRET || LOCAL_SECRET
   if (sessionSecret.length < 32) throw new Error('SESSION_SECRET needs at least 32 characters')
   return {
     host: env.HOST ?? '127.0.0.1',
     port,
     sessionSecret,
-    // An empty value is common in Compose files and means the same as no value.
     geminiApiKey: env.GEMINI_API_KEY || undefined,
     allowedHosts: ['localhost', '127.0.0.1'],
   }
