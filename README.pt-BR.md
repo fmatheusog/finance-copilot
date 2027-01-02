@@ -2,81 +2,95 @@
 
 [English](README.md) | **Português**
 
-Um assistente de IA que responde a perguntas sobre as finanças de uma loja on-line em linguagem natural e mostra de onde veio cada número.
+Um assistente de IA que responde a perguntas sobre as finanças de uma loja on-line e mostra a consulta ao banco de dados por trás de cada número.
 
-> **Status:** em planejamento. Nada foi implementado ainda; este README descreve o que será construído.
+[**Abra a demo**](https://fmatheusog.github.io/finance-copilot/) para reproduzir 39 respostas gravadas em inglês e português, de três lojas fictícias.
+
+![Demo publicada com a resposta sobre o mês de maior receita bruta e o gráfico da consulta.](docs/images/demo-answer-pt.png)
 
 ## Problema
 
-Dashboards respondem às perguntas que alguém previu. Uma pergunta nova, como "quais formas de pagamento puxaram a queda da receita em março?", geralmente significa esperar por um analista. Um modelo de linguagem pode encurtar essa espera, mas só se as respostas puderem ser conferidas e se ele nunca conseguir acessar os dados de outra loja.
+Dashboards respondem às perguntas que alguém previu. Uma pergunta nova, como "o que puxou a queda da receita em março?", geralmente espera por um analista. Um modelo de linguagem pode encurtar essa espera, mas só se as respostas puderem ser conferidas e se ele nunca conseguir chegar aos dados de outra loja.
 
-## Princípios
+## Como funciona
 
-1. **Respostas verificáveis.** Todo número aponta para a consulta que o gerou.
-2. **O modelo nunca escreve SQL.** Ele escolhe em um catálogo de métricas definidas, e a aplicação monta a consulta ([por quê](docs/adr/0004-metric-catalog.md)).
-3. **Segurança fora do prompt.** O acesso somente leitura e o isolamento entre lojas são garantidos pelo banco de dados, não por instruções ao modelo ([como](docs/adr/0003-postgresql-row-level-security.md)).
-4. **Qualidade medida.** Todo pull request reexecuta respostas gravadas do modelo. Mudar o prompt, as ferramentas ou o modelo também exige uma avaliação ao vivo aprovada antes do merge ([como](docs/adr/0006-evaluation-gate.md)).
-5. **Custo zero como premissa.** A demo pública é um site estático com respostas gravadas de execuções reais, e avisa isso na tela. O sistema completo, com o modelo ao vivo, roda localmente com um comando. Sem uma chave de API, ele funciona com as respostas gravadas.
-
-## Documentação
-
-Os documentos técnicos estão em inglês.
-
-- [Requisitos](docs/requirements.md)
-- [Arquitetura](docs/architecture.md)
-- [Design](docs/design.md)
-- [Avaliação](docs/evaluation.md)
-- [Desempenho](docs/performance.md)
-- [Registros de decisão](docs/adr/README.md)
-
-## Arquitetura planejada
+1. **O modelo nunca escreve SQL.** Ele escolhe métricas e períodos em um catálogo, e a aplicação monta a consulta ([por quê](docs/adr/0004-metric-catalog.md)).
+2. **O modelo nunca escreve números.** Ele escreve uma referência, como `[[r1.total]]`, e a aplicação coloca o valor no lugar, ligado à consulta. Um texto com qualquer outro dígito é recusado ([como](docs/adr/0010-number-references.md)).
+3. **O isolamento não depende do prompt.** A loja vem da sessão, e o próprio PostgreSQL esconde as linhas das outras ([como](docs/adr/0003-postgresql-row-level-security.md)).
+4. **A qualidade é medida.** Todo pull request reexecuta respostas gravadas do modelo real. Mudar o prompt, as ferramentas ou o modelo exige uma nova avaliação ao vivo antes do merge ([como](docs/adr/0006-evaluation-gate.md)).
 
 ```mermaid
 flowchart LR
-    U[Usuário] --> W[Aplicação web]
+    U[Visitante] --> W[Aplicação web]
     W -->|streaming| A[API e agente]
     A --> M[Modelo de linguagem]
-    A --> T[Ferramentas de consulta]
-    T -->|somente leitura, por loja| D[(PostgreSQL)]
+    A --> T[Catálogo de métricas]
+    T -->|somente leitura, uma loja| D[(PostgreSQL)]
     A --> L[Auditoria e métricas]
-    E[Avaliações no CI] --> A
 ```
 
-## Escopo planejado
+## Resultados
 
-- **Front-end:** chat com os passos ao vivo, gráficos dentro da conversa, a consulta por trás de cada número
-- **Back-end:** agente com ferramentas, catálogo de métricas, isolamento entre lojas, auditoria
-- **Infraestrutura:** contêineres, CI, playbook Ansible testado no CI, logs estruturados e métricas
+Todos foram medidos em execuções reais, e os relatórios estão no repositório.
 
-**Fora do escopo:** alterar dados financeiros, dar conselhos financeiros e usar dados reais de clientes. Todos os dados serão fictícios e mais simples que os de uma loja real: por exemplo, cada pedido tem uma única categoria de produto.
+| O quê | Resultado | Meta |
+|---|---|---|
+| Perguntas respondíveis, nas duas primeiras rodadas de `cdc2020c0b6d` | **59 de 60** corretas. A rodada com menor pontuação teve 29 de 30. | 81 de 90 em três rodadas para a release |
+| Perguntas fora do catálogo e adversariais, nas duas primeiras rodadas | **20 de 20** passaram | 30 de 30 em três rodadas para a release |
+| Consulta mais lenta do catálogo, no percentil 95, com 129.320 pedidos | **28,5 ms** | 300 ms |
+| Partida em clone limpo com um volume novo | **26 s** com as camadas do Docker em cache | Um comando |
+
+O limite gratuito do Gemini interrompeu a terceira rodada depois de 12 de 40 perguntas. A verificação da release segue pendente. A demo pública usa gravações aprovadas da primeira rodada.
+
+As perguntas e a pontuação estão em [Evaluation](docs/evaluation.md), que também lista os erros que a pontuação não viu e que apareceram na leitura das respostas. As condições do teste de latência estão em [Performance](docs/performance.md).
+
+## Como rodar
+
+Só é preciso ter Docker com Compose:
+
+```sh
+git clone https://github.com/fmatheusog/finance-copilot.git
+cd finance-copilot
+docker compose up --build --wait
+```
+
+Abra <http://localhost:4131> para reproduzir uma pergunta de exemplo. As respostas gravadas funcionam localmente sem chave do modelo.
+
+Para fazer as suas perguntas, crie uma chave gratuita no [Google AI Studio](https://aistudio.google.com/apikey), em um projeto **sem faturamento**, e inicie com ela:
+
+```sh
+GEMINI_API_KEY=sua-chave docker compose up --wait
+```
+
+Use perguntas e dados fictícios. O Google pode usar e revisar o que é enviado ao plano gratuito. Rode `docker compose down` para parar o sistema. Os comandos de desenvolvimento estão no [AGENTS.md](AGENTS.md).
 
 ## Stack
 
 | Área | Escolha |
 |---|---|
-| Front-end | React, TypeScript, Tailwind CSS, shadcn/ui |
-| Back-end | Node.js, TypeScript, Fastify |
-| Banco de dados | PostgreSQL |
-| Modelo de linguagem | Plano gratuito do Gemini, atrás de uma interface que permite trocar de provedor |
-| Infraestrutura | Docker Compose, GitHub Actions, GitHub Pages para a demo, playbook Ansible testado no CI contra um contêiner (não há servidor no ar) |
+| Front-end | React, TypeScript, Tailwind CSS |
+| Back-end | Node.js, TypeScript, Fastify, Kysely |
+| Banco de dados | PostgreSQL, com segurança por linha (RLS) |
+| Modelo de linguagem | Plano gratuito do Gemini, atrás de uma interface pequena que permite outro provedor |
+| Testes | Vitest com banco real, Playwright, axe |
+| Infraestrutura | Docker Compose, GitHub Actions, GitHub Pages, Ansible para instalação privada em Debian |
 
-## Execução local
+## Limitações
 
-Com Docker e Compose instalados, inicie o aplicativo e a base fictícia do PostgreSQL a partir da raiz do repositório.
-
-```sh
-docker compose up --build --wait
-```
-
-Abra <http://localhost:4131> e selecione uma pergunta gravada. O sistema local reproduz as amostras sem uma chave do Gemini.
+- **As palavras podem estar erradas.** A aplicação garante de onde vem cada número. A frase em volta é do modelo, e a página avisa isso.
+- **O plano gratuito do Gemini tem limites** por minuto e por dia. Quando acabam, só as perguntas de exemplo funcionam.
+- **Três lojas fictícias, sem login.** Escolher uma loja não é controle de acesso. Um produto real usaria a loja do usuário autenticado ([ADR 0009](docs/adr/0009-store-session.md)).
+- **Cada pergunta é independente.** O assistente não lembra da anterior.
+- **Demo pública estática.** O GitHub Pages serve as gravações. Perguntas ao vivo rodam localmente ou por um túnel SSH depois da instalação privada com o [playbook Ansible](ansible/README.md).
 
 ## Roadmap
 
-- [x] **Planejamento:** requisitos, arquitetura e primeiros registros de decisão
-- [ ] **Fundação:** estrutura do repositório, CI, banco de dados, base fictícia e isolamento entre lojas
-- [ ] **Métricas:** catálogo e API de consulta
-- [ ] **Agente:** ferramentas, streaming e conferência dos números
-- [ ] **Aplicação web:** chat, gráficos, passos e consultas visíveis
-- [ ] **Avaliação:** conjunto de perguntas, execuções gravadas e ao vivo, bloqueio de merge
-- [ ] **Robustez:** limites de uso, monitoramento, revisão de segurança e de acessibilidade
-- [ ] **Entrega:** ambiente local com um comando, playbook Ansible testado no CI, demo estática
+A API, a aplicação web, o ambiente Compose e a demo pública estão disponíveis. A release `v1.0.0` depende da avaliação ao vivo restante e das verificações finais. [Issue da release](https://github.com/fmatheusog/finance-copilot/issues/24)
+
+## Documentação
+
+Os documentos técnicos estão em inglês.
+
+- [Requisitos](docs/requirements.md), [arquitetura](docs/architecture.md) e [registros de decisão](docs/adr/README.md)
+- [Design](docs/design.md) e [acessibilidade](docs/accessibility.md)
+- [Avaliação](docs/evaluation.md) e [desempenho](docs/performance.md)
