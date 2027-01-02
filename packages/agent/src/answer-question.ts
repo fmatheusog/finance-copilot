@@ -47,6 +47,11 @@ export interface AgentContext {
   provider: ModelProvider
   /** Connection with the query role. */
   db: Kysely<Database>
+  /**
+   * Receives the technical reason when the model fails. The visitor only sees a general
+   * message, so without this nobody could tell a wrong key from an outage.
+   */
+  onProviderError?: (error: ProviderError) => void
 }
 
 export interface AgentInput {
@@ -89,6 +94,8 @@ export async function* answerQuestion(
   let steps = 0
   let corrections = 0
   let hasData = false
+  // Why there is no answer, if the loop ends without one.
+  let missing: 'step_limit' | 'invalid_response' = 'step_limit'
 
   for (let turn = 0; turn < LIMITS.modelTurns; turn++) {
     let response: Awaited<ReturnType<ModelProvider['next']>>
@@ -96,13 +103,16 @@ export async function* answerQuestion(
       response = await provider.next(request, signal)
     } catch (error) {
       if (!(error instanceof ProviderError)) throw error
+      context.onProviderError?.(error)
       yield { type: 'error', code: error.code }
       return
     }
     history.push({ role: 'model', turn: response })
+    missing = 'step_limit'
 
     // Providers are asked to always call a tool, but the answer of a model is never certain.
     if (response.toolCalls.length === 0) {
+      missing = 'invalid_response'
       history.push({ role: 'user', text: 'Use one of the tools. To end, call finish.' })
       continue
     }
@@ -128,6 +138,7 @@ export async function* answerQuestion(
           yield { type: 'done' }
           return
         }
+        missing = 'invalid_response'
         reply({ error: finish.message })
         continue
       }
@@ -163,7 +174,7 @@ export async function* answerQuestion(
   }
 
   // The visitor still sees the data of the steps that worked.
-  yield { type: 'no_answer', reason: 'step_limit' }
+  yield { type: 'no_answer', reason: missing }
   yield { type: 'done' }
 }
 
@@ -187,7 +198,8 @@ function parseStep(call: ToolCall) {
         }
       : parsed
   }
-  return { ok: false as const, message: `There is no tool called ${call.name}.` }
+  // The name is not repeated: this text is shown, and the model could hide a number in it.
+  return { ok: false as const, message: 'There is no tool with that name.' }
 }
 
 function runStep(
@@ -228,13 +240,23 @@ function describeForModel(result: MetricResult | ComparisonResult, added: Refere
       }),
     }
   }
-  const ranked = result.segments
-    .filter((segment) => segment.measure.value !== null)
-    .sort((a, b) => (b.measure.value ?? 0) - (a.measure.value ?? 0))
-  return {
-    references,
-    ...(ranked.length > 1 && { highest: ranked[0]?.key, lowest: ranked.at(-1)?.key }),
+  return { references, ...extremes(result.segments) }
+}
+
+/**
+ * Finds the segments with the highest and the lowest value. In a tie there is none: naming
+ * one of them would make the model say that it was ahead of the others.
+ */
+function extremes(segments: MetricResult['segments']): { highest?: string; lowest?: string } {
+  const values = segments.flatMap(({ measure }) => measure.value ?? [])
+  const only = (value: number) => {
+    const found = segments.filter(({ measure }) => measure.value === value)
+    return found.length === 1 ? found[0]?.key : undefined
   }
+  if (values.length < 2) return {}
+  const highest = only(Math.max(...values))
+  const lowest = only(Math.min(...values))
+  return { ...(highest && { highest }), ...(lowest && { lowest }) }
 }
 
 type Finish =
