@@ -1,10 +1,5 @@
 /** The whole page: the preferences, the store, the question and the sheet with the answer. */
-import {
-  formatSegment,
-  type Language,
-  PRODUCT_CATEGORIES,
-  type Store,
-} from '@finance-copilot/contracts'
+import { type Language, PRODUCT_CATEGORIES, type Store } from '@finance-copilot/contracts'
 import { useRef } from 'react'
 import { type Copilot, type StoreNotice, useCopilot } from './answer/use-copilot.ts'
 import type { AnswerSource } from './answer-source/answer-source.ts'
@@ -22,6 +17,7 @@ import { Samples } from './components/samples.tsx'
 import { SheetBoundary } from './components/sheet-boundary.tsx'
 import { StorePicker, StorePickerPlaceholder } from './components/store-picker.tsx'
 import { useTexts } from './i18n/language.tsx'
+import { segmentInSentence } from './i18n/sentence.ts'
 
 interface CopilotPageProps {
   source: AnswerSource
@@ -121,7 +117,7 @@ function Products({ store }: { store: Store | undefined }) {
   const { texts, language } = useTexts()
   if (!store) return null
   const categories = PRODUCT_CATEGORIES[store.id].map((category) =>
-    formatSegment(category, language).toLowerCase(),
+    segmentInSentence(category, language),
   )
   const list = new Intl.ListFormat(language).format(categories)
   return <p className="px-5 pt-7 font-medium md:px-8">{texts.stores.categories(list)}</p>
