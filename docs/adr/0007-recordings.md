@@ -17,7 +17,7 @@ The web app has one function to ask a question, with two implementations: one ca
 
 CI exports the events again and fails if they differ from the committed ones. To make that possible, the export uses fixed identifiers, leaves out durations and sorts rows.
 
-Each recording stores the model, the date and the fingerprint of the run. Only questions from the evaluation set are recorded, and only an allowed list of fields is written. Only answers that passed the evaluation are used as samples or published.
+Each recording stores the model, the date, and the live report with its score, whose name has the fingerprint of the run. Only questions from the evaluation set are recorded, and only an allowed list of fields is written. Only answers that passed the evaluation are used as samples or published.
 
 ## Alternatives
 
