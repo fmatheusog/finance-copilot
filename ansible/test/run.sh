@@ -77,9 +77,17 @@ step "First run: installs"
 run_playbook --extra-vars "@$work/secrets.yml"
 cp "$work/last.log" "$work/first.log"
 
+# Check the services themselves as well as the change count printed by Ansible.
+service_state() {
+  on_server docker inspect --format '{{.Id}} {{.State.StartedAt}}' \
+    finance-copilot-app-1 finance-copilot-db-1
+}
+first_state=$(service_state)
+
 step "Second run: changes nothing"
 run_playbook --extra-vars "@$work/secrets.yml"
 grep --quiet --extended-regexp 'changed=0 .*failed=0' "$work/last.log" || fail "the second run changed something"
+[ "$(service_state)" = "$first_state" ] || fail "the second run recreated or restarted a service"
 
 step "No secret in the output"
 cut --delimiter '"' --fields 2 "$work/secrets.yml" > "$work/values"
