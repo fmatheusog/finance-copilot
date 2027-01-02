@@ -111,6 +111,14 @@ describe('asking a question', () => {
     expect(signals[0]?.aborted).toBe(true)
     expect(screen.getByText(/You stopped this answer/)).toBeVisible()
     expect(screen.getByText('Not finished')).toBeVisible()
+    expect(screen.getByRole('heading', { name: QUESTION })).toHaveFocus()
+  })
+
+  it('does not lose the focus when "Stop" disappears by itself', async () => {
+    const { send } = await openSample()
+    screen.getByRole('button', { name: 'Stop' }).focus()
+    await send(...eventsOf('card-drop-en'))
+    expect(screen.getByRole('heading', { name: QUESTION })).toHaveFocus()
   })
 })
 
