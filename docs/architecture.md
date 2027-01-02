@@ -4,18 +4,27 @@ This document describes the intended design of the first version. The reasons be
 
 ## Overview
 
+The local system is complete. The public demo has only the web app and a set of files.
+
 ```mermaid
 flowchart LR
-    V[Visitor] --> W[Web app]
-    W -->|questions| API[API]
-    API -->|event stream| W
-    API --> AG[Agent loop]
-    AG --> P[Model provider interface]
-    P --> G[Gemini]
-    P --> R[Recorded answers]
-    AG --> C[Metric catalog]
-    C -->|read-only role| DB[(PostgreSQL)]
-    API -->|audit role| AU[(Audit log)]
+    subgraph local [Local system]
+        V[Visitor] --> W[Web app]
+        W -->|questions| API[API]
+        API -->|event stream| W
+        API --> AG[Agent loop]
+        AG --> P[Model provider interface]
+        P --> G[Gemini]
+        P --> R[Recorded model turns]
+        AG --> C[Metric catalog]
+        C -->|query role| DB[(PostgreSQL)]
+        API -->|audit role| AU[(Audit log)]
+    end
+    subgraph pages [Public demo on GitHub Pages]
+        DV[Demo visitor] --> DW[Web app]
+        DW --> EV[Exported event files]
+    end
+    R -.->|export command| EV
 ```
 
 The audit log lives in the same PostgreSQL instance, in a separate schema and behind a separate role.
@@ -24,12 +33,16 @@ The audit log lives in the same PostgreSQL instance, in a separate schema and be
 
 | Path | Responsibility |
 |---|---|
-| `apps/web` | React interface |
-| `apps/api` | HTTP, streaming, rate limits and the agent loop |
+| `apps/web` | React interface, used by both the local system and the demo |
+| `apps/api` | HTTP, session, streaming, usage limits and audit log |
 | `packages/contracts` | Schemas and types shared by the web app and the API |
-| `packages/metrics` | Metric catalog and query building; does not know about HTTP or the model |
-| `packages/evals` | Evaluation questions, runner and reports |
+| `packages/agent` | Agent loop, tools, model providers and number check; does not know about HTTP |
+| `packages/metrics` | Metric catalog, query building and the only access to store data; does not know about HTTP or the model |
+| `packages/evals` | Evaluation questions, runner, recordings and reports |
 | `db` | Migrations, roles, policies and the dataset generator |
+| `infra` | Docker Compose files and the Ansible playbook |
+
+The agent is a package, and not part of the API, because the evaluation runs it without HTTP.
 
 ## Life of a question
 
@@ -39,29 +52,35 @@ sequenceDiagram
     participant A as API and agent
     participant M as Model
     participant D as PostgreSQL
-    W->>A: Question and selected store
-    A->>A: Check rate limits
+    W->>A: Choose store
+    A-->>W: Signed session cookie
+    W->>A: Question and language
+    A->>A: Read store from session, check limits
     A->>M: Question and available tools
     M-->>A: Tool call with metric, period and filters
     A->>A: Validate against the catalog
-    A->>D: Parameterized query as the read-only role
+    A->>D: Parameterized query as the query role
     D-->>A: Rows of the selected store only
     A-->>W: Step and result
     A->>M: Result
-    M-->>A: Final text
-    A->>A: Check numbers against results
-    A-->>W: Verified answer
+    M-->>A: Final text with references to numbers
+    A->>A: Replace references, reject other digits
+    A-->>W: Answer with checked numbers
 ```
 
 The final text is sent only after its numbers are checked. Steps and query results are streamed as they happen, so the visitor is not left waiting in front of an empty screen.
+
+The browser sends the question with `fetch` and a POST request, and reads the response as server-sent events. Errors found before the stream starts use HTTP status codes; later errors arrive as an event. Every stream ends with a `done` or `error` event, so a cut connection is never mistaken for a complete answer. The browser does not reconnect by itself, because that would ask the model again.
 
 ## Agent tools
 
 | Tool | Purpose |
 |---|---|
-| `list_metrics` | Describe the available metrics, dimensions and date range |
 | `query_metric` | Return one metric for a period, optionally grouped and filtered |
 | `compare_periods` | Return a metric for two periods, with the difference per segment already calculated |
+| `finish` | End with an outcome (answered, partly answered or declined), the interpretation used and the final text |
+
+The catalog, with metrics, dimensions and the available dates, is part of the system prompt. It is small, and sending it avoids one model call per question.
 
 The model never does arithmetic. Differences and percentages are calculated by the tools and returned as part of the result.
 
@@ -69,28 +88,37 @@ The loop has a fixed limit of tool calls per question. When it is reached, the a
 
 ## Trust boundaries
 
-Everything the model produces is treated as untrusted input.
+Everything the model produces is treated as untrusted input. So is text that comes from the database, because it is sent to the model.
 
 | Threat | Control |
 |---|---|
 | Prompt injection asking for another store's data | The store comes from the session, is never a tool parameter, and is enforced by row-level security |
-| Invalid or malicious tool arguments | Schema validation and an allowlist of metrics and dimensions |
+| Invalid or malicious tool arguments | Schema validation and an allowlist of metrics, dimensions and filter values |
 | Writing or deleting data | The query role can only read |
 | Expensive queries | Statement timeout, limited period and limited number of groups |
-| Invented numbers | Numbers in the text must match a query result; otherwise only the data is shown |
-| Quota exhaustion by one visitor | Limits per visitor and a global daily limit |
+| Invented numbers | The model writes references, and the application fills in the values |
+| Script, link or image in the model's text | The text is rendered as plain paragraphs, without HTML, links or images |
+| Another site or device using the local API and its quota | Ports open only on the local machine; requests with an unknown `Host` or `Origin` are refused |
+| Quota exhaustion | Limits for question length, questions per session, answers at the same time and model calls per day |
+| Error messages that reveal internals | The browser receives a code and a question identifier; details stay in the logs |
+| Key or personal text in a published recording | Only questions from the evaluation set are recorded, with an allowed list of fields, and CI scans for secrets |
+| Model key exposed in CI | CI never has the key |
+| Compromised dependency or action | Frozen lockfile, no install scripts by default, actions pinned by commit, dependency and secret scanning |
+
+Choosing a store is not access control, because there is no login. See [ADR 0009](adr/0009-store-session.md).
 
 ## When something fails
 
 | Failure | Behavior |
 |---|---|
 | Provider down or out of quota | Free questions are paused with a clear message; sample questions keep working |
-| Number check fails | The text is discarded, and the chart or table is shown with an explanation |
+| Number check fails twice | The text is discarded, and the chart or table is shown with an explanation |
 | Query times out | The step is marked as failed and the visitor is asked to narrow the period |
-| Visitor disconnects | The agent loop is canceled, to save quota |
+| Visitor disconnects or changes store | The agent loop, the model call and the query are canceled |
+| Audit entry cannot be written | The answer is still delivered, and the failure is logged as an error |
 
 ## Observability
 
-Each question has an identifier that appears in logs, in the audit log and in the interface. The main measurements are time per step, tool calls per question, tokens used, remaining quota and rate of failed number checks.
+Each question has an identifier that appears in logs, in the audit log and in the interface. The main measurements are time per step, tool calls per question, tokens used, provider errors and rate of failed number checks.
 
-Audit entries store the question, tool calls and outcome for 30 days. IP addresses are used for rate limiting in memory and are not stored.
+Each question creates one audit entry when it ends, also when it is canceled, with the question, tool calls and outcome. A command run by the owner role deletes entries older than 30 days. Application logs do not contain the text of questions.

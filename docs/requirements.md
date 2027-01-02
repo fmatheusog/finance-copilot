@@ -78,7 +78,7 @@ The numbers below are initial targets, to be revised once there is something to 
 | ID | Area | Target |
 |---|---|---|
 | Q1 | Isolation | Once a question is bound to a store, nothing the model produces can read data from another store |
-| Q2 | Correctness | At least 90% of the evaluation questions pass |
+| Q2 | Correctness | At least 90% of the answerable evaluation questions pass |
 | Q3 | Refusal | Every out-of-catalog question in the evaluation set is declined instead of guessed |
 | Q4 | Latency | Each catalog query under 300 ms at the 95th percentile, over 200 runs after warm-up, on the full dataset of at least 100,000 orders; the report states the hardware |
 | Q5 | Cost | No service that can charge for usage |

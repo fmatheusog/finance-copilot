@@ -22,4 +22,4 @@ Each catalog entry contains the definition in plain language, the allowed dimens
 
 - A metric has one definition, so the same question always uses the same calculation.
 - Evaluation becomes simple: compare the chosen metric, period and filters with the expected ones.
-- Questions outside the catalog are declined, even when the data exists. Declined questions are recorded and guide which metrics to add.
+- Questions outside the catalog are declined, even when the data exists. Declined questions stay in the audit log and help decide which metrics to add.
