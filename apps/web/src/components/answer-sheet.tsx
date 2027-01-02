@@ -1,5 +1,5 @@
 /** One question and everything about its answer. */
-import { formatSegment, type Store } from '@finance-copilot/contracts'
+import { formatDay, type Store } from '@finance-copilot/contracts'
 import { useEffect, useRef } from 'react'
 import type { Answer } from '../answer/answer-state.ts'
 import { LanguageProvider, useTexts } from '../i18n/language.tsx'
@@ -84,7 +84,7 @@ function Origin({ answer: { origin, phase } }: { answer: Answer }) {
   const { texts, language } = useTexts()
   if (!origin) return phase === 'running' ? texts.answer.waiting : null
   if (!origin.recorded_on) return texts.answer.live(origin.model)
-  return texts.answer.recorded(origin.model, formatSegment(origin.recorded_on, language, 'day'))
+  return texts.answer.recorded(origin.model, formatDay(origin.recorded_on, language))
 }
 
 /** The text, or the reason why there is none. */

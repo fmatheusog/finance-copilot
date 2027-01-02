@@ -49,10 +49,11 @@ export function formatCount(count: number, language: Language): string {
 }
 
 /**
- * Writes a change with its direction, such as "down R$1,200.00 (12.0%)".
+ * Writes a change with its direction, such as "a decrease of R$1,200.00 (12.0%)".
  *
  * The direction is part of the text on purpose. If the model only received the size of the
- * change, it could write "rose" next to a fall.
+ * change, it could write "rose" next to a fall. It is a noun in both languages because that
+ * fits in more sentences, as the first live answers showed.
  */
 export function formatChange(metric: MetricId, change: Change, language: Language): string {
   const { difference, relative_change } = change
@@ -70,7 +71,10 @@ export function formatChange(metric: MetricId, change: Change, language: Languag
 
   const percent =
     relative_change === null ? '' : ` (${formatPercent(Math.abs(relative_change), language)})`
-  const direction = difference > 0 ? { en: 'up', pt: 'alta de' } : { en: 'down', pt: 'queda de' }
+  const direction =
+    difference > 0
+      ? { en: 'an increase of', pt: 'alta de' }
+      : { en: 'a decrease of', pt: 'queda de' }
   return `${direction[language]} ${amount}${percent}`
 }
 
@@ -104,13 +108,40 @@ function isWholeMonth(from: string, to: string): boolean {
   return from.endsWith('-01') && from.slice(0, 7) === to.slice(0, 7) && nextDay.getUTCDate() === 1
 }
 
-/** Writes the name of a segment: a payment method, a category, a month and so on. */
-export function formatSegment(key: string, language: Language, timeGroup?: TimeGroup): string {
-  if (timeGroup === 'month') {
-    return formatDate(key, language, { month: 'long', year: 'numeric' })
-  }
-  if (timeGroup) return formatDate(key, language, { dateStyle: 'medium' })
+/** Writes the name of a payment method, a sales channel or a category. */
+export function formatSegment(key: string, language: Language): string {
   return SEGMENT_LABELS[key as keyof typeof SEGMENT_LABELS]?.[language] ?? key
+}
+
+/**
+ * Writes the dates that a day, week or month of a result really covers.
+ *
+ * The first and the last ones can be cut by the period of the question. Calling the sales
+ * of half a month "March 2026" would make the next month look like a rise.
+ */
+export function formatTimeSegment(
+  key: string,
+  group: TimeGroup,
+  period: Period,
+  language: Language,
+): string {
+  const last = new Date(key)
+  if (group === 'week') last.setUTCDate(last.getUTCDate() + 6)
+  // Day zero of the next month is the last day of this one.
+  if (group === 'month') last.setUTCMonth(last.getUTCMonth() + 1, 0)
+  const lastDay = last.toISOString().slice(0, 10)
+  // Dates in this format are in order when compared as text.
+  const startsBefore = key < period.from
+  const endsAfter = lastDay > period.to
+  return formatPeriod(
+    { from: startsBefore ? period.from : key, to: endsAfter ? period.to : lastDay },
+    language,
+  )
+}
+
+/** Writes one date in a short way, such as "Apr 1, 2026". */
+export function formatDay(day: string, language: Language): string {
+  return formatDate(day, language, { dateStyle: 'medium' })
 }
 
 /** Dates have no time, so they are read and written in UTC to stay on the same day. */

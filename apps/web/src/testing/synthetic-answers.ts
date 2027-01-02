@@ -194,8 +194,8 @@ function cardDrop(language: Language): AnswerEvent[] {
     language === 'en'
       ? answer(
           [
-            text`Gross revenue was ${['r1.total.difference', all]} in ${['r1.second_period', periods]}. Most of the change is in credit card, which was ${['r1.credit_card.difference', cards]}.`,
-            text`In the same period, the approval rate of credit card was ${['r2.total.difference', rate]}.`,
+            text`Gross revenue had ${['r1.total.change', all]} in ${['r1.second_period', periods]}. Most of the change is in credit card, with ${['r1.credit_card.change', cards]}.`,
+            text`In the same period, the approval rate of credit card had ${['r2.total.change', rate]}.`,
           ],
           {
             interpretation: text`gross revenue in ${['r1.second_period', periods]} against the month before, by payment method.`,
@@ -203,8 +203,8 @@ function cardDrop(language: Language): AnswerEvent[] {
         )
       : answer(
           [
-            text`A receita bruta teve ${['r1.total.difference', all]} em ${['r1.second_period', periods]}. A maior parte da mudança está no cartão de crédito, com ${['r1.credit_card.difference', cards]}.`,
-            text`No mesmo período, a taxa de aprovação do cartão de crédito teve ${['r2.total.difference', rate]}.`,
+            text`A receita bruta teve ${['r1.total.change', all]} em ${['r1.second_period', periods]}. A maior parte da mudança está no cartão de crédito, com ${['r1.credit_card.change', cards]}.`,
+            text`No mesmo período, a taxa de aprovação do cartão de crédito teve ${['r2.total.change', rate]}.`,
           ],
           {
             interpretation: text`receita bruta em ${['r1.second_period', periods]} em comparação com o mês anterior, por forma de pagamento.`,

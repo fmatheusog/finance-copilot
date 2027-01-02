@@ -85,6 +85,10 @@ const en = {
         title: 'No conclusion',
         text: 'The question needed more queries than the limit allows. These are the results collected so far.',
       },
+      invalid_response: {
+        title: 'The model did not finish the answer',
+        text: 'It kept answering in a way that the application cannot use. These are the results collected so far.',
+      },
     },
   },
   step: {
@@ -254,6 +258,10 @@ const pt: Texts = {
       step_limit: {
         title: 'Sem conclusão',
         text: 'A pergunta precisou de mais consultas do que o limite permite. Estes são os resultados obtidos até aqui.',
+      },
+      invalid_response: {
+        title: 'O modelo não terminou a resposta',
+        text: 'Ele insistiu em responder de um jeito que a aplicação não consegue usar. Estes são os resultados obtidos até aqui.',
       },
     },
   },

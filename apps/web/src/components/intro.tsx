@@ -1,5 +1,5 @@
 /** What the product does, and the fixed date that gives meaning to "last month". */
-import { formatSegment, TODAY } from '@finance-copilot/contracts'
+import { formatDay, TODAY } from '@finance-copilot/contracts'
 import { useTexts } from '../i18n/language.tsx'
 
 export function Intro() {
@@ -31,7 +31,7 @@ function Today() {
     <div className="border-2 border-pine px-4 py-3">
       <p className="text-note font-medium">{texts.intro.today}</p>
       <p className="text-title font-bold font-stretch-condensed">
-        <time dateTime={TODAY}>{formatSegment(TODAY, language, 'day')}</time>
+        <time dateTime={TODAY}>{formatDay(TODAY, language)}</time>
       </p>
       <p className="mt-1 text-note text-ink-soft text-pretty">{texts.intro.todayNote}</p>
     </div>

@@ -97,7 +97,8 @@ export const AnswerEventSchema = Type.Union([
   /** There is no text, and the page shows only the data of the steps. */
   Type.Object({
     type: Type.Literal('no_answer'),
-    reason: Type.Enum(['number_check_failed', 'step_limit']),
+    /** `invalid_response`: the model kept ending in a way that the agent cannot use. */
+    reason: Type.Enum(['number_check_failed', 'step_limit', 'invalid_response']),
   }),
   Type.Object({ type: Type.Literal('done') }),
   Type.Object({
