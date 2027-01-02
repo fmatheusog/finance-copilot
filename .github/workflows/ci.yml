@@ -70,6 +70,31 @@ jobs:
         if: failure()
         run: docker compose logs db
 
+  # Starts everything with the command of the README, on a machine that has nothing but the
+  # code, and without a model key.
+  system:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --wait
+      - name: Open the page and choose a store
+        run: |
+          curl --fail --silent --show-error http://localhost:4131/ | grep "<title>Finance Copilot</title>"
+          curl --fail --silent --show-error http://localhost:4131/api/v1/status | grep '"live_model":null'
+          curl --fail --silent --show-error --json '{"store":"aurora"}' http://localhost:4131/api/v1/session
+      # The data stays between runs, so the second start must accept what it finds.
+      - name: Start again
+        run: |
+          docker compose down
+          docker compose up --wait
+          docker compose logs setup | grep "already loaded"
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs
+
   # Known vulnerabilities, leaked secrets and mistakes in the workflows.
   security:
     runs-on: ubuntu-latest
@@ -97,7 +122,7 @@ jobs:
   # so the protection rule does not have to change with them.
   ci:
     if: always()
-    needs: [checks, database, security]
+    needs: [checks, database, system, security]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
