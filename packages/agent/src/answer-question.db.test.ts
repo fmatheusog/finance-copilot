@@ -100,6 +100,15 @@ describe('a good answer', () => {
     expect(received).toContain('different lengths')
   })
 
+  it('can answer only part of the question, and say so', async () => {
+    const partial = finish('Revenue was [[r1.total]]. There is no data about profit.', {
+      outcome: 'partly_answered',
+      suggested_metrics: ['net_revenue'],
+    })
+    const { events } = await run([[query()], [partial]])
+    expect(events.at(-2)).toMatchObject({ type: 'answer', outcome: 'partly_answered' })
+  })
+
   it('can decline without querying', async () => {
     const { types, events } = await run([
       [
