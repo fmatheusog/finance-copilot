@@ -118,8 +118,8 @@ const en = {
       text: 'It may be empty or longer than 500 characters.',
     },
     no_session: {
-      title: 'The store selection expired',
-      text: 'Choose the store again and repeat the question.',
+      title: 'The store was not remembered',
+      text: 'The page already tried to select it again. It uses a cookie for this, so check that the browser accepts cookies here.',
     },
     not_found: {
       title: 'This question has no recording',
@@ -296,8 +296,8 @@ const pt: Texts = {
       text: 'Ela pode estar vazia ou ter mais de 500 caracteres.',
     },
     no_session: {
-      title: 'A escolha da loja expirou',
-      text: 'Escolha a loja de novo e repita a pergunta.',
+      title: 'A loja não foi lembrada',
+      text: 'A página já tentou escolhê-la de novo. Ela usa um cookie para isso: confira se o navegador aceita cookies aqui.',
     },
     not_found: {
       title: 'Esta pergunta não tem gravação',

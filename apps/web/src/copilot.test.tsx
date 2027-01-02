@@ -87,6 +87,20 @@ describe('asking a question', () => {
     expect(screen.getByRole('heading', { name: 'The catalog cannot answer this' })).toBeVisible()
   })
 
+  it('selects the store again when the session expired, and only explains a second refusal', async () => {
+    const { user, source, send } = await open()
+    await user.type(screen.getByLabelText('Your question'), 'How much?{Enter}')
+    await send({ code: 'no_session' })
+    expect(source.selectStore).toHaveBeenCalledTimes(2)
+    expect(source.selectStore).toHaveBeenLastCalledWith('aurora')
+    expect(source.ask).toHaveBeenCalledTimes(2)
+    expect(screen.getByText('The model is choosing the queries.')).toBeVisible()
+
+    await send({ code: 'no_session' })
+    expect(source.ask).toHaveBeenCalledTimes(2)
+    expect(screen.getAllByText('The store was not remembered')[0]).toBeVisible()
+  })
+
   it('does not send an empty question', async () => {
     const { user, source } = await open()
     await user.type(screen.getByLabelText('Your question'), '   ')
@@ -200,7 +214,6 @@ describe('failures', () => {
     [{ code: 'rate_limited', retryAfter: 29.2 }, 'Wait 30 seconds'],
     [{ code: 'live_unavailable' }, 'The live model is off'],
     [{ code: 'connection_lost' }, 'The connection was lost'],
-    [{ code: 'no_session' }, 'The store selection expired'],
     [{ code: 'recordings_missing' }, 'The recordings are not here'],
   ])('explains %o', async (failure, text) => {
     const { send } = await openSample()

@@ -70,8 +70,11 @@ export function useCopilot(source: AnswerSource): Copilot {
     running.current = controller
     setNotice(null)
     dispatch({ type: 'asked', question, language })
+    const renewSession = async () => {
+      if (current) await source.selectStore(current)
+    }
     try {
-      for await (const event of openAnswer(open, controller.signal)) {
+      for await (const event of openAnswer({ open, renewSession }, controller.signal)) {
         if (controller.signal.aborted) return
         if (event.type === 'started' && event.store !== current) {
           setStore(event.store)

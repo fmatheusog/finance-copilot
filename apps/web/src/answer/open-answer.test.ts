@@ -5,6 +5,7 @@ import { eventsOf } from '../testing/synthetic-answers.ts'
 import { BUSY_PAUSES, openAnswer } from './open-answer.ts'
 
 beforeEach(() => {
+  renewSession.mockClear()
   vi.useFakeTimers()
 })
 afterEach(() => {
@@ -12,6 +13,7 @@ afterEach(() => {
 })
 
 const events = eventsOf('declined')
+const renewSession = vi.fn(async () => {})
 
 /** Refuses with each code, in order, and then answers. */
 function refuse(...codes: FailureCode[]) {
@@ -28,7 +30,7 @@ const read = (answer: AsyncIterable<AnswerEvent>) =>
 
 it('asks again after each pause while another answer is in progress', async () => {
   const open = refuse('busy', 'busy', 'busy')
-  const answer = read(openAnswer(open, new AbortController().signal))
+  const answer = read(openAnswer({ open, renewSession }, new AbortController().signal))
   await vi.advanceTimersByTimeAsync(249)
   expect(open).toHaveBeenCalledTimes(1)
   await vi.advanceTimersByTimeAsync(1)
@@ -39,7 +41,7 @@ it('asks again after each pause while another answer is in progress', async () =
 
 it('gives up after the last pause', async () => {
   const open = refuse('busy', 'busy', 'busy', 'busy')
-  const answer = read(openAnswer(open, new AbortController().signal))
+  const answer = read(openAnswer({ open, renewSession }, new AbortController().signal))
   await vi.runAllTimersAsync()
   expect(await answer).toMatchObject({ failure: { code: 'busy' } })
   expect(open).toHaveBeenCalledTimes(1 + BUSY_PAUSES.length)
@@ -48,11 +50,34 @@ it('gives up after the last pause', async () => {
 it('does not ask again when the visitor leaves during a pause', async () => {
   const open = refuse('busy')
   const controller = new AbortController()
-  const answer = read(openAnswer(open, controller.signal))
+  const answer = read(openAnswer({ open, renewSession }, controller.signal))
   await vi.advanceTimersByTimeAsync(100)
   controller.abort()
   await vi.runAllTimersAsync()
   expect(await answer).toBe(controller.signal.reason)
+  expect(open).toHaveBeenCalledOnce()
+})
+
+it('selects the store again when the session expired, and asks once more', async () => {
+  const open = refuse('no_session')
+  const answer = openAnswer({ open, renewSession }, new AbortController().signal)
+  expect(await read(answer)).toEqual(events)
+  expect(renewSession).toHaveBeenCalledOnce()
+})
+
+it('explains the problem when the new session is refused too', async () => {
+  const open = refuse('no_session', 'no_session')
+  const answer = openAnswer({ open, renewSession }, new AbortController().signal)
+  expect(await read(answer)).toMatchObject({ failure: { code: 'no_session' } })
+  expect(renewSession).toHaveBeenCalledOnce()
+  expect(open).toHaveBeenCalledTimes(2)
+})
+
+it('explains why the store could not be selected again', async () => {
+  renewSession.mockRejectedValueOnce(new AnswerSourceError({ code: 'connection_lost' }))
+  const open = refuse('no_session')
+  const answer = openAnswer({ open, renewSession }, new AbortController().signal)
+  expect(await read(answer)).toMatchObject({ failure: { code: 'connection_lost' } })
   expect(open).toHaveBeenCalledOnce()
 })
 
@@ -61,7 +86,7 @@ it.each(['rate_limited', 'connection_lost', 'internal'] as const)(
   'does not repeat a question after %s',
   async (code) => {
     const open = refuse(code)
-    const answer = read(openAnswer(open, new AbortController().signal))
+    const answer = read(openAnswer({ open, renewSession }, new AbortController().signal))
     await vi.runAllTimersAsync()
     expect(await answer).toMatchObject({ failure: { code } })
     expect(open).toHaveBeenCalledOnce()

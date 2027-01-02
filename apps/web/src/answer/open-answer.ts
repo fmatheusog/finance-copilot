@@ -14,19 +14,34 @@ import { wait } from '../wait.ts'
  */
 export const BUSY_PAUSES = [250, 500, 1000]
 
+interface AnswerRequest {
+  open: (signal: AbortSignal) => AsyncIterable<AnswerEvent>
+  /** Selects the store again, for a session that expired while the page was open. */
+  renewSession: () => Promise<void>
+}
+
 export async function* openAnswer(
-  open: (signal: AbortSignal) => AsyncIterable<AnswerEvent>,
+  { open, renewSession }: AnswerRequest,
   signal: AbortSignal,
 ): AsyncGenerator<AnswerEvent> {
   const pauses = [...BUSY_PAUSES]
+  let renewed = false
   while (true) {
     try {
       yield* open(signal)
       return
     } catch (error) {
-      const pause = toFailure(error).code === 'busy' ? pauses.shift() : undefined
-      if (pause === undefined) throw error
-      await wait(pause, signal)
+      const { code } = toFailure(error)
+      const pause = code === 'busy' ? pauses.shift() : undefined
+      if (pause !== undefined) {
+        await wait(pause, signal)
+      } else if (code === 'no_session' && !renewed) {
+        renewed = true
+        await renewSession()
+        signal.throwIfAborted()
+      } else {
+        throw error
+      }
     }
   }
 }
