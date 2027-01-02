@@ -103,6 +103,13 @@
   margin-inline: -0.1em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+
+  /* High contrast removes backgrounds, but the system has its own color for a marked text. */
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: Mark;
+    color: MarkText;
+  }
 }
 
 /*
