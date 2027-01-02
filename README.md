@@ -23,6 +23,7 @@ Dashboards answer the questions someone thought of in advance. A new question, s
 - [Requirements](docs/requirements.md)
 - [Architecture](docs/architecture.md)
 - [Evaluation](docs/evaluation.md)
+- [Performance](docs/performance.md)
 - [Decision records](docs/adr/README.md)
 
 ## Planned architecture

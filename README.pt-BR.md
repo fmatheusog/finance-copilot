@@ -25,6 +25,7 @@ Os documentos técnicos estão em inglês.
 - [Requisitos](docs/requirements.md)
 - [Arquitetura](docs/architecture.md)
 - [Avaliação](docs/evaluation.md)
+- [Desempenho](docs/performance.md)
 - [Registros de decisão](docs/adr/README.md)
 
 ## Arquitetura planejada
