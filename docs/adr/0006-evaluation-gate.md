@@ -13,7 +13,7 @@ Split the evaluation in two:
 - **Replay**, on every pull request, uses recorded model responses and tests everything around the model.
 - **Live**, run by the maintainer, calls the model and produces a report that is committed to the repository.
 
-Each live report carries a fingerprint of everything that affects the answers: prompt, tool definitions, catalog, model and its parameters, dataset version and question set. CI blocks a merge when the current fingerprint has no passing report.
+Each live report carries a fingerprint of everything that affects the answers: prompt, tool definitions and result format, catalog, limits of the agent loop, model and its parameters, dataset version and question set. CI blocks a merge when the reports for the current fingerprint do not meet the [merge criteria](../evaluation.md#merge-criteria).
 
 Scoring is done by code. The catalog makes this possible, because the expected tool call is known.
 
